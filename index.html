@@ -174,17 +174,17 @@
         <div class="footer-links">
           <h4>Campus Contacts</h4>
           <ul>
-            <li><a href="#">Security Office (Senate)</a></li>
-            <li><a href="#">Student Affairs Division</a></li>
-            <li><a href="#">Information Center</a></li>
+            <li><a href="#security-office" id="link-security-office">Security Office (Senate)</a></li>
+            <li><a href="#student-affairs" id="link-student-affairs">Student Affairs Division</a></li>
+            <li><a href="#info-center" id="link-info-center">Information Center</a></li>
           </ul>
         </div>
         <div class="footer-links">
           <h4>Portal Links</h4>
           <ul>
             <li><a href="https://portal.lcu.edu.ng" target="_blank" rel="noopener noreferrer">LCU Portal</a></li>
-            <li><a href="#">Help & Support</a></li>
-            <li><a href="#">Privacy Policy</a></li>
+            <li><a href="#help-support" id="link-help-support">Help &amp; Support</a></li>
+            <li><a href="#privacy-policy" id="link-privacy-policy">Privacy Policy</a></li>
           </ul>
         </div>
       </div>
@@ -530,7 +530,7 @@
           <button class="info-tab-btn active" data-pane="info-pane-stations">Security Stations</button>
           <button class="info-tab-btn" data-pane="info-pane-recovery">Recovery Protocol</button>
           <button class="info-tab-btn" data-pane="info-pane-proof">Proof &amp; ID Standards</button>
-          <button class="info-tab-btn" data-pane="info-pane-policy">Custody Policies</button>
+          <button class="info-tab-btn" data-pane="info-pane-policy">Custody &amp; Privacy</button>
         </div>
 
         <div class="info-pane active" id="info-pane-stations">
@@ -626,9 +626,11 @@
 
         <div class="info-pane" id="info-pane-policy">
           <ul style="padding-left:1.25rem; font-size:0.84rem; color:var(--text-muted); line-height:1.65; margin:0;">
+            <li><strong>Institutional Data Privacy:</strong> Your matriculation/staff ID, email, phone number, and secret ownership proof answers are encrypted in transit and accessible only to authorized verification officers (Student President SAT &amp; General Secretary desk) for item matching.</li>
+            <li><strong>Confidential Proof Answers:</strong> Verification questions, serial numbers, and unlock details are never displayed publicly on the campus directory.</li>
             <li><strong>90-Day Retention Schedule:</strong> Unclaimed items are securely held in custody for 90 days following institutional protocol before student body donation or auction.</li>
-            <li><strong>Zero Unauthorized Release:</strong> Security personnel are strictly prohibited from handing over any item without an approved digital claim record.</li>
-            <li><strong>Permanent Chain-of-Custody Ledger:</strong> Every handover generates an immutable ledger timestamp containing officer name, claimant matriculation number, and proof notes.</li>
+            <li><strong>Zero Unauthorized Release:</strong> Security personnel are strictly prohibited from handing over any item without an approved digital claim record and valid LCU ID verification.</li>
+            <li><strong>Permanent Chain-of-Custody Ledger:</strong> Every handover generates an immutable ledger timestamp containing officer name, claimant ID, and proof verification notes.</li>
           </ul>
         </div>
 
@@ -773,6 +775,6 @@
     <div class="toast-content" id="toast-message">Action completed successfully!</div>
   </div>
 
-  <script src="app.js?v=3.6"></script>
+  <script src="app.js?v=3.7"></script>
 </body>
 </html>

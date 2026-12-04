@@ -388,13 +388,33 @@ function setupEventListeners() {
   if (tabLogin) tabLogin.addEventListener('click', () => openAuthModal('login'));
   if (tabSignup) tabSignup.addEventListener('click', () => openAuthModal('signup'));
 
-  // ── Info Center & Help/Support Modal Handlers ───────────────────
-  const openInfoCenter = (e) => { if (e) e.preventDefault(); toggleModal('modal-info-center', true); };
-  const openHelpSupport = (e) => { if (e) e.preventDefault(); toggleModal('modal-help-support', true); };
+  // ── Info Center, Privacy & Help/Support Footer Modal Handlers ────
+  const activateInfoPane = (paneId = 'info-pane-stations') => {
+    document.querySelectorAll('#modal-info-center .info-tab-btn').forEach(b => {
+      b.classList.toggle('active', b.dataset.pane === paneId);
+    });
+    document.querySelectorAll('#modal-info-center .info-pane').forEach(p => {
+      p.classList.toggle('active', p.id === paneId);
+    });
+  };
 
-  document.getElementById('link-info-center')?.addEventListener('click', openInfoCenter);
-  document.getElementById('link-security-office')?.addEventListener('click', openInfoCenter);
-  document.getElementById('link-student-affairs')?.addEventListener('click', openInfoCenter);
+  const openInfoCenter = (paneId = 'info-pane-stations') => (e) => {
+    if (e) e.preventDefault();
+    dismissIntroOverlay(true);
+    activateInfoPane(paneId);
+    toggleModal('modal-info-center', true);
+  };
+
+  const openHelpSupport = (e) => {
+    if (e) e.preventDefault();
+    dismissIntroOverlay(true);
+    toggleModal('modal-help-support', true);
+  };
+
+  document.getElementById('link-security-office')?.addEventListener('click', openInfoCenter('info-pane-stations'));
+  document.getElementById('link-student-affairs')?.addEventListener('click', openInfoCenter('info-pane-stations'));
+  document.getElementById('link-info-center')?.addEventListener('click', openInfoCenter('info-pane-recovery'));
+  document.getElementById('link-privacy-policy')?.addEventListener('click', openInfoCenter('info-pane-policy'));
   document.getElementById('link-help-support')?.addEventListener('click', openHelpSupport);
 
   document.getElementById('btn-close-info')?.addEventListener('click', () => toggleModal('modal-info-center', false));
@@ -402,13 +422,7 @@ function setupEventListeners() {
 
   // Tabs inside Info Center
   document.querySelectorAll('#modal-info-center .info-tab-btn').forEach(btn => {
-    btn.addEventListener('click', () => {
-      document.querySelectorAll('#modal-info-center .info-tab-btn').forEach(b => b.classList.remove('active'));
-      document.querySelectorAll('#modal-info-center .info-pane').forEach(p => p.classList.remove('active'));
-      btn.classList.add('active');
-      const targetPane = document.getElementById(btn.dataset.pane);
-      if (targetPane) targetPane.classList.add('active');
-    });
+    btn.addEventListener('click', () => activateInfoPane(btn.dataset.pane));
   });
 
   // Accordion in Help & Support
