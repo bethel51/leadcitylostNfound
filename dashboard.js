@@ -496,18 +496,18 @@ function renderRecentReportsList() {
     const statusText = item.status === 'returned' ? 'Returned' : (isFound ? 'Found' : 'Lost');
     const statusClass = item.status === 'returned' ? 'db-status-returned' : (isFound ? 'db-status-active' : 'db-status-lost');
     return `
-      <div class="db-report-row" data-item-id="${item._id || item.id}">
+      <div class="db-report-row" data-item-id="${escapeHtml(item._id || item.id)}" style="cursor:pointer;">
         <div class="db-report-icon ${iconClass}">${icon}</div>
         <div class="db-report-info">
-          <div class="db-report-name">${item.title}</div>
-          <div class="db-report-meta">${formatDate(item.date)} · ${item.location}</div>
+          <div class="db-report-name">${escapeHtml(item.title)}</div>
+          <div class="db-report-meta">${formatDate(item.date)} · ${escapeHtml(item.location)}</div>
         </div>
         <span class="db-report-status ${statusClass}">${statusText}</span>
       </div>`;
   }).join('');
 
   listEl.querySelectorAll('.db-report-row').forEach(row => {
-    row.addEventListener('click', () => openDetailModal(row.dataset.itemId));
+    row.addEventListener('click', () => openItemDetailsPage(row.dataset.itemId));
   });
 }
 
@@ -624,6 +624,12 @@ function getMyClaimForItem(itemId) {
   return state.myClaims.find(c => String(c.itemId) === targetId) || null;
 }
 
+function openItemDetailsPage(itemId) {
+  if (!itemId) return;
+  const fromView = state.currentView || 'home';
+  window.location.href = `item.html?id=${encodeURIComponent(itemId)}&from=${encodeURIComponent(fromView)}`;
+}
+
 function buildItemCard(item) {
   const card = document.createElement('div');
   const itemId = item._id || item.id;
@@ -693,11 +699,12 @@ function buildItemCard(item) {
       </div>
     </div>`;
 
+  card.style.cursor = 'pointer';
   card.querySelector('.btn-detail-trigger').addEventListener('click', e => {
     e.stopPropagation();
-    openDetailModal(itemId);
+    openItemDetailsPage(itemId);
   });
-  card.addEventListener('click', () => openDetailModal(itemId));
+  card.addEventListener('click', () => openItemDetailsPage(itemId));
   return card;
 }
 
@@ -1014,8 +1021,7 @@ function setupDetailModal() {
       const m = state.pendingMatchItem;
       toggleModal('modal-match', false);
       state.pendingMatchItem = null;
-      if (m) openDetailModal(m._id || m.id);
-      loadData();
+      if (m) openItemDetailsPage(m._id || m.id);
     });
   }
 
@@ -2228,6 +2234,10 @@ function renderNotifications() {
 // =====================================================
 async function checkUrlParams() {
   const urlParams = new URLSearchParams(window.location.search);
+  const targetView = urlParams.get('view');
+  if (targetView && ['home', 'my-reports', 'browse', 'profile'].includes(targetView)) {
+    switchView(targetView);
+  }
   const itemId = urlParams.get('item');
   if (!itemId) return;
 
