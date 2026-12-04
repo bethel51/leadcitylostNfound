@@ -61,9 +61,31 @@ document.addEventListener('DOMContentLoaded', () => {
   let adminAlerts = [];
   let adminInquiries = [];
   let currentTab = 'dashboard';
-  let adminName = localStorage.getItem('lcu_findme_admin_name') || 'CSO Olabisi';
-  let adminRank = localStorage.getItem('lcu_findme_admin_rank') || 'Chief Security Officer';
-  let adminOffice = localStorage.getItem('lcu_findme_admin_office') || 'Gate A Main Desk';
+  let adminName = localStorage.getItem('lcu_findme_admin_name') || 'President Uthman';
+  let adminRank = localStorage.getItem('lcu_findme_admin_rank') || 'Student President (SAT) & Gen. Sec.';
+  let adminOffice = localStorage.getItem('lcu_findme_admin_office') || 'SAT Secretariat Desk';
+
+  // Migrate legacy CSO defaults seamlessly
+  if (/CSO\s*Olabisi|CSO\s*Officer/i.test(adminName)) {
+    adminName = 'President Uthman';
+    localStorage.setItem('lcu_findme_admin_name', adminName);
+  }
+  if (/Chief Security Officer|Duty Officer/i.test(adminRank)) {
+    adminRank = 'Student President (SAT) & Gen. Sec.';
+    localStorage.setItem('lcu_findme_admin_rank', adminRank);
+  }
+  if (/Gate A Main Desk/i.test(adminOffice)) {
+    adminOffice = 'SAT Secretariat Desk';
+    localStorage.setItem('lcu_findme_admin_office', adminOffice);
+  }
+
+  function getGreeting() {
+    const hour = new Date().getHours();
+    if (hour >= 5 && hour < 12) return 'Good morning';
+    if (hour >= 12 && hour < 17) return 'Good afternoon';
+    if (hour >= 17 && hour < 21) return 'Good evening';
+    return 'Good night';
+  }
   let html5Scanner = null;
   let scannerRunning = false;
   let currentSelectedItemForSlip = null;
@@ -199,9 +221,10 @@ document.addEventListener('DOMContentLoaded', () => {
         if (res.ok && data.user && data.user.role === 'admin') {
           localStorage.setItem('lcu_findme_token', data.token);
           localStorage.setItem('lcu_findme_user', JSON.stringify(data.user));
-          adminName = data.user.name || 'CSO Officer';
+          const rawName = (data.user.name || '').trim();
+          adminName = (!rawName || /CSO|Olabisi|Admin/i.test(rawName)) ? 'President Uthman' : rawName;
           localStorage.setItem('lcu_findme_admin_name', adminName);
-          showToast(`Welcome, ${adminName}. Security Console Unlocked.`, 'success');
+          showToast(`${getGreeting()}, ${adminName}. SAT Console Unlocked.`, 'success');
           unlockPortal();
         } else {
           if (errorMsg) {
@@ -220,7 +243,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // Update Header Elements
+  // Update Header Elements & 24hr Time-Aware Welcome Greeting
   function updateAdminHeader() {
     const nameEl = document.getElementById('admin-header-username');
     const rankEl = document.getElementById('admin-header-rank');
@@ -228,17 +251,24 @@ document.addEventListener('DOMContentLoaded', () => {
     const stationBadge = document.getElementById('admin-duty-station-badge');
     const officerStat = document.getElementById('log-stat-officer');
     const mobileOfficerName = document.getElementById('admin-mobile-officer-name');
+    const heroGreetingEl = document.getElementById('admin-welcome-greeting');
 
     if (nameEl) nameEl.textContent = adminName;
     if (rankEl) rankEl.textContent = adminRank;
-    if (mobileOfficerName) mobileOfficerName.textContent = `${adminName} • Edit Post`;
+    if (mobileOfficerName) mobileOfficerName.textContent = `${adminName} • Edit Office`;
+    if (heroGreetingEl) heroGreetingEl.textContent = `${getGreeting()}, ${adminName}`;
     if (avatarEl) {
       const parts = adminName.trim().split(' ');
       avatarEl.textContent = (parts.length > 1 ? parts[parts.length - 1] : parts[0]).charAt(0).toUpperCase();
     }
-    if (stationBadge) stationBadge.textContent = adminOffice || 'Post A Active';
-    if (officerStat) officerStat.textContent = adminOffice || 'Main Gate Desk';
+    if (stationBadge) stationBadge.textContent = adminOffice || 'SAT Desk Active';
+    if (officerStat) officerStat.textContent = adminOffice || 'SAT Secretariat Desk';
   }
+
+  setInterval(() => {
+    const heroGreetingEl = document.getElementById('admin-welcome-greeting');
+    if (heroGreetingEl) heroGreetingEl.textContent = `${getGreeting()}, ${adminName}`;
+  }, 60000);
 
   // ============================================================
   // TAB ROUTING & NAVIGATION
@@ -639,7 +669,7 @@ document.addEventListener('DOMContentLoaded', () => {
         </div>
         ${inq.adminReply ? `
           <div style="margin-top: 0.75rem; padding: 0.75rem; background: #ecfdf5; border-left: 4px solid #10b981; border-radius: 4px;">
-            <strong style="font-size: 0.78rem; color: #065f46; text-transform: uppercase;">Previous Reply sent ${formatDateTime(inq.repliedAt)} by ${escapeHtml(inq.repliedBy || 'CSO Desk')}:</strong>
+            <strong style="font-size: 0.78rem; color: #065f46; text-transform: uppercase;">Previous Reply sent ${formatDateTime(inq.repliedAt)} by ${escapeHtml(inq.repliedBy || 'President Uthman (SAT)')}:</strong>
             <div style="font-size: 0.88rem; color: #064e3b; margin-top: 0.25rem;">${escapeHtml(inq.adminReply)}</div>
           </div>
         ` : ''}
@@ -1299,8 +1329,8 @@ document.addEventListener('DOMContentLoaded', () => {
         <td data-label="Item ID" style="font-family:monospace;font-size:0.8rem;color:var(--text-muted);">${idShort}</td>
         <td data-label="Claimant Name" style="font-weight:600;">${escapeHtml(entry.claimantName)}</td>
         <td data-label="Matric / Staff ID" style="font-family:monospace;font-size:0.85rem;">${escapeHtml(entry.claimantId)}</td>
-        <td data-label="Officer"><span class="log-officer">👮 ${escapeHtml(entry.officerName || 'CSO Officer')}</span></td>
-        <td data-label="Station" style="font-size:0.82rem;color:var(--text-muted);">${escapeHtml(entry.station || 'Security Desk')}</td>
+        <td data-label="Officer"><span class="log-officer">🏛️ ${escapeHtml(entry.officerName || 'President Uthman (SAT)')}</span></td>
+        <td data-label="Station" style="font-size:0.82rem;color:var(--text-muted);">${escapeHtml(entry.station || 'SAT Secretariat Desk')}</td>
         <td data-label="Slip" style="text-align:right;">
           <button class="btn btn-secondary btn-log-slip" data-index="${idx}" style="padding:0.25rem 0.6rem;font-size:0.75rem;">📄 Slip</button>
         </td>
@@ -1326,8 +1356,8 @@ document.addEventListener('DOMContentLoaded', () => {
       const headers = ['Timestamp', 'Item Name', 'Item ID', 'Claimant Name', 'Matric / Staff ID', 'Officer Name', 'Duty Station', 'Notes'];
       const rows = log.map(e => [
         formatDateTime(e.timestamp), e.itemTitle, e.itemId,
-        e.claimantName, e.claimantId, e.officerName || 'CSO Officer',
-        e.station || 'Security Post', e.notes || ''
+        e.claimantName, e.claimantId, e.officerName || 'President Uthman (SAT)',
+        e.station || 'SAT Secretariat Desk', e.notes || ''
       ].map(v => `"${String(v || '').replace(/"/g, '""')}"`).join(','));
 
       const csv = [headers.join(','), ...rows].join('\n');
@@ -2019,8 +2049,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
       if (newName) {
         adminName = newName;
-        adminRank = newRank || 'Duty Officer';
-        adminOffice = newOffice || 'Gate A Main Desk';
+        adminRank = newRank || 'Student President (SAT) & Gen. Sec.';
+        adminOffice = newOffice || 'SAT Secretariat Desk';
 
         localStorage.setItem('lcu_findme_admin_name', adminName);
         localStorage.setItem('lcu_findme_admin_rank', adminRank);

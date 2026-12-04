@@ -181,8 +181,15 @@ function getGreeting() {
   const hour = new Date().getHours();
   if (hour >= 5 && hour < 12) return 'Good morning';
   if (hour >= 12 && hour < 17) return 'Good afternoon';
-  return 'Good evening';
+  if (hour >= 17 && hour < 21) return 'Good evening';
+  return 'Good night';
 }
+
+// Keep dashboard time greeting synced across the 24hr cycle
+setInterval(() => {
+  const greetingEl = document.getElementById('welcome-greeting');
+  if (greetingEl) greetingEl.textContent = getGreeting() + ',';
+}, 60000);
 
 function populateProfileView() {
   if (!state.currentUser) return;
@@ -2497,7 +2504,7 @@ async function loadStudentInquiries() {
               <div style="margin-top: 0.75rem; background: rgba(16, 185, 129, 0.08); border-left: 3px solid #10b981; border-radius: 6px; padding: 0.75rem;">
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
                   <strong style="font-size: 0.78rem; color: #065f46; display: flex; align-items: center; gap: 4px;">
-                    🛡️ Official Security Response (${escapeHtml(inq.repliedBy || 'CSO Desk')}):
+                    🛡️ Official SAT Desk Response (${escapeHtml(inq.repliedBy || 'President Uthman (SAT)')}):
                   </strong>
                   <span style="font-size: 0.7rem; color: #047857;">
                     ${new Date(inq.repliedAt || inq.createdAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}

@@ -38,7 +38,7 @@ const VerificationLogSchema = new mongoose.Schema({
   },
   station: {
     type: String,
-    default: 'Security Post A',
+    default: 'SAT Secretariat Desk',
     trim: true
   },
   notes: {

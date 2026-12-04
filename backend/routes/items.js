@@ -471,7 +471,7 @@ router.put('/:id/resolve', protect, adminOnly, async (req, res) => {
       item.verificationClaims[0].status = 'accepted';
       item.verificationClaims[0].resolved = true;
       item.verificationClaims[0].reviewedAt = new Date();
-      item.verificationClaims[0].reviewedBy = req.user ? (req.user.name || 'CSO Duty Officer') : 'Security Command';
+      item.verificationClaims[0].reviewedBy = req.user ? (req.user.name || 'President Uthman (SAT)') : 'SAT Presidency & Gen. Sec.';
       acceptedClaim = item.verificationClaims[0];
     } else {
       (item.verificationClaims || []).forEach(claim => {
@@ -502,9 +502,9 @@ router.put('/:id/resolve', protect, adminOnly, async (req, res) => {
           claimantId: finalRecipientId,
           claimantEmail: (claimantEmail && claimantEmail.trim()) || (acceptedClaim ? acceptedClaim.claimantEmail : '') || (item.type === 'lost' ? item.reporterEmail : ''),
           claimantPhone: (claimantPhone && claimantPhone.trim()) || (acceptedClaim ? acceptedClaim.claimantPhone : '') || (item.type === 'lost' ? item.reporterContact : ''),
-          officerName: req.user ? (req.user.name || 'CSO Duty Officer') : 'Security Command',
-          station: (station && station.trim()) || 'Security Post A',
-          notes: (notes && notes.trim()) || 'Authorized direct handover return by duty officer.',
+          officerName: req.user ? (req.user.name || 'President Uthman (SAT)') : 'SAT Presidency & Gen. Sec.',
+          station: (station && station.trim()) || 'SAT Secretariat Desk',
+          notes: (notes && notes.trim()) || 'Authorized direct handover return by SAT Presidency & General Secretary.',
           timestamp: new Date()
         });
       }
@@ -539,7 +539,7 @@ router.put('/:id/claims/:claimId/respond', protect, adminOnly, async (req, res) 
       return res.status(404).json({ message: 'Claim not found' });
     }
 
-    const officerName = req.user ? (req.user.name || 'CSO Duty Officer') : 'Security Command';
+    const officerName = req.user ? (req.user.name || 'President Uthman (SAT)') : 'SAT Presidency & Gen. Sec.';
     const officerNotes = (notes || '').trim();
     claim.adminNotes = officerNotes;
     claim.reviewedAt = new Date();

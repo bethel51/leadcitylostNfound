@@ -429,8 +429,8 @@ const sendClaimStatusEmail = async ({ toEmail, claimantName, itemTitle, itemId, 
         </strong>
         <p style="margin: 0; color: ${textColor}; font-size: 0.92rem; line-height: 1.55;">
           ${isAccepted
-            ? `Campus Security (${officerName || 'Duty Officer'}) has verified your claim for <strong>"${itemTitle}"</strong>. Your handover slip and custody record are ready.`
-            : `Campus Security (${officerName || 'Duty Officer'}) could not verify ownership for <strong>"${itemTitle}"</strong> based on the submitted details.`}
+            ? `Student President (SAT) &amp; General Secretary (${officerName || 'President Uthman'}) has verified your claim for <strong>"${itemTitle}"</strong>. Your handover slip and custody record are ready.`
+            : `Student President (SAT) &amp; General Secretary (${officerName || 'President Uthman'}) could not verify ownership for <strong>"${itemTitle}"</strong> based on the submitted details.`}
         </p>
       </div>
       ${adminNotes ? `

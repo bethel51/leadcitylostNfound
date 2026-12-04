@@ -130,7 +130,7 @@ router.put('/admin/:id/reply', protect, adminOnly, async (req, res) => {
     inquiry.adminReply = reply.trim();
     inquiry.status = 'replied';
     inquiry.repliedAt = new Date();
-    inquiry.repliedBy = req.user.name || 'Campus Security Duty Desk';
+    inquiry.repliedBy = req.user.name || 'President Uthman (SAT) & Gen. Sec. Desk';
 
     await inquiry.save();
 

@@ -30,11 +30,26 @@ function checkRedirect() {
   return false;
 }
 
+function getGreeting() {
+  const hour = new Date().getHours();
+  if (hour >= 5 && hour < 12) return 'Good morning';
+  if (hour >= 12 && hour < 17) return 'Good afternoon';
+  if (hour >= 17 && hour < 21) return 'Good evening';
+  return 'Good night';
+}
+
+function updateLandingGreeting() {
+  const greetEl = document.getElementById('landing-greeting');
+  if (greetEl) greetEl.textContent = `${getGreeting()} — Welcome`;
+}
+
 // Initialize Application
 document.addEventListener('DOMContentLoaded', async () => {
   if (checkRedirect()) return;
   
   initTheme();
+  updateLandingGreeting();
+  setInterval(updateLandingGreeting, 60000);
   setupEventListeners();
   await initData();
   checkUrlParams();

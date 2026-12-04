@@ -22,10 +22,10 @@
             <img src="logo.png" alt="LCU Logo" class="logo-image">
           </div>
           <div class="logo-text">
-            <h1 style="color: var(--primary);">LCU Security</h1>
+            <h1 style="color: var(--primary);">LCU SAT Admin</h1>
             <p class="admin-console-sub">
-              <span>Operations Console</span>
-              <span class="admin-badge-pulse" id="admin-duty-station-badge">Post A Active</span>
+              <span>SAT &amp; Gen. Sec. Console</span>
+              <span class="admin-badge-pulse" id="admin-duty-station-badge">SAT Desk Active</span>
             </p>
           </div>
         </div>
@@ -49,11 +49,11 @@
 
           <!-- Officer Profile & Logout (Desktop) -->
           <div class="user-profile-mock admin-officer-chip admin-desktop-only">
-            <div class="admin-officer-trigger" id="btn-officer-profile-trigger" title="Click to edit Officer Profile & Duty Post">
-              <div class="avatar" id="admin-header-avatar">O</div>
+            <div class="admin-officer-trigger" id="btn-officer-profile-trigger" title="Click to edit SAT Leadership Profile & Duty Post">
+              <div class="avatar" id="admin-header-avatar">U</div>
               <div class="admin-officer-meta">
-                <span id="admin-header-username">CSO Olabisi</span>
-                <span id="admin-header-rank">Duty Officer</span>
+                <span id="admin-header-username">President Uthman</span>
+                <span id="admin-header-rank">SAT President &amp; Gen. Sec.</span>
               </div>
             </div>
             <button class="btn-admin-logout" id="btn-admin-logout" title="Safely lock console and log out">
@@ -111,9 +111,9 @@
       <section class="hero-section admin-hero">
         <div class="admin-hero-inner">
           <div class="admin-hero-copy">
-            <span class="hero-tag">Lead City University Campus Security</span>
-            <h2>Security Operations &amp; <br><span>Property Custody Console</span></h2>
-            <p style="margin-bottom: 0;">Centralized custody management, verified student handovers, and account oversight.</p>
+            <span class="hero-tag" id="admin-welcome-greeting">Good morning, President Uthman</span>
+            <h2>Student President (SAT) &amp; <br><span>General Secretary Console</span></h2>
+            <p style="margin-bottom: 0;">Joint custody oversight, verified student handovers, and account management &bull; SAT Desk Line: <strong>09037273454</strong>.</p>
           </div>
           <div class="admin-hero-actions">
             <button class="btn btn-primary" id="btn-hero-intake">
@@ -384,8 +384,8 @@
             <div style="font-size: 1.75rem; font-weight: 800; color: var(--success); font-family: 'Plus Jakarta Sans', sans-serif;" id="log-stat-today">0</div>
           </div>
           <div class="stat-card" style="padding: 1rem; text-align: left;">
-            <div style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; font-weight: 600; margin-bottom: 0.25rem;">Station / Duty Post</div>
-            <div style="font-size: 1.1rem; font-weight: 700; color: var(--secondary); font-family: 'Plus Jakarta Sans', sans-serif;" id="log-stat-officer">Gate A Desk</div>
+            <div style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; font-weight: 600; margin-bottom: 0.25rem;">Station / Secretariat</div>
+            <div style="font-size: 1.1rem; font-weight: 700; color: var(--secondary); font-family: 'Plus Jakarta Sans', sans-serif;" id="log-stat-officer">SAT Secretariat Desk</div>
           </div>
         </div>
 
@@ -579,12 +579,12 @@
               <span id="slip-cert-date">12 Sep 2026, 10:30 AM</span>
             </div>
             <div class="handover-slip-meta-item">
-              <strong>Authorizing Officer:</strong>
-              <span id="slip-cert-officer">CSO Olabisi (Badge #LCU-SEC-04)</span>
+              <strong>Authorizing Leadership:</strong>
+              <span id="slip-cert-officer">President Uthman (SAT) &amp; General Secretary</span>
             </div>
             <div class="handover-slip-meta-item">
-              <strong>Security Duty Station:</strong>
-              <span id="slip-cert-station">Gate A Main Desk</span>
+              <strong>Duty Station / Secretariat:</strong>
+              <span id="slip-cert-station">SAT Secretariat Desk</span>
             </div>
           </div>
 
@@ -722,10 +722,10 @@
   <div class="modal-backdrop" id="modal-edit-admin-profile">
     <div class="modal-container" style="max-width: 480px; max-height: 90vh; display: flex; flex-direction: column; overflow: hidden;">
       <div style="display: flex; align-items: center; gap: 1rem; padding: 1rem 1.5rem; border-bottom: 1px solid var(--border-color); flex-shrink: 0;">
-        <div id="admin-edit-avatar-preview" style="width: 42px; height: 42px; background: var(--primary-light); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.1rem; font-weight: 800; color: var(--primary); font-family: 'Plus Jakarta Sans', sans-serif; flex-shrink: 0;">O</div>
+        <div id="admin-edit-avatar-preview" style="width: 42px; height: 42px; background: var(--primary-light); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.1rem; font-weight: 800; color: var(--primary); font-family: 'Plus Jakarta Sans', sans-serif; flex-shrink: 0;">U</div>
         <div style="flex: 1;">
-          <h3 style="margin: 0; font-size: 1.05rem; font-family: 'Plus Jakarta Sans', sans-serif; color: var(--secondary);">Security Officer Profile</h3>
-          <p style="margin: 0; font-size: 0.75rem; color: var(--text-muted);">LCU Safety &amp; Security Office</p>
+          <h3 style="margin: 0; font-size: 1.05rem; font-family: 'Plus Jakarta Sans', sans-serif; color: var(--secondary);">SAT Leadership Profile</h3>
+          <p style="margin: 0; font-size: 0.75rem; color: var(--text-muted);">Student President (SAT) &amp; General Secretary</p>
         </div>
         <button class="modal-close" id="btn-close-edit-admin-profile">&times;</button>
       </div>
@@ -734,21 +734,21 @@
         <form id="form-edit-admin-profile">
           <div class="form-row">
             <div class="form-group">
-              <label class="form-label" for="edit-admin-name">Officer Full Name</label>
-              <input type="text" class="form-control" id="edit-admin-name" placeholder="e.g. CSO David Taiwo" required>
+              <label class="form-label" for="edit-admin-name">Administrator Name</label>
+              <input type="text" class="form-control" id="edit-admin-name" placeholder="e.g. President Uthman" required>
             </div>
             <div class="form-group">
-              <label class="form-label" for="edit-admin-rank">Rank / Badge ID</label>
-              <input type="text" class="form-control" id="edit-admin-rank" placeholder="e.g. Chief Security Officer (LCU-SEC-04)">
+              <label class="form-label" for="edit-admin-rank">Title / Joint Office</label>
+              <input type="text" class="form-control" id="edit-admin-rank" placeholder="e.g. Student President (SAT) & General Secretary">
             </div>
           </div>
           <div class="form-group">
-            <label class="form-label" for="edit-admin-email">Official Security Email</label>
+            <label class="form-label" for="edit-admin-email">Official Admin Email</label>
             <input type="email" class="form-control" id="edit-admin-email" placeholder="ifeanyichukwubethel1@gmail.com">
           </div>
           <div class="form-group">
-            <label class="form-label" for="edit-admin-office">Current Duty Station / Post</label>
-            <input type="text" class="form-control" id="edit-admin-office" placeholder="e.g. Gate A Main Security Desk">
+            <label class="form-label" for="edit-admin-office">Current Duty Station / Secretariat</label>
+            <input type="text" class="form-control" id="edit-admin-office" placeholder="e.g. SAT Secretariat & General Secretary Desk">
           </div>
 
           <div style="padding-top: 1rem; border-top: 1px solid var(--border-color); margin-top: 0.5rem;">
@@ -768,8 +768,8 @@
     <div style="background: var(--modal-bg); border: 1px solid var(--border-color); width: 100%; max-width: 440px; padding: 2.5rem; border-radius: var(--radius-lg); box-shadow: var(--shadow-premium); display: flex; flex-direction: column; gap: 1.5rem;">
       <div style="text-align: center;">
         <div style="width: 58px; height: 58px; background: var(--primary-light); color: var(--primary); font-size: 1.6rem; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 1rem auto; border: 2px solid var(--primary); font-weight: 800; font-family: 'Plus Jakarta Sans', sans-serif;">🛡️</div>
-        <h2 style="font-family: 'Plus Jakarta Sans', sans-serif; font-size: 1.4rem; color: var(--secondary); margin-bottom: 0.25rem;">Security Portal Gate</h2>
-        <p style="font-size: 0.85rem; color: var(--text-muted);">Lead City University Campus Security &amp; Operations Command.</p>
+        <h2 style="font-family: 'Plus Jakarta Sans', sans-serif; font-size: 1.4rem; color: var(--secondary); margin-bottom: 0.25rem;">SAT Leadership Console Gate</h2>
+        <p style="font-size: 0.85rem; color: var(--text-muted);">Lead City University • Student President (SAT) &amp; General Secretary Operations.</p>
       </div>
 
       <div id="admin-login-error" style="display: none; background: var(--danger-bg); color: var(--danger); font-size: 0.82rem; padding: 0.6rem 0.85rem; border-radius: var(--radius-sm); border: 1px solid rgba(239, 68, 68, 0.15); text-align: center; font-weight: 500;">
@@ -857,6 +857,6 @@
   </style>
 
   <script src="https://unpkg.com/html5-qrcode"></script>
-  <script src="admin.js?v=3.2"></script>
+  <script src="admin.js?v=3.3"></script>
 </body>
 </html>

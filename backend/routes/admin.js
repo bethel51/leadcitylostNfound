@@ -397,8 +397,8 @@ router.post('/verifications', protect, adminOnly, async (req, res) => {
       claimantId,
       claimantEmail: claimantEmail || '',
       claimantPhone: claimantPhone || '',
-      officerName: officerName || req.user.name || 'CSO Duty Officer',
-      station: station || 'Security Post',
+      officerName: officerName || req.user.name || 'President Uthman (SAT)',
+      station: station || 'SAT Secretariat Desk',
       notes: notes || '',
       timestamp: new Date()
     });
