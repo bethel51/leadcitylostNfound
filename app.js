@@ -9,25 +9,25 @@ let state = {
   pendingVerifEmail: null
 };
 
-// Background ping to ensure server is warm
-(function pingBackend() {
-  fetch(`${API_URL}/items?type=all&category=all`, { method: 'GET' }).catch(() => {});
-})();
-
 // Check if user is logged in on load
 function checkRedirect() {
   const token = localStorage.getItem('lcu_findme_token');
   const savedUser = localStorage.getItem('lcu_findme_user');
   if (token && savedUser) {
-    const user = JSON.parse(savedUser);
-    if (user.role === 'admin') {
-      window.location.href = 'admin.html';
-    } else if (user.role === 'staff') {
-      window.location.href = 'staff.html';
-    } else {
-      window.location.href = 'dashboard.html';
+    try {
+      const user = JSON.parse(savedUser);
+      if (user.role === 'admin') {
+        window.location.href = 'admin.html';
+      } else if (user.role === 'staff') {
+        window.location.href = 'staff.html';
+      } else {
+        window.location.href = 'dashboard.html';
+      }
+      return true;
+    } catch (e) {
+      localStorage.removeItem('lcu_findme_token');
+      localStorage.removeItem('lcu_findme_user');
     }
-    return true;
   }
   return false;
 }
@@ -45,16 +45,18 @@ function updateLandingGreeting() {
   if (greetEl) greetEl.textContent = `${getGreeting()} — Welcome`;
 }
 
-// Initialize Application
-document.addEventListener('DOMContentLoaded', async () => {
+// Initialize Application immediately without blocking UI on backend cold-starts
+document.addEventListener('DOMContentLoaded', () => {
   if (checkRedirect()) return;
   
   initTheme();
   updateLandingGreeting();
   setInterval(updateLandingGreeting, 60000);
+  renderItems();
   setupEventListeners();
-  await initData();
   checkUrlParams();
+  // Fetch stats in background so intro, welcome cards, and modals stay instant
+  initData();
 });
 
 // Initialize theme from storage
@@ -67,22 +69,24 @@ function initTheme() {
   }
 }
 
-// Fetch stats and items counts from backend
+// Fetch stats and items counts from backend (single clean background call)
 async function fetchItems() {
   try {
     const res = await fetch(`${API_URL}/items?type=all&category=all`);
+    if (!res.ok) return;
     const data = await res.json();
-    state.items = data;
+    if (Array.isArray(data)) {
+      state.items = data;
+    }
   } catch (error) {
     console.error('Error fetching items:', error);
   }
 }
 
-// Load data on start
+// Load stats asynchronously without gating UI readiness
 async function initData() {
   await fetchItems();
   updateStats();
-  renderItems();
 }
 
 // Update Stats counters on Landing Page
@@ -215,23 +219,31 @@ function showToast(message, type = 'success') {
   }, 4000);
 }
 
-// Helper to dismiss split intro overlay smoothly
+// Helper to dismiss split intro overlay smoothly without blocking UI or causing reflow jitter
 function dismissIntroOverlay(instant = false) {
   const splitOverlay = document.getElementById('intro-split-overlay');
   if (!splitOverlay) return;
+  if (!instant && splitOverlay.classList.contains('split-open')) return;
+
   sessionStorage.setItem('lcu_findme_intro_dismissed', 'true');
-  document.documentElement.classList.remove('intro-locked');
-  document.body.classList.remove('intro-locked');
-  window.scrollTo(0, 0);
 
   if (instant) {
+    document.documentElement.classList.remove('intro-locked');
+    document.body.classList.remove('intro-locked');
     splitOverlay.classList.add('split-open', 'hidden');
-  } else {
-    splitOverlay.classList.add('split-open');
-    setTimeout(() => {
-      splitOverlay.classList.add('hidden');
-    }, 1150);
+    window.scrollTo(0, 0);
+    return;
   }
+
+  requestAnimationFrame(() => {
+    splitOverlay.classList.add('split-open');
+  });
+
+  setTimeout(() => {
+    document.documentElement.classList.remove('intro-locked');
+    document.body.classList.remove('intro-locked');
+    splitOverlay.classList.add('hidden');
+  }, 750);
 }
 
 // Event Listeners Binding
