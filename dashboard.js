@@ -747,19 +747,6 @@ function setupNavigation() {
   const myReportsReportBtn = document.getElementById('btn-report-my-reports');
   if (myReportsReportBtn) myReportsReportBtn.addEventListener('click', openReportModal);
 
-  // Quick actions
-  const actionReport = document.getElementById('btn-action-report');
-  if (actionReport) actionReport.addEventListener('click', openReportModal);
-
-  const actionBrowse = document.getElementById('btn-action-browse');
-  if (actionBrowse) actionBrowse.addEventListener('click', () => switchView('browse'));
-
-  const actionProfile = document.getElementById('btn-action-profile');
-  if (actionProfile) actionProfile.addEventListener('click', () => switchView('profile'));
-
-  const actionMyReports = document.getElementById('btn-action-myreports');
-  if (actionMyReports) actionMyReports.addEventListener('click', () => switchView('my-reports'));
-
   // ── Stat card navigation ────────────────────────────────────────────────
   // Each clickable stat card carries data-stat-nav (the target view) and
   // an optional data-stat-filter to pre-select a tab/filter on arrival.
