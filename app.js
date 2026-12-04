@@ -389,7 +389,7 @@ function setupEventListeners() {
   if (tabSignup) tabSignup.addEventListener('click', () => openAuthModal('signup'));
 
   // ── Info Center, Privacy & Help/Support Footer Modal Handlers ────
-  const activateInfoPane = (paneId = 'info-pane-stations') => {
+  const activateInfoPane = (paneId = 'info-pane-recovery') => {
     document.querySelectorAll('#modal-info-center .info-tab-btn').forEach(b => {
       b.classList.toggle('active', b.dataset.pane === paneId);
     });
@@ -398,7 +398,7 @@ function setupEventListeners() {
     });
   };
 
-  const openInfoCenter = (paneId = 'info-pane-stations') => (e) => {
+  const openInfoCenter = (paneId = 'info-pane-recovery') => (e) => {
     if (e) e.preventDefault();
     dismissIntroOverlay(true);
     activateInfoPane(paneId);
@@ -411,8 +411,7 @@ function setupEventListeners() {
     toggleModal('modal-help-support', true);
   };
 
-  document.getElementById('link-security-office')?.addEventListener('click', openInfoCenter('info-pane-stations'));
-  document.getElementById('link-student-affairs')?.addEventListener('click', openInfoCenter('info-pane-stations'));
+  document.getElementById('link-security-office')?.addEventListener('click', openInfoCenter('info-pane-recovery'));
   document.getElementById('link-info-center')?.addEventListener('click', openInfoCenter('info-pane-recovery'));
   document.getElementById('link-privacy-policy')?.addEventListener('click', openInfoCenter('info-pane-policy'));
   document.getElementById('link-signup-terms')?.addEventListener('click', (e) => {

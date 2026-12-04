@@ -1243,10 +1243,6 @@ body:not(.dark-theme) .toast {
     width: auto;
   }
 }
-  transform: translateY(0) scale(1);
-  opacity: 1;
-  pointer-events: auto;
-}
 
 .toast-icon {
   width: 36px;
