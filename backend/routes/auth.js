@@ -3,7 +3,7 @@ const router = express.Router();
 const jwt = require('jsonwebtoken');
 const User = require('../models/User');
 const { protect } = require('../middleware/auth');
-const { sendVerificationEmail, sendResetEmail, sendWelcomeEmail, sendActivationEmail, sendOfficialWelcomeEmail } = require('../config/email');
+const { sendVerificationEmail, sendResetEmail, sendWelcomeEmail, sendStaffWelcomeEmail, sendActivationEmail, sendOfficialWelcomeEmail } = require('../config/email');
 
 // Helper to generate Token
 const generateToken = (id) => {
@@ -61,6 +61,13 @@ router.post('/register', async (req, res) => {
           userExists.level = isNonStudent ? 'Staff' : level;
           userExists.password = password; // Pre-save hook will hash it
           userExists.role = role || 'student';
+          userExists.isActivated = isNonStudent;
+          userExists.activationPaid = isNonStudent;
+          userExists.activationAmount = isNonStudent ? 0 : 3000;
+          if (isNonStudent) {
+            userExists.activationPaymentRef = 'STAFF-FREE-ACCESS';
+            userExists.activatedAt = new Date();
+          }
           userExists.emailVerificationOTP = verificationOTP;
           await userExists.save();
 
@@ -90,6 +97,11 @@ router.post('/register', async (req, res) => {
       password,
       role: role || 'student',
       isVerified: false,
+      isActivated: isNonStudent,
+      activationPaid: isNonStudent,
+      activationAmount: isNonStudent ? 0 : 3000,
+      activationPaymentRef: isNonStudent ? 'STAFF-FREE-ACCESS' : undefined,
+      activatedAt: isNonStudent ? new Date() : undefined,
       emailVerificationOTP: verificationOTP
     });
 
@@ -165,12 +177,24 @@ router.post('/verify-otp', async (req, res) => {
 
     user.isVerified = true;
     user.emailVerificationOTP = undefined;
+    if (['admin', 'staff'].includes(user.role)) {
+      user.isActivated = true;
+      user.activationPaid = true;
+      user.activationAmount = 0;
+      user.activatedAt = user.activatedAt || new Date();
+    }
     await user.save();
 
-    // Send welcome email in background
-    sendWelcomeEmail(user.email, user.name).catch(welcomeErr => {
-      console.error('Welcome email sending failed:', welcomeErr);
-    });
+    // Send appropriate welcome email in background (Staff/Admin are 100% free — no ₦3,000 prompt)
+    if (['admin', 'staff'].includes(user.role)) {
+      sendStaffWelcomeEmail(user.email, user.name).catch(welcomeErr => {
+        console.error('Staff welcome email sending failed:', welcomeErr);
+      });
+    } else {
+      sendWelcomeEmail(user.email, user.name).catch(welcomeErr => {
+        console.error('Welcome email sending failed:', welcomeErr);
+      });
+    }
 
     res.json({
       message: 'Account successfully verified!',
@@ -404,8 +428,12 @@ router.post('/initiate-activation-payment', protect, async (req, res) => {
       return res.status(404).json({ message: 'User account not found' });
     }
 
-    if (user.isActivated) {
-      return res.status(400).json({ message: 'Your account is already activated and in good standing.' });
+    if (user.isActivated || ['admin', 'staff'].includes(user.role)) {
+      return res.status(400).json({
+        message: ['admin', 'staff'].includes(user.role)
+          ? 'Staff and Admin accounts have free access — no ₦3,000 activation fee is required.'
+          : 'Your account is already activated and in good standing.'
+      });
     }
 
     const ACTIVATION_AMOUNT_NAIRA = Number(process.env.ACTIVATION_FEE_NAIRA) || 3000;

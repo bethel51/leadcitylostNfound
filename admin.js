@@ -1132,7 +1132,11 @@ document.addEventListener('DOMContentLoaded', () => {
         ? `<span class="badge-role-staff">Staff Member</span>`
         : `<span class="badge-role-student">Student</span>`;
 
-      const activationBadge = user.isActivated
+      const isFeeExemptRole = user.role === 'staff' || user.role === 'admin';
+      const isAct = isFeeExemptRole || Boolean(user.isActivated);
+      const activationBadge = isFeeExemptRole
+        ? `<span class="badge-active-status activated">● Free (${user.role === 'admin' ? 'Admin' : 'Staff'})</span>`
+        : user.isActivated
         ? `<span class="badge-active-status activated">● Activated</span>`
         : `<span class="badge-active-status unactivated">⏳ Pending Activation</span>`;
 
@@ -1163,9 +1167,11 @@ document.addEventListener('DOMContentLoaded', () => {
         <td data-label="Activation Status">${activationBadge}</td>
         <td data-label="Account Actions" class="action-cell" style="text-align:right;">
           <div style="display:inline-flex;gap:0.4rem;justify-content:flex-end;">
-            <button class="btn btn-secondary btn-toggle-act" data-id="${userId}" data-status="${user.isActivated}" style="padding:0.25rem 0.55rem;font-size:0.75rem;${user.isActivated ? 'color:var(--warning);border-color:var(--warning);' : 'color:var(--success);border-color:var(--success);'}" title="Toggle activation override">
-              ${user.isActivated ? 'Deactivate' : 'Manual Activate'}
-            </button>
+            ${!isFeeExemptRole ? `
+              <button class="btn btn-secondary btn-toggle-act" data-id="${userId}" data-status="${isAct}" style="padding:0.25rem 0.55rem;font-size:0.75rem;${isAct ? 'color:var(--warning);border-color:var(--warning);' : 'color:var(--success);border-color:var(--success);'}" title="Toggle activation override">
+                ${isAct ? 'Deactivate' : 'Manual Activate'}
+              </button>
+            ` : ''}
             <button class="btn btn-secondary btn-user-del" data-id="${userId}" style="padding:0.25rem 0.5rem;font-size:0.75rem;color:var(--danger);border-color:var(--danger);" title="Delete account">✕</button>
           </div>
         </td>

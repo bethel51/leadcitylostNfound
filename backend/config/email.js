@@ -457,10 +457,46 @@ const sendClaimStatusEmail = async ({ toEmail, claimantName, itemTitle, itemId, 
   await sendEmail({ to: toEmail, subject: `[LCU FindMe] Claim ${isAccepted ? 'Approved' : 'Declined'}: ${itemTitle}`, html, text });
 };
 
+const sendStaffWelcomeEmail = async (email, name = 'Staff Member') => {
+  const html = `
+    <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif; max-width: 600px; margin: auto; padding: 30px 24px; border: 1.5px solid #10b981; border-radius: 12px; background-color: #ffffff; box-shadow: 0 4px 15px rgba(0,0,0,0.06);">
+      <div style="text-align: center; border-bottom: 2px solid #0f2b5c; padding-bottom: 15px; margin-bottom: 20px;">
+        <h1 style="color: #0f2b5c; margin: 0; font-size: 1.5rem; letter-spacing: 0.5px;">LEAD CITY UNIVERSITY</h1>
+        <p style="color: #d4af37; font-weight: 700; margin: 4px 0 0 0; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 1px;">Official Staff &amp; Faculty Portal (LCU FindMe)</p>
+      </div>
+
+      <h2 style="color: #0f2b5c; text-align: center; margin-bottom: 15px; font-size: 1.35rem;">Welcome to LCU FindMe, ${name}! 🏛️</h2>
+      <p style="font-size: 0.95rem; color: #334155; line-height: 1.6;">
+        Your <strong>Staff &amp; Faculty account</strong> has been verified and is <strong>100% free and active immediately</strong> — no activation fee is required for Lead City University staff members.
+      </p>
+
+      <div style="background: #f0fdf4; border-left: 5px solid #10b981; border-radius: 8px; padding: 16px 18px; margin: 20px 0;">
+        <strong style="color: #065f46; font-size: 0.92rem; display: block; margin-bottom: 4px;">✓ Full Staff Workspace Unlocked</strong>
+        <p style="margin: 0; font-size: 0.88rem; color: #064e3b; line-height: 1.55;">
+          Log found or misplaced items across campus, browse all active listings, coordinate directly with President Uthman (SAT) &amp; General Secretary, and track recovery claims from your dedicated Staff Portal.
+        </p>
+      </div>
+
+      <div style="text-align: center; margin: 25px 0;">
+        <a href="https://lcufindme.space/staff.html" style="display: inline-block; padding: 12px 32px; font-weight: 700; font-size: 0.95rem; color: #ffffff; background: #0f2b5c; text-decoration: none; border-radius: 8px;">Open Staff Workspace</a>
+      </div>
+
+      <hr style="border: 0; border-top: 1px solid #e2e8f0; margin: 25px 0 15px 0;">
+      <p style="text-align: center; font-size: 0.78rem; color: #94a3b8; margin: 0;">
+        &copy; 2026 Lead City University &bull; LCU FindMe Lost &amp; Found Portal
+      </p>
+    </div>
+  `;
+
+  const text = `LEAD CITY UNIVERSITY - LCU FindMe Staff Portal\n\nWelcome, ${name}!\n\nYour Staff & Faculty account is verified and active for FREE (no ₦3,000 fee applies to staff).\n\nOpen your Staff Workspace: https://lcufindme.space/staff.html`;
+  await sendEmail({ to: email, subject: 'Welcome to LCU FindMe — Staff Workspace Active (Free Access)', html, text });
+};
+
 module.exports = { 
   sendVerificationEmail, 
   sendResetEmail, 
-  sendWelcomeEmail, 
+  sendWelcomeEmail,
+  sendStaffWelcomeEmail,
   sendActivationEmail, 
   sendOfficialWelcomeEmail,
   sendInquiryNotificationToAdmin,

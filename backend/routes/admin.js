@@ -268,6 +268,13 @@ router.put('/users/:id/role', protect, adminOnly, async (req, res) => {
     if (!user) return res.status(404).json({ message: 'User not found' });
 
     user.role = role;
+    if (['staff', 'admin'].includes(role)) {
+      user.isActivated = true;
+      user.activationPaid = true;
+      user.activationAmount = 0;
+      user.activationPaymentRef = user.activationPaymentRef || 'STAFF-FREE-ACCESS';
+      user.activatedAt = user.activatedAt || new Date();
+    }
     await user.save();
 
     res.json({
