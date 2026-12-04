@@ -12,8 +12,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300..800;1,300..800&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=3.7">
-  <link rel="stylesheet" href="dashboard.css?v=3.6">
+  <link rel="stylesheet" href="style.css?v=3.8">
+  <link rel="stylesheet" href="dashboard.css?v=3.7">
   <style>
     /* =====================================================
        STAFF WORKSPACE — DISTINCT TOP-NAV EXECUTIVE LAYOUT
@@ -21,8 +21,9 @@
        ===================================================== */
     html,
     body.staff-body {
+      width: 100%;
       max-width: 100%;
-      overflow-x: clip;
+      overflow-x: hidden;
     }
 
     body.staff-body {
@@ -39,6 +40,9 @@
       position: sticky;
       top: 0;
       z-index: 900;
+      width: 100%;
+      max-width: 100%;
+      overflow: hidden;
       background: var(--header-bg, rgba(255, 255, 255, 0.92));
       backdrop-filter: blur(20px) saturate(180%);
       -webkit-backdrop-filter: blur(20px) saturate(180%);
@@ -508,18 +512,22 @@
       }
 
       .staff-topbar-inner {
-        padding: 0.6rem 3.5%;
-        gap: 0.45rem;
+        width: 100%;
+        box-sizing: border-box;
+        padding: 0.55rem 12px;
+        gap: 6px;
       }
 
       .staff-brand {
         min-width: 0;
-        flex: 1;
+        flex: 1 1 auto;
         gap: 0.45rem;
+        overflow: hidden;
       }
 
       .staff-brand-text {
         min-width: 0;
+        overflow: hidden;
       }
 
       .staff-brand-badge {
@@ -535,47 +543,47 @@
       }
 
       .staff-brand-name {
-        font-size: 0.92rem;
+        font-size: 0.9rem;
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
       }
 
       .staff-brand-tag {
-        font-size: 0.55rem;
-        letter-spacing: 0.4px;
+        font-size: 0.52rem;
+        letter-spacing: 0.25px;
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
       }
 
       .staff-header-actions {
-        gap: 0.35rem;
+        gap: 5px;
         flex-shrink: 0;
       }
 
       .staff-header-actions .theme-toggle-btn,
       .staff-header-actions .db-icon-btn {
-        width: 34px;
-        height: 34px;
-        min-width: 34px;
+        width: 32px;
+        height: 32px;
+        min-width: 32px;
         padding: 0;
       }
 
       .staff-user-pill {
-        padding: 0.22rem 0.3rem 0.22rem 0.28rem;
-        gap: 0.35rem;
+        padding: 0.2rem 0.28rem 0.2rem 0.24rem;
+        gap: 4px;
       }
 
       .staff-avatar-circle {
-        width: 28px;
-        height: 28px;
-        font-size: 0.76rem;
+        width: 26px;
+        height: 26px;
+        font-size: 0.72rem;
       }
 
       .staff-logout-pill {
-        padding: 0.28rem 0.52rem;
-        font-size: 0.7rem;
+        padding: 0.24rem 0.46rem;
+        font-size: 0.66rem;
         white-space: nowrap;
       }
 
@@ -710,15 +718,16 @@
 
       .staff-hero-ctas {
         width: 100%;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
         gap: 0.5rem;
       }
 
       .staff-hero-ctas .btn {
-        flex: 1 1 140px;
         justify-content: center;
         min-height: 44px;
-        padding: 0.65rem 0.75rem;
-        font-size: 0.84rem;
+        padding: 0.65rem 0.5rem;
+        font-size: 0.8rem;
         white-space: nowrap;
       }
 
@@ -818,6 +827,8 @@
   </style>
 </head>
 <body class="staff-body">
+  <!-- Top Progress Loading Bar -->
+  <div class="db-top-loader" id="staff-top-loader"></div>
 
   <script>
     if (!localStorage.getItem('lcu_findme_token') || !localStorage.getItem('lcu_findme_user')) {
@@ -948,7 +959,7 @@
         <div class="staff-kpi-tile" id="kpi-my-reports">
           <div>
             <div class="staff-kpi-label">My Staff Reports</div>
-            <div class="staff-kpi-val" id="stat-staff-total">0</div>
+            <div class="staff-kpi-val" id="stat-staff-total"><span class="db-skeleton-pill"></span></div>
           </div>
           <div class="staff-kpi-icon" aria-hidden="true">
             <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
@@ -957,7 +968,7 @@
         <div class="staff-kpi-tile green" id="kpi-campus-active">
           <div>
             <div class="staff-kpi-label">Active Campus Items</div>
-            <div class="staff-kpi-val" id="stat-staff-campus">0</div>
+            <div class="staff-kpi-val" id="stat-staff-campus"><span class="db-skeleton-pill"></span></div>
           </div>
           <div class="staff-kpi-icon" aria-hidden="true">
             <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1"/></svg>
@@ -966,7 +977,7 @@
         <div class="staff-kpi-tile amber" id="kpi-my-claims">
           <div>
             <div class="staff-kpi-label">My Claim Requests</div>
-            <div class="staff-kpi-val" id="stat-staff-claims">0</div>
+            <div class="staff-kpi-val" id="stat-staff-claims"><span class="db-skeleton-pill"></span></div>
           </div>
           <div class="staff-kpi-icon" aria-hidden="true">
             <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
@@ -975,7 +986,7 @@
         <div class="staff-kpi-tile purple" id="kpi-returned">
           <div>
             <div class="staff-kpi-label">Campus Returned</div>
-            <div class="staff-kpi-val" id="stat-staff-returned">0</div>
+            <div class="staff-kpi-val" id="stat-staff-returned"><span class="db-skeleton-pill"></span></div>
           </div>
           <div class="staff-kpi-icon" aria-hidden="true">
             <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
@@ -1342,7 +1353,7 @@
     <div class="toast-content" id="toast-message">Action completed successfully!</div>
   </div>
 
-  <script src="chat.js?v=1.0"></script>
-  <script src="staff.js?v=1.2"></script>
+  <script src="chat.js?v=1.1"></script>
+  <script src="staff.js?v=1.3"></script>
 </body>
 </html>

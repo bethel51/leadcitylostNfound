@@ -3,7 +3,7 @@
    Fast caching, offline support, and app shell resilience.
    ===================================================== */
 
-const CACHE_NAME = 'lcu-findme-cache-v2.5';
+const CACHE_NAME = 'lcu-findme-cache-v3.0';
 const STATIC_ASSETS = [
   './',
   './index.html',
@@ -79,11 +79,36 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // If static asset: Cache First with background network refresh
+  // HTML navigations, JS, and CSS: Network-First so mobile users immediately see pushed updates
+  const isCodeOrDoc = req.mode === 'navigate' ||
+    /\.(html|js|css)$/i.test(url.pathname) ||
+    url.pathname === '/' ||
+    url.pathname.endsWith('/');
+
+  if (isCodeOrDoc) {
+    event.respondWith(
+      fetch(req).then((networkResponse) => {
+        if (networkResponse && networkResponse.status === 200 && networkResponse.type === 'basic') {
+          const responseToCache = networkResponse.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(req, responseToCache));
+        }
+        return networkResponse;
+      }).catch(() => {
+        return caches.match(req).then((cached) => {
+          if (cached) return cached;
+          if (req.mode === 'navigate') {
+            return caches.match('./dashboard.html') || caches.match('./index.html');
+          }
+        });
+      })
+    );
+    return;
+  }
+
+  // Binary static assets (logos, icons, background images): Cache First with background update
   event.respondWith(
     caches.match(req).then((cachedResponse) => {
       if (cachedResponse) {
-        // Fetch fresh copy in background to update cache
         fetch(req).then((networkResponse) => {
           if (networkResponse && networkResponse.status === 200) {
             caches.open(CACHE_NAME).then((cache) => {
@@ -103,11 +128,6 @@ self.addEventListener('fetch', (event) => {
           cache.put(req, responseToCache);
         });
         return networkResponse;
-      }).catch(() => {
-        // Fallback to offline page/dashboard if navigation
-        if (req.mode === 'navigate') {
-          return caches.match('./dashboard.html') || caches.match('./index.html');
-        }
       });
     })
   );

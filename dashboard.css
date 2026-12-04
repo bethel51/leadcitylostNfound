@@ -36,19 +36,39 @@
   opacity: 1;
 }
 
+@keyframes dbShimmerSweep {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(100%);
+  }
+}
+
 .db-skeleton-pill {
+  position: relative;
+  overflow: hidden;
   display: inline-block;
   width: 48px;
   height: 28px;
   border-radius: 6px;
-  background: linear-gradient(90deg, rgba(226, 232, 240, 0.5) 25%, rgba(203, 213, 225, 0.85) 50%, rgba(226, 232, 240, 0.5) 75%);
-  background-size: 200% 100%;
-  animation: shimmer 1.4s infinite;
+  background: rgba(203, 213, 225, 0.45);
   vertical-align: middle;
 }
+.db-skeleton-pill::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.65) 50%, transparent 100%);
+  transform: translateX(-100%);
+  will-change: transform;
+  animation: dbShimmerSweep 1.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
 .dark-theme .db-skeleton-pill {
-  background: linear-gradient(90deg, rgba(30, 41, 59, 0.6) 25%, rgba(51, 65, 85, 0.9) 50%, rgba(30, 41, 59, 0.6) 75%);
-  background-size: 200% 100%;
+  background: rgba(51, 65, 85, 0.55);
+}
+.dark-theme .db-skeleton-pill::after {
+  background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.1) 50%, transparent 100%);
 }
 .db-skeleton-pill.mini {
   width: 28px;
@@ -485,13 +505,17 @@
   border-left: 1px solid var(--border-color);
   box-shadow: -10px 0 35px rgba(0, 33, 71, 0.15);
   z-index: 9999;
+  visibility: hidden;
+  pointer-events: none;
   transform: translateX(100%);
-  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: transform 0.32s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.32s ease;
   display: flex;
   flex-direction: column;
 }
 
 .db-notif-panel-drawer.open {
+  visibility: visible;
+  pointer-events: auto;
   transform: translateX(0);
 }
 

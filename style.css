@@ -1233,6 +1233,21 @@ body:not(.dark-theme) .toast {
   pointer-events: auto;
 }
 
+@media (max-width: 640px) {
+  .toast {
+    left: 12px;
+    right: 12px;
+    bottom: 14px;
+    min-width: 0;
+    max-width: none;
+    width: auto;
+  }
+}
+  transform: translateY(0) scale(1);
+  opacity: 1;
+  pointer-events: auto;
+}
+
 .toast-icon {
   width: 36px;
   height: 36px;
@@ -2055,22 +2070,36 @@ footer {
   z-index: 5;
 }
 
-/* Skeleton loading placeholder */
+/* GPU-composited Skeleton loading placeholder */
 @keyframes skeletonShimmer {
   0% {
-    background-position: -600px 0;
+    transform: translateX(-100%);
   }
 
   100% {
-    background-position: 600px 0;
+    transform: translateX(100%);
   }
 }
 
 .skeleton {
-  background: linear-gradient(90deg, var(--bg-tertiary) 25%, var(--bg-secondary) 50%, var(--bg-tertiary) 75%);
-  background-size: 1200px 100%;
-  animation: skeletonShimmer 1.4s ease infinite;
+  position: relative;
+  overflow: hidden;
+  background: var(--bg-tertiary);
   border-radius: var(--radius-sm);
+}
+
+.skeleton::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.55) 50%, transparent 100%);
+  transform: translateX(-100%);
+  will-change: transform;
+  animation: skeletonShimmer 1.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+body.dark-theme .skeleton::after {
+  background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.08) 50%, transparent 100%);
 }
 
 /* === NOTIFICATION BELL === */

@@ -98,8 +98,8 @@ document.addEventListener('DOMContentLoaded', async () => {
   setupInfoAndHelpModals();
   setupStudentChat();
 
-  await refreshUserProfile();
-  await loadData();
+  // Launch profile verification & campus dataset in parallel (no sequential waterfall)
+  await Promise.all([refreshUserProfile(), loadData()]);
   checkUrlParams();
 });
 

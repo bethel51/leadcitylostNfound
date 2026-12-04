@@ -12,8 +12,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300..800;1,300..800&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=3.6">
-  <link rel="stylesheet" href="dashboard.css?v=3.4">
+  <link rel="stylesheet" href="style.css?v=3.8">
+  <link rel="stylesheet" href="dashboard.css?v=3.7">
   <style>
     .item-page-shell {
       min-height: 100vh;
@@ -357,9 +357,29 @@
   </header>
 
   <main class="item-page-main">
-    <div id="item-loading-state" class="item-panel-card" style="padding: 3.5rem 1.5rem; text-align: center;">
-      <div style="display:inline-block;width:36px;height:36px;border:3px solid var(--border-color);border-top-color:var(--primary);border-radius:50%;animation:spin 0.8s linear infinite;"></div>
-      <p style="margin-top: 1rem; color: var(--text-muted); font-weight: 600;">Loading full item record...</p>
+    <div id="item-loading-state" class="item-detail-grid" aria-busy="true" aria-label="Loading item details">
+      <div class="item-panel-card">
+        <div class="skeleton" style="height: 300px; border-radius: 0;"></div>
+        <div style="padding: 1.5rem; display: flex; flex-direction: column; gap: 0.85rem;">
+          <div class="skeleton" style="height: 28px; width: 65%;"></div>
+          <div style="display:flex; gap:0.5rem;">
+            <div class="skeleton" style="height: 26px; width: 90px; border-radius: 999px;"></div>
+            <div class="skeleton" style="height: 26px; width: 110px; border-radius: 999px;"></div>
+          </div>
+          <div class="skeleton" style="height: 80px; width: 100%; border-radius: 12px;"></div>
+          <div class="item-facts-grid">
+            <div class="skeleton" style="height: 58px; border-radius: 12px;"></div>
+            <div class="skeleton" style="height: 58px; border-radius: 12px;"></div>
+          </div>
+        </div>
+      </div>
+      <div class="item-side-stack">
+        <div class="item-panel-card" style="padding: 1.35rem; display: flex; flex-direction: column; gap: 0.85rem;">
+          <div class="skeleton" style="height: 20px; width: 55%;"></div>
+          <div class="skeleton" style="height: 60px; border-radius: 12px;"></div>
+          <div class="skeleton" style="height: 110px; border-radius: 12px;"></div>
+        </div>
+      </div>
     </div>
 
     <div id="item-error-state" class="item-panel-card" style="display: none; padding: 3.5rem 1.5rem; text-align: center;">

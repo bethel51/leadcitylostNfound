@@ -128,8 +128,11 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (gEl) gEl.textContent = getGreeting();
   }, 60000);
 
-  await refreshStaffProfile();
-  await loadStaffData();
+  // Instant paint via snapshot or crisp GPU shimmer skeletons, then fetch profile & live data in parallel
+  if (!hydrateStaffSnapshot()) {
+    showStaffSkeletons();
+  }
+  await Promise.all([refreshStaffProfile(), loadStaffData()]);
 });
 
 function initTheme() {
@@ -146,10 +149,11 @@ function initTheme() {
 }
 
 function logoutStaff() {
+  try { sessionStorage.removeItem(getStaffSnapshotKey()); } catch {}
   localStorage.removeItem('lcu_findme_token');
   localStorage.removeItem('lcu_findme_user');
   showToast('Signed out cleanly.');
-  setTimeout(() => { window.location.href = 'index.html'; }, 500);
+  setTimeout(() => { window.location.href = 'index.html'; }, 350);
 }
 
 function populateStaffUI() {
@@ -278,8 +282,100 @@ async function handleInitialUrlView() {
   }
 }
 
+function setStaffTopLoader(percent) {
+  const loader = document.getElementById('staff-top-loader');
+  if (!loader) return;
+  loader.classList.add('active');
+  loader.style.width = `${percent}%`;
+  if (percent >= 100) {
+    setTimeout(() => {
+      loader.classList.remove('active');
+      setTimeout(() => { loader.style.width = '0%'; }, 260);
+    }, 200);
+  }
+}
+
+function getStaffSnapshotKey() {
+  const u = staffState.user;
+  const uid = u ? (u.id || u._id || 'anon') : 'anon';
+  return `lcu_findme_staff_snap_v1_${uid}`;
+}
+
+function hydrateStaffSnapshot() {
+  try {
+    const raw = sessionStorage.getItem(getStaffSnapshotKey());
+    if (!raw) return false;
+    const snap = JSON.parse(raw);
+    if (!snap || !Array.isArray(snap.items)) return false;
+    staffState.items = snap.items || [];
+    staffState.myItems = snap.myItems || [];
+    staffState.myClaims = snap.myClaims || [];
+    staffState.alerts = snap.alerts || [];
+    renderWorkspace();
+    renderBrowseGrid();
+    renderMyReportsGrid();
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function saveStaffSnapshot() {
+  try {
+    const slim = (arr) => (arr || []).slice(0, 40).map(it => ({
+      ...it,
+      image: it.image && it.image.length < 40000 ? it.image : null
+    }));
+    sessionStorage.setItem(getStaffSnapshotKey(), JSON.stringify({
+      items: slim(staffState.items),
+      myItems: slim(staffState.myItems),
+      myClaims: staffState.myClaims.slice(0, 20),
+      alerts: staffState.alerts.slice(0, 10)
+    }));
+  } catch {}
+}
+
+function showStaffSkeletons() {
+  const rowSkel = `
+    <div class="db-report-row" style="pointer-events:none;display:flex;align-items:center;gap:0.85rem;padding:0.75rem;">
+      <div class="skeleton" style="width:36px;height:36px;border-radius:10px;flex-shrink:0;"></div>
+      <div style="flex:1;min-width:0;">
+        <div class="skeleton" style="height:14px;width:62%;margin-bottom:0.4rem;"></div>
+        <div class="skeleton" style="height:11px;width:40%;"></div>
+      </div>
+      <div class="skeleton" style="height:20px;width:54px;border-radius:999px;"></div>
+    </div>`;
+  const cardSkel = `
+    <div class="item-card" style="pointer-events:none;">
+      <div class="card-image-area skeleton" style="height:155px;border-radius:var(--radius-lg) var(--radius-lg) 0 0;"></div>
+      <div class="card-content">
+        <div class="skeleton" style="height:12px;width:48%;margin-bottom:0.65rem;"></div>
+        <div class="skeleton" style="height:18px;width:78%;margin-bottom:0.6rem;"></div>
+        <div class="skeleton" style="height:13px;width:92%;margin-bottom:0.45rem;"></div>
+        <div class="skeleton" style="height:13px;width:58%;margin-bottom:1rem;"></div>
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <div class="skeleton" style="height:14px;width:42%;"></div>
+          <div class="skeleton" style="height:28px;width:82px;border-radius:10px;"></div>
+        </div>
+      </div>
+    </div>`;
+
+  const recentEl = document.getElementById('staff-recent-list');
+  const alertsEl = document.getElementById('staff-alerts-feed');
+  const claimsEl = document.getElementById('staff-my-claims-list');
+  const browseGrid = document.getElementById('staff-browse-grid');
+  const myGrid = document.getElementById('staff-my-grid');
+
+  if (recentEl) recentEl.innerHTML = rowSkel.repeat(3);
+  if (alertsEl) alertsEl.innerHTML = rowSkel.repeat(2);
+  if (claimsEl) claimsEl.innerHTML = rowSkel.repeat(2);
+  if (browseGrid) browseGrid.innerHTML = cardSkel.repeat(3);
+  if (myGrid) myGrid.innerHTML = cardSkel.repeat(2);
+}
+
 async function loadStaffData() {
   const token = localStorage.getItem('lcu_findme_token');
+  setStaffTopLoader(35);
   try {
     const [itemsRes, myRes, claimsRes, alertsRes] = await Promise.all([
       fetch(`${API_URL}/items`),
@@ -287,6 +383,7 @@ async function loadStaffData() {
       fetch(`${API_URL}/items/my-claims`, { headers: { 'Authorization': `Bearer ${token}` } }),
       fetch(`${API_URL}/admin/alerts`)
     ]);
+    setStaffTopLoader(80);
 
     if (itemsRes.ok) staffState.items = await itemsRes.json();
     if (myRes.ok) staffState.myItems = await myRes.json();
@@ -302,8 +399,11 @@ async function loadStaffData() {
     renderWorkspace();
     renderBrowseGrid();
     renderMyReportsGrid();
+    saveStaffSnapshot();
+    setStaffTopLoader(100);
   } catch (err) {
     console.error('Staff data load error:', err);
+    setStaffTopLoader(100);
   }
 }
 
