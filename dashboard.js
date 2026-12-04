@@ -96,11 +96,36 @@ document.addEventListener('DOMContentLoaded', async () => {
   setupActivationOtpCard();
   setupActivationWelcomeModal();
   setupInfoAndHelpModals();
+  setupStudentChat();
 
   await refreshUserProfile();
   await loadData();
   checkUrlParams();
 });
+
+function setupStudentChat() {
+  if (!window.LCUChat) return;
+  window.studentChatController = window.LCUChat.init({
+    rootId: 'student-chat-shell',
+    mode: 'student',
+    apiUrl: API_URL,
+    getUser: () => state.currentUser,
+    getToken: () => localStorage.getItem('lcu_findme_token'),
+    badgeSelectors: ['#chat-nav-badge', '#db-header-chat-dot'],
+    onToast: showToast,
+    onOpenView: () => switchView('chat')
+  });
+
+  document.getElementById('db-header-chat-btn')?.addEventListener('click', () => {
+    switchView('chat');
+  });
+  document.getElementById('btn-open-staff-directory')?.addEventListener('click', () => {
+    window.studentChatController?.openDirectoryTab();
+  });
+  document.getElementById('btn-card-chat-staff')?.addEventListener('click', () => {
+    window.studentChatController?.openDirectoryTab();
+  });
+}
 
 // =====================================================
 // THEME
@@ -669,6 +694,21 @@ function buildItemCard(item) {
     }
   }
 
+  const myUser = state.currentUser;
+  const isMyPost = (() => {
+    if (!myUser) return false;
+    const uId = String(myUser.id || myUser._id || '').trim();
+    const rId = String(item.reporterUserId || '').trim();
+    if (uId && rId && uId === rId) return true;
+    const uEm = (myUser.email || '').trim().toLowerCase();
+    const rEm = (item.reporterEmail || '').trim().toLowerCase();
+    if (uEm && rEm && uEm === rEm) return true;
+    const uMat = (myUser.matricNumber || '').trim().toLowerCase();
+    const rMat = (item.reporterMatric || '').trim().toLowerCase();
+    if (uMat && rMat && rMat !== 'n/a' && uMat === rMat) return true;
+    return false;
+  })();
+
   const btnText = item.status === 'returned'
     ? 'View Details'
     : myClaim
@@ -692,18 +732,28 @@ function buildItemCard(item) {
       ${claimStatusPill}
       <h3 class="card-title">${escapeHtml(item.title)}</h3>
       <p class="card-description">${escapeHtml(item.description)}</p>
-      <div class="card-footer">
+      <div class="card-footer" style="flex-wrap:wrap;gap:0.45rem;">
         <div class="card-location">
           <span class="card-location-icon" style="flex-shrink: 0;">📍</span>
           <span style="flex: 1; min-width: 0; word-break: break-word; overflow-wrap: break-word;">${escapeHtml(item.location)}</span>
         </div>
-        <button class="btn btn-secondary btn-detail-trigger" style="padding:0.4rem 0.9rem;font-size:0.8rem;">
-          ${btnText}
-        </button>
+        <div style="display:flex;align-items:center;gap:0.4rem;flex-shrink:0;">
+          ${!isMyPost ? `<button type="button" class="card-chat-btn" data-chat-item="${escapeHtml(itemId)}" title="Chat with poster">💬 Chat</button>` : ''}
+          <button class="btn btn-secondary btn-detail-trigger" style="padding:0.4rem 0.9rem;font-size:0.8rem;">
+            ${btnText}
+          </button>
+        </div>
       </div>
     </div>`;
 
   card.style.cursor = 'pointer';
+  const chatBtn = card.querySelector('.card-chat-btn');
+  if (chatBtn) {
+    chatBtn.addEventListener('click', e => {
+      e.stopPropagation();
+      window.studentChatController?.openChatForItem(itemId);
+    });
+  }
   card.querySelector('.btn-detail-trigger').addEventListener('click', e => {
     e.stopPropagation();
     openItemDetailsPage(itemId);
@@ -926,6 +976,7 @@ function switchView(viewName) {
   if (viewName === 'home') renderOverview();
   if (viewName === 'my-reports') renderMyReportsGrid();
   if (viewName === 'browse') renderBrowseGrid();
+  if (viewName === 'chat') window.studentChatController?.refresh(true);
   if (viewName === 'profile') populateProfileView();
 }
 
@@ -2226,8 +2277,12 @@ function renderNotifications() {
 async function checkUrlParams() {
   const urlParams = new URLSearchParams(window.location.search);
   const targetView = urlParams.get('view');
-  if (targetView && ['home', 'my-reports', 'browse', 'profile'].includes(targetView)) {
+  if (targetView && ['home', 'my-reports', 'browse', 'chat', 'profile'].includes(targetView)) {
     switchView(targetView);
+  }
+  const chatItem = urlParams.get('chatItem');
+  if (chatItem && window.studentChatController) {
+    await window.studentChatController.openChatForItem(chatItem);
   }
   const itemId = urlParams.get('item');
   if (!itemId) return;

@@ -120,6 +120,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   setupProfileEditor();
   setupSupport();
   setupNotifications();
+  setupStaffChat();
   handleInitialUrlView();
 
   setInterval(() => {
@@ -204,6 +205,11 @@ function setupTabs() {
   });
 
   document.getElementById('btn-staff-logout')?.addEventListener('click', logoutStaff);
+  document.getElementById('btn-staff-profile-logout')?.addEventListener('click', logoutStaff);
+  document.getElementById('staff-header-chat-btn')?.addEventListener('click', () => switchView('chat'));
+  document.getElementById('btn-open-activated-students')?.addEventListener('click', () => {
+    window.staffChatController?.openDirectoryTab();
+  });
   document.getElementById('staff-topbar-avatar')?.addEventListener('click', () => switchView('profile'));
   document.getElementById('btn-goto-my-reports')?.addEventListener('click', () => switchView('my-reports'));
 
@@ -243,13 +249,32 @@ function switchView(viewName) {
   const target = document.getElementById(`view-${viewName}`);
   if (target) target.classList.add('active');
   if (viewName === 'support') loadStaffInquiries();
+  if (viewName === 'chat') window.staffChatController?.refresh(true);
 }
 
-function handleInitialUrlView() {
+function setupStaffChat() {
+  if (!window.LCUChat) return;
+  window.staffChatController = window.LCUChat.init({
+    rootId: 'staff-chat-shell',
+    mode: 'staff',
+    apiUrl: API_URL,
+    getUser: () => staffState.user,
+    getToken: () => localStorage.getItem('lcu_findme_token'),
+    badgeSelectors: ['#staff-chat-badge', '#staff-header-chat-dot'],
+    onToast: showToast,
+    onOpenView: () => switchView('chat')
+  });
+}
+
+async function handleInitialUrlView() {
   const params = new URLSearchParams(window.location.search);
   const v = params.get('view');
-  if (v && ['home', 'browse', 'my-reports', 'profile', 'support'].includes(v)) {
+  if (v && ['home', 'browse', 'my-reports', 'chat', 'profile', 'support'].includes(v)) {
     switchView(v);
+  }
+  const chatItem = params.get('chatItem');
+  if (chatItem && window.staffChatController) {
+    await window.staffChatController.openChatForItem(chatItem);
   }
 }
 
@@ -388,6 +413,21 @@ function buildStaffItemCard(item) {
   const badgeText = item.status === 'returned' ? 'Returned' : (item.type === 'found' ? 'Found' : 'Lost');
   const badgeClass = item.status === 'returned' ? 'badge-returned' : (item.type === 'found' ? 'badge-found' : 'badge-lost');
 
+  const su = staffState.user;
+  const isMyPost = (() => {
+    if (!su) return false;
+    const uId = String(su.id || su._id || '').trim();
+    const rId = String(item.reporterUserId || '').trim();
+    if (uId && rId && uId === rId) return true;
+    const uEm = (su.email || '').trim().toLowerCase();
+    const rEm = (item.reporterEmail || '').trim().toLowerCase();
+    if (uEm && rEm && uEm === rEm) return true;
+    const uMat = (su.matricNumber || '').trim().toLowerCase();
+    const rMat = (item.reporterMatric || '').trim().toLowerCase();
+    if (uMat && rMat && rMat !== 'n/a' && uMat === rMat) return true;
+    return false;
+  })();
+
   card.innerHTML = `
     <div class="card-image-area" style="${item.status === 'returned' ? 'opacity:0.65' : ''}">
       <span class="card-badge ${badgeClass}">${badgeText}</span>
@@ -401,17 +441,27 @@ function buildStaffItemCard(item) {
       </div>
       <h3 class="card-title">${escapeHtml(item.title)}</h3>
       <p class="card-description">${escapeHtml(item.description)}</p>
-      <div class="card-footer">
+      <div class="card-footer" style="flex-wrap:wrap;gap:0.45rem;">
         <div class="card-location">
           <span class="card-location-icon">📍</span>
           <span>${escapeHtml(item.location)}</span>
         </div>
-        <button class="btn btn-secondary btn-detail-trigger" style="padding:0.4rem 0.9rem;font-size:0.8rem;">
-          ${item.type === 'found' && item.status !== 'returned' ? 'Verify & Claim' : 'View Details'}
-        </button>
+        <div style="display:flex;align-items:center;gap:0.4rem;flex-shrink:0;">
+          ${!isMyPost ? `<button type="button" class="card-chat-btn" data-chat-item="${escapeHtml(itemId)}" title="Chat with poster">💬 Chat</button>` : ''}
+          <button class="btn btn-secondary btn-detail-trigger" style="padding:0.4rem 0.9rem;font-size:0.8rem;">
+            ${item.type === 'found' && item.status !== 'returned' ? 'Verify & Claim' : 'View Details'}
+          </button>
+        </div>
       </div>
     </div>`;
 
+  const chatBtn = card.querySelector('.card-chat-btn');
+  if (chatBtn) {
+    chatBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      window.staffChatController?.openChatForItem(itemId);
+    });
+  }
   card.addEventListener('click', () => openItemPage(itemId));
   return card;
 }

@@ -5096,3 +5096,134 @@ header.admin-header nav.admin-subnav a.active {
   color: var(--text-muted);
   display: block;
 }
+
+/* =====================================================
+   UPGRADED SIGNUP MODAL & ROLE SELECTOR CARDS
+   ===================================================== */
+.role-switch-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.7rem;
+}
+
+.role-option-card {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.75rem 0.85rem;
+  background: var(--bg-secondary);
+  border: 1.5px solid var(--border-color);
+  border-radius: 14px;
+  cursor: pointer;
+  text-align: left;
+  font-family: inherit;
+  color: var(--text-dark);
+  transition: transform 0.18s ease, border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.role-option-card:hover {
+  border-color: var(--primary);
+  transform: translateY(-1px);
+}
+
+.role-option-card.active {
+  background: var(--primary-light);
+  border-color: var(--primary);
+  box-shadow: 0 6px 18px rgba(26, 86, 219, 0.14);
+}
+
+.role-option-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.1rem;
+  flex-shrink: 0;
+  background: var(--card-bg);
+  border: 1px solid var(--border-color);
+}
+
+.role-option-body {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.role-option-body strong {
+  font-size: 0.85rem;
+  font-weight: 800;
+  color: var(--secondary);
+  line-height: 1.2;
+}
+
+.role-option-body span {
+  font-size: 0.71rem;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+.role-option-check {
+  position: absolute;
+  top: 7px;
+  right: 8px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--primary);
+  color: #ffffff;
+  font-size: 0.65rem;
+  font-weight: 800;
+  display: none;
+  align-items: center;
+  justify-content: center;
+}
+
+.role-option-card.active .role-option-check {
+  display: flex;
+}
+
+.role-perk-banner {
+  margin-top: 0.65rem;
+  padding: 0.55rem 0.8rem;
+  border-radius: 10px;
+  background: rgba(26, 86, 219, 0.06);
+  border: 1px solid rgba(26, 86, 219, 0.16);
+  font-size: 0.76rem;
+  line-height: 1.4;
+  color: var(--text-muted);
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+
+.role-perk-banner.staff-free {
+  background: rgba(16, 185, 129, 0.09);
+  border-color: rgba(16, 185, 129, 0.28);
+  color: #065f46;
+}
+
+body.dark-theme .role-perk-banner.staff-free {
+  color: #6ee7b7;
+}
+
+.role-perk-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--primary);
+  margin-top: 5px;
+  flex-shrink: 0;
+}
+
+.role-perk-banner.staff-free .role-perk-dot {
+  background: #10b981;
+}
+
+@media (max-width: 480px) {
+  .role-switch-grid {
+    grid-template-columns: 1fr;
+  }
+}

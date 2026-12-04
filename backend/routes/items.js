@@ -283,8 +283,25 @@ router.get('/:id', optionalAuth, async (req, res) => {
         };
       });
 
+    // Resolve posterUserId for legacy items missing explicit reporterUserId
+    let resolvedPosterUserId = item.reporterUserId || null;
+    if (!resolvedPosterUserId && (item.reporterEmail || (item.reporterMatric && item.reporterMatric.toLowerCase() !== 'n/a'))) {
+      const lookupOr = [];
+      if (item.reporterEmail) {
+        lookupOr.push({ email: { $regex: new RegExp('^' + escapeRegex(item.reporterEmail.trim()) + '$', 'i') } });
+      }
+      if (item.reporterMatric && item.reporterMatric.toLowerCase() !== 'n/a') {
+        lookupOr.push({ matricNumber: { $regex: new RegExp('^' + escapeRegex(item.reporterMatric.trim()) + '$', 'i') } });
+      }
+      if (lookupOr.length > 0) {
+        const posterDoc = await User.findOne({ $or: lookupOr }).select('_id').lean();
+        if (posterDoc) resolvedPosterUserId = posterDoc._id;
+      }
+    }
+
     res.json({
       ...item,
+      reporterUserId: resolvedPosterUserId,
       verificationClaims: safeClaims,
       claimsCount: Array.isArray(item.verificationClaims) ? item.verificationClaims.length : 0
     });

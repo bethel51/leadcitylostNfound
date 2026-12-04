@@ -375,7 +375,7 @@ function setupEventListeners() {
       if(tabLogin) tabLogin.classList.remove('active');
       if(formSignup) formSignup.style.display = 'block';
       if(formLogin) formLogin.style.display = 'none';
-      if(authModalTitle) authModalTitle.textContent = "Create LCU Student Account";
+      if (typeof applySignupRoleUI === 'function') applySignupRoleUI('student');
     }
   };
 
@@ -415,6 +415,14 @@ function setupEventListeners() {
   document.getElementById('link-student-affairs')?.addEventListener('click', openInfoCenter('info-pane-stations'));
   document.getElementById('link-info-center')?.addEventListener('click', openInfoCenter('info-pane-recovery'));
   document.getElementById('link-privacy-policy')?.addEventListener('click', openInfoCenter('info-pane-policy'));
+  document.getElementById('link-signup-terms')?.addEventListener('click', (e) => {
+    toggleModal('modal-auth', false);
+    openInfoCenter('info-pane-policy')(e);
+  });
+  document.getElementById('link-signup-privacy')?.addEventListener('click', (e) => {
+    toggleModal('modal-auth', false);
+    openInfoCenter('info-pane-policy')(e);
+  });
   document.getElementById('link-help-support')?.addEventListener('click', openHelpSupport);
 
   document.getElementById('btn-close-info')?.addEventListener('click', () => toggleModal('modal-info-center', false));
@@ -556,36 +564,64 @@ function setupEventListeners() {
     });
   }
 
-  // Signup Role toggle field logic
+  // Signup Role toggle field logic (interactive role cards + conditional student/staff department fields)
   const signupRole = document.getElementById('signup-role');
+  const roleCards = document.querySelectorAll('.role-option-card[data-role]');
   const studentFields = document.getElementById('student-fields-container');
+  const staffFields = document.getElementById('staff-fields-container');
   const emailLabel = document.getElementById('signup-email-label');
+  const roleBanner = document.getElementById('signup-role-banner');
+  const roleNote = document.getElementById('signup-role-note');
   const matricInput = document.getElementById('signup-matric');
   const levelSelect = document.getElementById('signup-level');
   const facultySelect = document.getElementById('signup-faculty');
   const deptInput = document.getElementById('signup-dept');
-  
-  if (signupRole) {
-    signupRole.addEventListener('change', () => {
-      const isStudent = signupRole.value === 'student';
-      if (isStudent) {
-        if (studentFields) studentFields.style.display = 'block';
-        if (emailLabel) emailLabel.textContent = "University Email *";
-        if (matricInput) matricInput.required = true;
-        if (levelSelect) levelSelect.required = true;
-        if (facultySelect) facultySelect.required = true;
-        if (deptInput) deptInput.required = true;
-        document.getElementById('btn-submit-signup').textContent = "Create Student Account";
-      } else {
-        if (studentFields) studentFields.style.display = 'none';
-        if (emailLabel) emailLabel.textContent = "Staff Email Address *";
-        if (matricInput) matricInput.required = false;
-        if (levelSelect) levelSelect.required = false;
-        if (facultySelect) facultySelect.required = false;
-        if (deptInput) deptInput.required = false;
-        document.getElementById('btn-submit-signup').textContent = "Create Staff Account";
-      }
+  const staffDeptInput = document.getElementById('signup-staff-dept');
+  const staffFacultySelect = document.getElementById('signup-staff-faculty');
+  const staffIdInput = document.getElementById('signup-staff-id');
+
+  const applySignupRoleUI = (roleVal) => {
+    const isStudent = roleVal !== 'staff';
+    if (signupRole) signupRole.value = isStudent ? 'student' : 'staff';
+
+    roleCards.forEach(card => {
+      const active = card.dataset.role === (isStudent ? 'student' : 'staff');
+      card.classList.toggle('active', active);
+      card.setAttribute('aria-pressed', active ? 'true' : 'false');
     });
+
+    if (studentFields) studentFields.style.display = isStudent ? 'block' : 'none';
+    if (staffFields) staffFields.style.display = isStudent ? 'none' : 'block';
+    if (emailLabel) emailLabel.textContent = isStudent ? 'University Email *' : 'Official Staff Email *';
+
+    if (matricInput) matricInput.required = isStudent;
+    if (levelSelect) levelSelect.required = isStudent;
+    if (facultySelect) facultySelect.required = isStudent;
+    if (deptInput) deptInput.required = isStudent;
+
+    if (staffDeptInput) staffDeptInput.required = !isStudent;
+    if (staffFacultySelect) staffFacultySelect.required = !isStudent;
+
+    if (roleBanner) roleBanner.classList.toggle('staff-free', !isStudent);
+    if (roleNote) {
+      roleNote.innerHTML = isStudent
+        ? 'Students register with their Matric Number &amp; complete institutional clearance (<strong>₦3,000</strong>) after OTP verification.'
+        : '<strong>Staff &amp; Lecturer Waiver:</strong> ₦0 free access! Enter the department/unit you oversee so students can contact you directly.';
+    }
+
+    const submitBtn = document.getElementById('btn-submit-signup');
+    if (submitBtn) submitBtn.textContent = isStudent ? 'Create Student Account' : 'Create Staff Account (Free)';
+    if (authModalTitle && document.getElementById('tab-signup')?.classList.contains('active')) {
+      authModalTitle.textContent = isStudent ? 'Create LCU Student Account' : 'Create Staff / Lecturer Account';
+    }
+  };
+
+  roleCards.forEach(card => {
+    card.addEventListener('click', () => applySignupRoleUI(card.dataset.role));
+  });
+
+  if (signupRole) {
+    applySignupRoleUI(signupRole.value || 'student');
   }
 
   if (formSignup) {
@@ -618,6 +654,15 @@ function setupEventListeners() {
         payload.level = document.getElementById('signup-level').value;
         payload.faculty = document.getElementById('signup-faculty').value;
         payload.department = document.getElementById('signup-dept').value.trim();
+      } else {
+        payload.department = staffDeptInput ? staffDeptInput.value.trim() : '';
+        payload.faculty = staffFacultySelect ? staffFacultySelect.value : 'Staff & Faculty';
+        const sId = staffIdInput ? staffIdInput.value.trim() : '';
+        if (sId) payload.matricNumber = sId.toUpperCase();
+        if (!payload.department) {
+          showToast('Please enter the department or unit you belong to / oversee.', 'error');
+          return;
+        }
       }
 
       const signupBtn = document.getElementById('btn-submit-signup');

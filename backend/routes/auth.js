@@ -26,12 +26,18 @@ router.post('/register', async (req, res) => {
 
     const trimmedMatric = matricNumber ? matricNumber.trim().toLowerCase() : '';
     const trimmedEmail = email ? email.trim().toLowerCase() : '';
+    const trimmedDept = department ? department.trim() : '';
+    const trimmedFaculty = faculty ? faculty.trim() : '';
     const isNonStudent = role === 'admin' || role === 'staff';
     const verificationOTP = generateOTP();
 
     // Email is required for all account types (used for OTP verification)
     if (!trimmedEmail) {
       return res.status(400).json({ message: 'Email is required for account verification.' });
+    }
+
+    if (role === 'staff' && !trimmedDept) {
+      return res.status(400).json({ message: 'Please enter the department or unit you belong to / oversee.' });
     }
 
     // Validate email format if provided
@@ -53,11 +59,11 @@ router.post('/register', async (req, res) => {
         // If the existing user is NOT verified, allow overwriting their account details (self-healing for typos/network failures)
         if (!userExists.isVerified) {
           userExists.name = name ? name.trim() : '';
-          userExists.matricNumber = isNonStudent ? (trimmedEmail || `${role}-${Date.now()}`) : trimmedMatric;
+          userExists.matricNumber = isNonStudent ? (trimmedMatric || trimmedEmail || `${role}-${Date.now()}`) : trimmedMatric;
           userExists.email = trimmedEmail || undefined;
           userExists.phoneNumber = phoneNumber ? phoneNumber.trim() : undefined;
-          userExists.faculty = isNonStudent ? 'Staff' : faculty;
-          userExists.department = isNonStudent ? 'Staff' : department;
+          userExists.faculty = isNonStudent ? (trimmedFaculty || 'Staff & Faculty') : faculty;
+          userExists.department = isNonStudent ? (trimmedDept || 'General Staff') : department;
           userExists.level = isNonStudent ? 'Staff' : level;
           userExists.password = password; // Pre-save hook will hash it
           userExists.role = role || 'student';
@@ -88,11 +94,11 @@ router.post('/register', async (req, res) => {
     }
     const user = await User.create({
       name: name ? name.trim() : '',
-      matricNumber: isNonStudent ? (trimmedEmail || `${role}-${Date.now()}`) : trimmedMatric,
+      matricNumber: isNonStudent ? (trimmedMatric || trimmedEmail || `${role}-${Date.now()}`) : trimmedMatric,
       email: trimmedEmail || undefined,
       phoneNumber: phoneNumber ? phoneNumber.trim() : undefined,
-      faculty: isNonStudent ? 'Staff' : faculty,
-      department: isNonStudent ? 'Staff' : department,
+      faculty: isNonStudent ? (trimmedFaculty || 'Staff & Faculty') : faculty,
+      department: isNonStudent ? (trimmedDept || 'General Staff') : department,
       level: isNonStudent ? 'Staff' : level,
       password,
       role: role || 'student',

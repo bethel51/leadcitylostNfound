@@ -414,7 +414,13 @@ function renderFullItemPage(item, allItems, myClaim, currentUser, token, fromVie
                 🗑️ Delete This Report
               </button>
             </div>
-          ` : ''}
+          ` : `
+            <div style="padding-top: 1rem; border-top: 1px solid var(--border-color); display: flex; gap: 0.75rem; flex-wrap: wrap;">
+              <button type="button" class="btn btn-primary" id="btn-chat-with-poster" style="flex:1;justify-content:center;gap:0.5rem;padding:0.8rem 1rem;border-radius:var(--radius-md);font-weight:700;">
+                💬 Chat with Poster (${escapeHtml(item.reporterName || 'User')})
+              </button>
+            </div>
+          `}
         </div>
       </div>
 
@@ -503,6 +509,15 @@ function renderFullItemPage(item, allItems, myClaim, currentUser, token, fromVie
   if (btnPass && myClaim) {
     btnPass.addEventListener('click', () => {
       downloadAmbassadorSlip(item, myClaim.claimantName, myClaim.claimantMatric);
+    });
+  }
+
+  // Chat with Poster button
+  const btnChatPoster = document.getElementById('btn-chat-with-poster');
+  if (btnChatPoster) {
+    btnChatPoster.addEventListener('click', () => {
+      const dest = currentUser && currentUser.role === 'staff' ? 'staff.html' : 'dashboard.html';
+      window.location.href = `${dest}?view=chat&chatItem=${encodeURIComponent(itemId)}`;
     });
   }
 
