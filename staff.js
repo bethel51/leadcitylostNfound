@@ -209,6 +209,9 @@ function setupTabs() {
 
   document.getElementById('kpi-my-reports')?.addEventListener('click', () => switchView('my-reports'));
   document.getElementById('kpi-campus-active')?.addEventListener('click', () => switchView('browse'));
+  document.getElementById('kpi-my-claims')?.addEventListener('click', () => {
+    document.getElementById('staff-my-claims-list')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  });
   document.getElementById('kpi-returned')?.addEventListener('click', () => switchView('browse'));
 
   ['staff-search-input', 'staff-filter-type', 'staff-filter-category'].forEach(id => {
@@ -483,6 +486,16 @@ function setupReportModal() {
   document.getElementById('btn-staff-report-lost')?.addEventListener('click', () => openModal('lost'));
   document.getElementById('btn-staff-new-report')?.addEventListener('click', () => openModal('found'));
   document.getElementById('btn-close-staff-report')?.addEventListener('click', () => toggleModal('modal-staff-report', false));
+
+  const modalBackdrop = document.getElementById('modal-staff-report');
+  if (modalBackdrop) {
+    modalBackdrop.addEventListener('click', (e) => {
+      if (e.target === modalBackdrop) toggleModal('modal-staff-report', false);
+    });
+  }
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') toggleModal('modal-staff-report', false);
+  });
 
   document.getElementById('sr-file-input')?.addEventListener('change', (e) => {
     const file = e.target.files[0];

@@ -415,19 +415,194 @@
       }
     }
 
+    @media (max-width: 768px) {
+      body.staff-body {
+        padding-bottom: calc(82px + env(safe-area-inset-bottom, 0px));
+      }
+
+      .staff-topbar-inner {
+        padding: 0.65rem 4%;
+      }
+
+      .staff-brand-badge {
+        width: 36px;
+        height: 36px;
+        border-radius: 10px;
+      }
+
+      .staff-brand-badge img {
+        width: 24px;
+        height: 24px;
+      }
+
+      .staff-brand-name {
+        font-size: 0.96rem;
+      }
+
+      .staff-brand-tag {
+        font-size: 0.58rem;
+      }
+
+      /* Docked Executive Bottom Tab Bar on Mobile (distinct rectangular bar) */
+      .staff-tabs-strip {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        top: auto;
+        z-index: 950;
+        border-top: 1px solid var(--border-color);
+        border-bottom: none;
+        background: var(--header-bg, rgba(255, 255, 255, 0.96));
+        backdrop-filter: blur(20px) saturate(180%);
+        -webkit-backdrop-filter: blur(20px) saturate(180%);
+        box-shadow: 0 -4px 20px rgba(15, 23, 42, 0.08);
+        padding-bottom: env(safe-area-inset-bottom, 0px);
+      }
+
+      .staff-tabs-inner {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        gap: 2px;
+        padding: 0.35rem 0.35rem;
+        overflow-x: visible;
+      }
+
+      .staff-tab-btn {
+        flex-direction: column;
+        justify-content: center;
+        gap: 2px;
+        padding: 0.45rem 0.2rem;
+        font-size: 0.65rem;
+        min-height: 48px;
+        border-radius: 8px;
+        position: relative;
+      }
+
+      .staff-tab-btn span:first-child {
+        font-size: 1.1rem;
+        line-height: 1;
+      }
+
+      .staff-tab-count {
+        position: absolute;
+        top: 3px;
+        right: 6px;
+        font-size: 0.6rem;
+        padding: 0 5px;
+        line-height: 1.4;
+      }
+
+      .staff-container {
+        padding: 0 4%;
+        margin-top: 1rem;
+      }
+
+      /* Prevent horizontal overflow in support cards & info items */
+      .support-actions-row {
+        grid-template-columns: 1fr;
+      }
+
+      .support-contact-btn {
+        min-width: 0;
+      }
+
+      .support-btn-sub {
+        overflow-wrap: anywhere;
+        word-break: break-word;
+      }
+
+      .staff-panel {
+        padding: 1.1rem;
+      }
+
+      .db-view-header {
+        flex-direction: column;
+        align-items: flex-start !important;
+        gap: 0.85rem;
+      }
+
+      /* Prevent iOS zoom on input focus */
+      .staff-body input,
+      .staff-body select,
+      .staff-body textarea {
+        font-size: 16px !important;
+      }
+    }
+
     @media (max-width: 640px) {
       .staff-user-name {
         display: none;
       }
+
       .staff-hero-band {
-        padding: 1.25rem;
+        padding: 1.15rem;
       }
+
       .staff-hero-ctas {
         width: 100%;
       }
+
       .staff-hero-ctas .btn {
         flex: 1;
         justify-content: center;
+        min-height: 44px;
+      }
+
+      .staff-toolbar {
+        flex-direction: column;
+        align-items: stretch;
+        padding: 0.8rem;
+      }
+
+      .staff-toolbar .admin-search-box {
+        width: 100%;
+        min-width: 0;
+      }
+
+      .staff-toolbar .admin-filter-group {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        width: 100%;
+        gap: 0.5rem;
+      }
+
+      .staff-toolbar .admin-select {
+        width: 100%;
+        min-height: 44px;
+      }
+
+      #view-my-reports .db-view-header > div:last-child {
+        width: 100%;
+      }
+
+      #view-my-reports .db-view-header > div:last-child .btn {
+        flex: 1;
+        justify-content: center;
+        min-height: 44px;
+      }
+    }
+
+    @media (max-width: 420px) {
+      .staff-kpi-strip {
+        gap: 0.6rem;
+      }
+
+      .staff-kpi-tile {
+        padding: 0.85rem 0.9rem;
+      }
+
+      .staff-kpi-val {
+        font-size: 1.45rem;
+      }
+
+      .staff-logout-pill {
+        padding: 0.3rem 0.55rem;
+        font-size: 0.72rem;
+      }
+
+      .staff-tab-btn {
+        font-size: 0.6rem;
       }
     }
   </style>
@@ -474,24 +649,24 @@
       </div>
     </div>
 
-    <!-- Horizontal Workspace Navigation Strip -->
+    <!-- Horizontal Workspace Navigation Strip (Bottom Executive Dock on Mobile) -->
     <nav class="staff-tabs-strip" aria-label="Staff workspace tabs">
       <div class="staff-tabs-inner">
         <button type="button" class="staff-tab-btn active" data-view="home">
           <span>🏛️</span> <span>Workspace</span>
         </button>
         <button type="button" class="staff-tab-btn" data-view="browse">
-          <span>🔍</span> <span>Campus Directory</span>
+          <span>🔍</span> <span>Directory</span>
         </button>
         <button type="button" class="staff-tab-btn" data-view="my-reports">
-          <span>📋</span> <span>My Reports</span>
+          <span>📋</span> <span>Reports</span>
           <span class="staff-tab-count" id="staff-reports-count" style="display:none;">0</span>
         </button>
         <button type="button" class="staff-tab-btn" data-view="profile">
-          <span>🪪</span> <span>Staff Profile</span>
+          <span>🪪</span> <span>Profile</span>
         </button>
         <button type="button" class="staff-tab-btn" data-view="support">
-          <span>🤝</span> <span>SAT Desk &amp; Support</span>
+          <span>🤝</span> <span>Support</span>
         </button>
       </div>
     </nav>
@@ -889,6 +1064,6 @@
     <div class="toast-content" id="toast-message">Action completed successfully!</div>
   </div>
 
-  <script src="staff.js?v=1.0"></script>
+  <script src="staff.js?v=1.1"></script>
 </body>
 </html>
