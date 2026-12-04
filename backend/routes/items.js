@@ -1,8 +1,53 @@
 const express = require('express');
 const router = express.Router();
+const jwt = require('jsonwebtoken');
 const Item = require('../models/Item');
+const User = require('../models/User');
 const VerificationLog = require('../models/VerificationLog');
 const { protect, adminOnly } = require('../middleware/auth');
+const { sendClaimSubmittedToAdminEmail, sendClaimStatusEmail } = require('../config/email');
+
+// Escape regex metacharacters for safe exact case-insensitive matching
+const escapeRegex = (str) => String(str || '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+// Optional auth middleware for public/slip endpoints
+const optionalAuth = async (req, res, next) => {
+  if (req.headers.authorization && req.headers.authorization.startsWith('Bearer')) {
+    try {
+      const token = req.headers.authorization.split(' ')[1];
+      const decoded = jwt.verify(token, process.env.JWT_SECRET);
+      req.user = await User.findById(decoded.id).select('-password');
+    } catch (e) {
+      // Ignore invalid/expired token on public read
+    }
+  }
+  next();
+};
+
+// Build user ownership query safely
+const buildUserReportQuery = (user) => {
+  const orConditions = [{ reporterUserId: user._id }];
+  if (user.email) {
+    orConditions.push({ reporterEmail: { $regex: new RegExp('^' + escapeRegex(user.email.trim()) + '$', 'i') } });
+  }
+  if (user.matricNumber) {
+    orConditions.push({ reporterMatric: { $regex: new RegExp('^' + escapeRegex(user.matricNumber.trim()) + '$', 'i') } });
+  }
+  return { $or: orConditions };
+};
+
+// Helper: check if a claim belongs to a given user
+const isUsersClaim = (claim, user) => {
+  if (!claim || !user) return false;
+  if (claim.claimantUserId && String(claim.claimantUserId) === String(user._id)) return true;
+  const uEmail = (user.email || '').trim().toLowerCase();
+  const uMatric = (user.matricNumber || '').trim().toLowerCase();
+  const cEmail = (claim.claimantEmail || '').trim().toLowerCase();
+  const cMatric = (claim.claimantMatric || '').trim().toLowerCase();
+  if (uEmail && cEmail && uEmail === cEmail) return true;
+  if (uMatric && cMatric && cMatric !== 'n/a' && uMatric === cMatric) return true;
+  return false;
+};
 
 // @route   GET api/items
 // @desc    Get all items matching optional search query & category filter
@@ -29,12 +74,20 @@ router.get('/', async (req, res) => {
     }
 
     // Sort active first, then newest first (do not leak sensitive verification claims to public browse)
-    const items = await Item.find(query).select('-verificationClaims');
-    items.sort((a, b) => {
+    const rawItems = await Item.find(query).lean();
+    rawItems.sort((a, b) => {
       if (a.status === 'returned' && b.status !== 'returned') return 1;
       if (a.status !== 'returned' && b.status === 'returned') return -1;
       return new Date(b.date) - new Date(a.date);
     });
+
+    const items = rawItems.map(({ verificationClaims, ...rest }) => ({
+      ...rest,
+      claimsCount: Array.isArray(verificationClaims) ? verificationClaims.length : 0,
+      pendingClaimsCount: Array.isArray(verificationClaims)
+        ? verificationClaims.filter(c => c.status === 'pending' || !c.status).length
+        : 0
+    }));
 
     res.json(items);
   } catch (error) {
@@ -47,18 +100,7 @@ router.get('/', async (req, res) => {
 // @access  Protected
 router.get('/my', protect, async (req, res) => {
   try {
-    const query = {
-      $or: [
-        { reporterUserId: req.user._id }
-      ]
-    };
-    if (req.user.email) {
-      query.$or.push({ reporterEmail: { $regex: new RegExp('^' + req.user.email + '$', 'i') } });
-    }
-    if (req.user.matricNumber) {
-      query.$or.push({ reporterMatric: { $regex: new RegExp('^' + req.user.matricNumber + '$', 'i') } });
-    }
-
+    const query = buildUserReportQuery(req.user);
     const items = await Item.find(query);
     items.sort((a, b) => new Date(b.date) - new Date(a.date));
     res.json(items);
@@ -67,41 +109,81 @@ router.get('/my', protect, async (req, res) => {
   }
 });
 
+// @route   GET api/items/my-claims
+// @desc    Get all verification claims submitted by the authenticated student across campus items
+// @access  Protected
+router.get('/my-claims', protect, async (req, res) => {
+  try {
+    const orQuery = [{ 'verificationClaims.claimantUserId': req.user._id }];
+    if (req.user.email) {
+      orQuery.push({ 'verificationClaims.claimantEmail': { $regex: new RegExp('^' + escapeRegex(req.user.email.trim()) + '$', 'i') } });
+    }
+    if (req.user.matricNumber) {
+      orQuery.push({ 'verificationClaims.claimantMatric': { $regex: new RegExp('^' + escapeRegex(req.user.matricNumber.trim()) + '$', 'i') } });
+    }
+
+    const items = await Item.find({ $or: orQuery }).lean();
+    const myClaims = [];
+
+    items.forEach(item => {
+      (item.verificationClaims || []).forEach(claim => {
+        if (isUsersClaim(claim, req.user)) {
+          myClaims.push({
+            claimId: claim._id,
+            itemId: item._id,
+            itemTitle: item.title,
+            itemType: item.type,
+            itemCategory: item.category,
+            itemLocation: item.location,
+            itemStatus: item.status,
+            claimantName: claim.claimantName,
+            claimantMatric: claim.claimantMatric,
+            claimDetails: claim.claimDetails,
+            status: claim.status || 'pending',
+            adminNotes: claim.adminNotes || '',
+            reviewedAt: claim.reviewedAt || null,
+            reviewedBy: claim.reviewedBy || '',
+            claimDate: claim.claimDate
+          });
+        }
+      });
+    });
+
+    myClaims.sort((a, b) => new Date(b.claimDate) - new Date(a.claimDate));
+    res.json({ success: true, claims: myClaims });
+  } catch (error) {
+    res.status(500).json({ message: 'Server Error fetching user claims', error: error.message });
+  }
+});
+
 // @route   GET api/items/notifications
 // @desc    Get recent notifications for the logged in user
 // @access  Protected
 router.get('/notifications', protect, async (req, res) => {
   try {
-    const oneHourAgo = new Date(Date.now() - 60 * 60 * 1000);
+    const oneDayAgo = new Date(Date.now() - 24 * 60 * 60 * 1000);
     const notifications = [];
+    const ownerQuery = buildUserReportQuery(req.user);
 
     // 1. Check if any of the user's reports got marked as returned recently
     const myReturnedItems = await Item.find({
-      $or: [
-        { reporterUserId: req.user._id },
-        { reporterMatric: { $regex: new RegExp('^' + req.user.matricNumber + '$', 'i') } },
-        { reporterEmail: { $regex: new RegExp('^' + req.user.email + '$', 'i') } }
-      ],
+      ...ownerQuery,
       status: 'returned',
-      updatedAt: { $gte: oneHourAgo }
+      updatedAt: { $gte: oneDayAgo }
     });
 
     myReturnedItems.forEach(item => {
       notifications.push({
+        id: `resolved-${item._id}-${new Date(item.updatedAt).getTime()}`,
+        itemId: item._id,
         message: `✅ Your item "${item.title}" has been successfully resolved/returned.`,
-        time: item.date,
+        time: item.updatedAt || item.date,
         type: 'resolved'
       });
     });
 
     // 2. Check for newly reported items in the same categories that the user reported
-    const myReports = await Item.find({
-      $or: [
-        { reporterUserId: req.user._id },
-        { reporterMatric: { $regex: new RegExp('^' + req.user.matricNumber + '$', 'i') } },
-        { reporterEmail: { $regex: new RegExp('^' + req.user.email + '$', 'i') } }
-      ]
-    });
+    const myReports = await Item.find(ownerQuery);
     const categoriesOfInterest = [...new Set(myReports.map(item => item.category))];
 
     if (categoriesOfInterest.length > 0) {
@@ -110,11 +192,13 @@ router.get('/notifications', protect, async (req, res) => {
         reporterUserId: { $ne: req.user._id },
         reporterEmail: { $ne: req.user.email },
         reporterMatric: { $ne: req.user.matricNumber },
-        createdAt: { $gte: oneHourAgo }
+        createdAt: { $gte: oneDayAgo }
       }).limit(5);
 
       recentMatches.forEach(item => {
         notifications.push({
+          id: `match-${item._id}`,
+          itemId: item._id,
           message: `✨ New ${item.type} listing matches your interest: "${item.title}" in ${item.location}.`,
           time: item.createdAt,
           type: 'match'
@@ -122,33 +206,42 @@ router.get('/notifications', protect, async (req, res) => {
       });
     }
 
-    // 3. Check for verification claim status updates for this user
+    // 3. Check for verification claim status updates for this user (by userId, email, or matric)
+    const claimOrQuery = [{ 'verificationClaims.claimantUserId': req.user._id }];
+    if (req.user.email) {
+      claimOrQuery.push({ 'verificationClaims.claimantEmail': { $regex: new RegExp('^' + escapeRegex(req.user.email.trim()) + '$', 'i') } });
+    }
     if (req.user.matricNumber) {
-      const myClaimedItems = await Item.find({
-        'verificationClaims.claimantMatric': { $regex: new RegExp('^' + req.user.matricNumber + '$', 'i') }
-      });
-
-      myClaimedItems.forEach(item => {
-        (item.verificationClaims || []).forEach(claim => {
-          if (claim.claimantMatric && claim.claimantMatric.toLowerCase() === req.user.matricNumber.toLowerCase()) {
-            if (claim.status === 'accepted') {
-              notifications.push({
-                message: `👮 Security has accepted your user verification claim request for "${item.title}".`,
-                time: claim.claimDate || item.updatedAt,
-                type: 'accepted'
-              });
-            } else if (claim.status === 'declined') {
-              notifications.push({
-                message: `❌ Security has declined your user verification claim request for "${item.title}".`,
-                time: claim.claimDate || item.updatedAt,
-                type: 'declined'
-              });
-            }
-          }
-        });
-      });
+      claimOrQuery.push({ 'verificationClaims.claimantMatric': { $regex: new RegExp('^' + escapeRegex(req.user.matricNumber.trim()) + '$', 'i') } });
     }
 
+    const myClaimedItems = await Item.find({ $or: claimOrQuery });
+    myClaimedItems.forEach(item => {
+      (item.verificationClaims || []).forEach(claim => {
+        if (isUsersClaim(claim, req.user)) {
+          const decisionTime = claim.reviewedAt || claim.claimDate || item.updatedAt;
+          if (claim.status === 'accepted') {
+            notifications.push({
+              id: `claim-acc-${claim._id}`,
+              itemId: item._id,
+              message: `👮 Security approved your verification claim for "${item.title}".${claim.adminNotes ? ` Note: ${claim.adminNotes}` : ''}`,
+              time: decisionTime,
+              type: 'accepted'
+            });
+          } else if (claim.status === 'declined') {
+            notifications.push({
+              id: `claim-dec-${claim._id}`,
+              itemId: item._id,
+              message: `❌ Security declined your verification claim for "${item.title}".${claim.adminNotes ? ` Reason: ${claim.adminNotes}` : ''}`,
+              time: decisionTime,
+              type: 'declined'
+            });
+          }
+        }
+      });
+    });
+
+    notifications.sort((a, b) => new Date(b.time) - new Date(a.time));
     res.json(notifications);
   } catch (error) {
     res.status(500).json({ message: 'Server Error', error: error.message });
@@ -156,15 +249,45 @@ router.get('/notifications', protect, async (req, res) => {
 });
 
 // @route   GET api/items/:id
-// @desc    Get item by ID
-// @access  Public
-router.get('/:id', async (req, res) => {
+// @desc    Get item by ID (sanitizes secret claim proof for non-admins)
+// @access  Public / Optional Auth
+router.get('/:id', optionalAuth, async (req, res) => {
   try {
-    const item = await Item.findById(req.params.id);
+    const item = await Item.findById(req.params.id).lean();
     if (!item) {
       return res.status(404).json({ message: 'Item not found' });
     }
-    res.json(item);
+
+    const isAdmin = req.user && req.user.role === 'admin';
+    if (isAdmin) {
+      return res.json(item);
+    }
+
+    // Sanitize verificationClaims for non-admins: expose accepted claim summary (no secret proof) or user's own claim
+    const safeClaims = (item.verificationClaims || [])
+      .filter(c => c.status === 'accepted' || (req.user && isUsersClaim(c, req.user)))
+      .map(c => {
+        const isOwn = req.user && isUsersClaim(c, req.user);
+        return {
+          _id: c._id,
+          claimantName: c.claimantName,
+          claimantMatric: c.claimantMatric,
+          claimantFaculty: c.claimantFaculty,
+          claimantDept: c.claimantDept,
+          claimantLevel: c.claimantLevel,
+          claimDate: c.claimDate,
+          status: c.status,
+          resolved: c.resolved,
+          adminNotes: isOwn ? (c.adminNotes || '') : '',
+          claimDetails: isOwn ? c.claimDetails : undefined
+        };
+      });
+
+    res.json({
+      ...item,
+      verificationClaims: safeClaims,
+      claimsCount: Array.isArray(item.verificationClaims) ? item.verificationClaims.length : 0
+    });
   } catch (error) {
     res.status(500).json({ message: 'Server Error', error: error.message });
   }
@@ -270,18 +393,22 @@ router.post('/:id/claim', protect, async (req, res) => {
     }
 
     // Verify user is not claiming their own reported item
+    const userId = req.user ? req.user._id.toString() : '';
+    const reporterId = item.reporterUserId ? item.reporterUserId.toString() : '';
     const userMatric = (req.user && req.user.matricNumber) ? req.user.matricNumber.trim().toLowerCase() : (claimantMatric || '').trim().toLowerCase();
     const userEmail = (req.user && req.user.email) ? req.user.email.trim().toLowerCase() : '';
     const reporterMatric = (item.reporterMatric || '').trim().toLowerCase();
     const reporterEmail = (item.reporterEmail || '').trim().toLowerCase();
 
-    if ((userMatric && reporterMatric && userMatric === reporterMatric) || (userEmail && reporterEmail && userEmail === reporterEmail)) {
+    if ((userId && reporterId && userId === reporterId) ||
+        (userMatric && reporterMatric && userMatric === reporterMatric) ||
+        (userEmail && reporterEmail && userEmail === reporterEmail)) {
       return res.status(400).json({ message: 'You submitted the initial report for this item and cannot claim ownership of your own report.' });
     }
 
-    // Check for existing pending claim by this student on this item
+    // Check for existing pending or accepted claim by this student on this item
     const alreadyPending = (item.verificationClaims || []).some(c =>
-      c.status === 'pending' && c.claimantMatric && c.claimantMatric.trim().toLowerCase() === userMatric
+      (c.status === 'pending' || c.status === 'accepted' || !c.status) && isUsersClaim(c, req.user)
     );
     if (alreadyPending) {
       return res.status(400).json({ message: 'You already have an active verification claim pending review for this item.' });
@@ -293,6 +420,7 @@ router.post('/:id/claim', protect, async (req, res) => {
 
     // Append claim request details
     item.verificationClaims.push({
+      claimantUserId: req.user._id,
       claimantName: finalClaimantName,
       claimantMatric: finalClaimantMatric,
       claimDetails: claimDetails.trim(),
@@ -304,6 +432,18 @@ router.post('/:id/claim', protect, async (req, res) => {
     });
 
     await item.save();
+
+    // Notify Admin via email in background so Claims Inbox is reviewed promptly
+    sendClaimSubmittedToAdminEmail({
+      itemTitle: item.title,
+      itemId: item._id,
+      itemLocation: item.location,
+      claimantName: finalClaimantName,
+      claimantMatric: finalClaimantMatric,
+      claimantEmail: req.user.email || '',
+      claimDetails: claimDetails.trim()
+    }).catch(err => console.warn('Claim admin email alert note:', err.message));
+
     res.json({ message: 'Claim request submitted successfully', item });
   } catch (error) {
     res.status(500).json({ message: 'Server Error', error: error.message });
@@ -311,7 +451,7 @@ router.post('/:id/claim', protect, async (req, res) => {
 });
 
 // @route   PUT api/items/:id/resolve
-// @desc    Mark item as returned/resolved
+// @desc    Mark item as returned/resolved (with optional recipient custody info)
 // @access  Protected (Admin only)
 router.put('/:id/resolve', protect, adminOnly, async (req, res) => {
   try {
@@ -321,26 +461,59 @@ router.put('/:id/resolve', protect, adminOnly, async (req, res) => {
       return res.status(404).json({ message: 'Item not found' });
     }
 
+    const { claimantName, claimantId, claimantEmail, claimantPhone, station, notes } = req.body || {};
+
     item.status = 'returned';
-    
-    // Resolve claims appropriately without blanket-accepting rival claims
-    const acceptedClaim = (item.verificationClaims || []).find(c => c.status === 'accepted');
-    if (!acceptedClaim && item.verificationClaims && item.verificationClaims.length === 1) {
-      // Single pending claim: accept it
+
+    // Resolve claims appropriately without ever accepting declined claims
+    let acceptedClaim = (item.verificationClaims || []).find(c => c.status === 'accepted');
+    if (!acceptedClaim && item.verificationClaims && item.verificationClaims.length === 1 && (item.verificationClaims[0].status === 'pending' || !item.verificationClaims[0].status)) {
       item.verificationClaims[0].status = 'accepted';
       item.verificationClaims[0].resolved = true;
+      item.verificationClaims[0].reviewedAt = new Date();
+      item.verificationClaims[0].reviewedBy = req.user ? (req.user.name || 'CSO Duty Officer') : 'Security Command';
+      acceptedClaim = item.verificationClaims[0];
     } else {
-      // Mark all claims resolved; preserve existing individual status (accepted vs declined)
       (item.verificationClaims || []).forEach(claim => {
         claim.resolved = true;
         if (claim.status !== 'accepted') {
           claim.status = 'declined';
+          if (!claim.reviewedAt) claim.reviewedAt = new Date();
         }
       });
     }
 
+    // Create a custody ledger entry if none exists for this item yet
+    let createdLog = null;
+    try {
+      const existingLog = await VerificationLog.findOne({ itemId: String(item._id) });
+      if (!existingLog) {
+        const finalRecipientName = (claimantName && claimantName.trim())
+          || (acceptedClaim ? acceptedClaim.claimantName : null)
+          || (item.type === 'lost' ? item.reporterName : 'Verified In-Person Claimant');
+        const finalRecipientId = (claimantId && claimantId.trim())
+          || (acceptedClaim ? acceptedClaim.claimantMatric : null)
+          || (item.type === 'lost' ? (item.reporterMatric || 'In-Person') : 'In-Person ID Verified');
+
+        createdLog = await VerificationLog.create({
+          itemId: String(item._id),
+          itemTitle: item.title,
+          claimantName: finalRecipientName,
+          claimantId: finalRecipientId,
+          claimantEmail: (claimantEmail && claimantEmail.trim()) || (acceptedClaim ? acceptedClaim.claimantEmail : '') || (item.type === 'lost' ? item.reporterEmail : ''),
+          claimantPhone: (claimantPhone && claimantPhone.trim()) || (acceptedClaim ? acceptedClaim.claimantPhone : '') || (item.type === 'lost' ? item.reporterContact : ''),
+          officerName: req.user ? (req.user.name || 'CSO Duty Officer') : 'Security Command',
+          station: (station && station.trim()) || 'Security Post A',
+          notes: (notes && notes.trim()) || 'Authorized direct handover return by duty officer.',
+          timestamp: new Date()
+        });
+      }
+    } catch (logErr) {
+      console.error('Resolve auto-ledger note:', logErr.message);
+    }
+
     await item.save();
-    res.json({ message: 'Item marked as successfully resolved/returned', item });
+    res.json({ message: 'Item marked as successfully resolved/returned', item, log: createdLog });
   } catch (error) {
     res.status(500).json({ message: 'Server Error', error: error.message });
   }
@@ -351,7 +524,7 @@ router.put('/:id/resolve', protect, adminOnly, async (req, res) => {
 // @access  Protected (Admin only)
 router.put('/:id/claims/:claimId/respond', protect, adminOnly, async (req, res) => {
   try {
-    const { action } = req.body;
+    const { action, notes, station } = req.body;
     if (!['accept', 'decline'].includes(action)) {
       return res.status(400).json({ message: 'Invalid action. Must be accept or decline.' });
     }
@@ -366,31 +539,41 @@ router.put('/:id/claims/:claimId/respond', protect, adminOnly, async (req, res) 
       return res.status(404).json({ message: 'Claim not found' });
     }
 
+    const officerName = req.user ? (req.user.name || 'CSO Duty Officer') : 'Security Command';
+    const officerNotes = (notes || '').trim();
+    claim.adminNotes = officerNotes;
+    claim.reviewedAt = new Date();
+    claim.reviewedBy = officerName;
+
+    let createdLog = null;
+
     if (action === 'accept') {
       claim.status = 'accepted';
       claim.resolved = true;
       item.status = 'returned';
-      
+
       // Mark other rival claims on this item as resolved & declined
       item.verificationClaims.forEach(c => {
         if (c._id.toString() !== claim._id.toString()) {
           c.status = 'declined';
           c.resolved = true;
+          if (!c.reviewedAt) c.reviewedAt = new Date();
+          if (!c.adminNotes) c.adminNotes = 'Item released to verified primary owner.';
         }
       });
 
-      // Automatically guarantee permanent chain-of-custody ledger record
+      // Automatically create permanent chain-of-custody ledger record (single authoritative source)
       try {
-        await VerificationLog.create({
-          itemId: item._id,
+        createdLog = await VerificationLog.create({
+          itemId: String(item._id),
           itemTitle: item.title,
           claimantName: claim.claimantName || 'Verified Student',
           claimantId: claim.claimantMatric || 'N/A',
           claimantEmail: claim.claimantEmail || '',
           claimantPhone: claim.claimantPhone || '',
-          officerName: req.user ? (req.user.name || 'CSO Duty Officer') : 'Security Command',
-          station: 'Security Post A',
-          notes: `Institutional handover completed. Claim verified & accepted. Proof: ${claim.claimDetails || 'In-person verification.'}`,
+          officerName,
+          station: (station && station.trim()) || 'Security Post A',
+          notes: `Claim verified & accepted.${officerNotes ? ` Officer Note: ${officerNotes}.` : ''} Proof: ${claim.claimDetails || 'In-person verification.'}`,
           timestamp: new Date()
         });
       } catch (logErr) {
@@ -402,7 +585,21 @@ router.put('/:id/claims/:claimId/respond', protect, adminOnly, async (req, res) 
     }
 
     await item.save();
-    res.json({ message: `Claim request ${action}ed successfully`, item });
+
+    // Send email decision to the claimant student
+    if (claim.claimantEmail) {
+      sendClaimStatusEmail({
+        toEmail: claim.claimantEmail,
+        claimantName: claim.claimantName,
+        itemTitle: item.title,
+        itemId: item._id,
+        action,
+        adminNotes: officerNotes,
+        officerName
+      }).catch(err => console.warn('Claim decision email note:', err.message));
+    }
+
+    res.json({ message: `Claim request ${action}ed successfully`, item, log: createdLog });
   } catch (error) {
     res.status(500).json({ message: 'Server Error', error: error.message });
   }

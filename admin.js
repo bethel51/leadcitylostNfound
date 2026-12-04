@@ -170,7 +170,10 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   const btnLogout = document.getElementById('btn-admin-logout');
-  if (btnLogout) btnLogout.addEventListener('click', logoutAdmin);
+  const btnMobileLogout = document.getElementById('btn-mobile-admin-logout');
+  [btnLogout, btnMobileLogout].forEach(b => {
+    if (b) b.addEventListener('click', logoutAdmin);
+  });
 
   // Login Form
   const loginForm = document.getElementById('admin-login-form');
@@ -224,9 +227,11 @@ document.addEventListener('DOMContentLoaded', () => {
     const avatarEl = document.getElementById('admin-header-avatar');
     const stationBadge = document.getElementById('admin-duty-station-badge');
     const officerStat = document.getElementById('log-stat-officer');
+    const mobileOfficerName = document.getElementById('admin-mobile-officer-name');
 
     if (nameEl) nameEl.textContent = adminName;
     if (rankEl) rankEl.textContent = adminRank;
+    if (mobileOfficerName) mobileOfficerName.textContent = `${adminName} • Edit Post`;
     if (avatarEl) {
       const parts = adminName.trim().split(' ');
       avatarEl.textContent = (parts.length > 1 ? parts[parts.length - 1] : parts[0]).charAt(0).toUpperCase();
@@ -298,12 +303,22 @@ document.addEventListener('DOMContentLoaded', () => {
     ]);
   }
 
+  let lastItemsSignature = '';
+
   async function fetchItems() {
     try {
-      const res = await fetch(`${API_URL}/items`);
+      const token = localStorage.getItem('lcu_findme_token');
+      const res = await fetch(`${API_URL}/admin/items`, {
+        headers: { 'Authorization': `Bearer ${token}` }
+      });
       if (res.ok) {
-        adminItems = await res.json();
-        renderDashboardItems();
+        const nextItems = await res.json();
+        const nextSig = JSON.stringify(nextItems.map(i => [i._id, i.status, i.updatedAt, (i.verificationClaims || []).length]));
+        adminItems = nextItems;
+        if (nextSig !== lastItemsSignature) {
+          lastItemsSignature = nextSig;
+          renderDashboardItems();
+        }
       }
     } catch (err) {
       console.warn('Error loading items:', err);
@@ -556,15 +571,15 @@ document.addEventListener('DOMContentLoaded', () => {
             ${formatDateTime(inq.createdAt)}
           </td>
           <td>
-            <strong>${inq.name}</strong>
-            ${inq.matricNumber ? `<div style="font-size: 0.74rem; color: var(--text-muted); font-family: monospace;">${inq.matricNumber}</div>` : ''}
+            <strong>${escapeHtml(inq.name)}</strong>
+            ${inq.matricNumber ? `<div style="font-size: 0.74rem; color: var(--text-muted); font-family: monospace;">${escapeHtml(inq.matricNumber)}</div>` : ''}
           </td>
           <td>
-            <a href="mailto:${inq.email}" style="color: var(--primary); text-decoration: none; font-size: 0.85rem;">${inq.email}</a>
+            <a href="mailto:${escapeHtml(inq.email)}" style="color: var(--primary); text-decoration: none; font-size: 0.85rem;">${escapeHtml(inq.email)}</a>
           </td>
-          <td>${categoryBadges[inq.category] || inq.category}</td>
-          <td style="max-width: 260px; font-size: 0.85rem; color: var(--text-dark);" title="${inq.message.replace(/"/g, '&quot;')}">
-            ${shortMsg}
+          <td>${categoryBadges[inq.category] || escapeHtml(inq.category)}</td>
+          <td style="max-width: 260px; font-size: 0.85rem; color: var(--text-dark);" title="${escapeHtml(inq.message)}">
+            ${escapeHtml(shortMsg)}
           </td>
           <td>${statusBadge}</td>
           <td style="text-align: right;">
@@ -606,26 +621,26 @@ document.addEventListener('DOMContentLoaded', () => {
       detailsEl.innerHTML = `
         <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 0.75rem; border-bottom: 1px solid var(--border-color); padding-bottom: 0.5rem;">
           <div>
-            <strong style="font-size: 1rem; color: var(--text-dark);">${inq.name}</strong>
-            <span style="font-size: 0.82rem; color: var(--text-muted); margin-left: 0.5rem;">(${inq.matricNumber || 'Guest / Student'})</span>
-            <div style="font-size: 0.82rem; color: var(--primary);"><a href="mailto:${inq.email}">${inq.email}</a></div>
+            <strong style="font-size: 1rem; color: var(--text-dark);">${escapeHtml(inq.name)}</strong>
+            <span style="font-size: 0.82rem; color: var(--text-muted); margin-left: 0.5rem;">(${escapeHtml(inq.matricNumber || 'Guest / Student')})</span>
+            <div style="font-size: 0.82rem; color: var(--primary);"><a href="mailto:${escapeHtml(inq.email)}">${escapeHtml(inq.email)}</a></div>
           </div>
           <span style="font-size: 0.78rem; color: var(--text-muted);">${formatDateTime(inq.createdAt)}</span>
         </div>
         <div style="margin-bottom: 0.5rem;">
           <strong style="font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text-muted);">Category:</strong>
-          <span style="font-size: 0.85rem; font-weight: 600; color: var(--primary); margin-left: 0.35rem;">${categoryNames[inq.category] || inq.category}</span>
+          <span style="font-size: 0.85rem; font-weight: 600; color: var(--primary); margin-left: 0.35rem;">${escapeHtml(categoryNames[inq.category] || inq.category)}</span>
         </div>
         <div>
           <strong style="font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text-muted);">Student Message:</strong>
           <div style="background: var(--card-bg); padding: 0.75rem; border-radius: 6px; border: 1px solid var(--border-color); margin-top: 0.35rem; font-size: 0.9rem; line-height: 1.5; white-space: pre-wrap; color: var(--text-dark);">
-            ${inq.message}
+            ${escapeHtml(inq.message)}
           </div>
         </div>
         ${inq.adminReply ? `
           <div style="margin-top: 0.75rem; padding: 0.75rem; background: #ecfdf5; border-left: 4px solid #10b981; border-radius: 4px;">
-            <strong style="font-size: 0.78rem; color: #065f46; text-transform: uppercase;">Previous Reply sent ${formatDateTime(inq.repliedAt)} by ${inq.repliedBy || 'CSO Desk'}:</strong>
-            <div style="font-size: 0.88rem; color: #064e3b; margin-top: 0.25rem;">${inq.adminReply}</div>
+            <strong style="font-size: 0.78rem; color: #065f46; text-transform: uppercase;">Previous Reply sent ${formatDateTime(inq.repliedAt)} by ${escapeHtml(inq.repliedBy || 'CSO Desk')}:</strong>
+            <div style="font-size: 0.88rem; color: #064e3b; margin-top: 0.25rem;">${escapeHtml(inq.adminReply)}</div>
           </div>
         ` : ''}
       `;
@@ -911,7 +926,13 @@ document.addEventListener('DOMContentLoaded', () => {
           <p style="font-size:0.85rem; margin:0.25rem 0 0 0; background:var(--bg-tertiary); padding:0.65rem; border-radius:var(--radius-sm);">${escapeHtml(claim.claimDetails)}</p>
         </div>
 
-        <div style="margin-top:auto; padding-top:0.75rem; border-top:1px solid var(--border-color); display:flex; gap:0.5rem; justify-content:flex-end;">
+        ${claim.adminNotes ? `
+          <div style="background:var(--bg-secondary);padding:0.6rem 0.75rem;border-radius:var(--radius-sm);font-size:0.8rem;">
+            <strong>Officer Note:</strong> ${escapeHtml(claim.adminNotes)}
+          </div>
+        ` : ''}
+
+        <div style="margin-top:auto; padding-top:0.75rem; border-top:1px solid var(--border-color); display:flex; gap:0.5rem; justify-content:flex-end; flex-wrap:wrap;">
           ${st === 'pending' ? `
             <button class="btn btn-primary btn-claim-accept" data-item-id="${claim.itemId}" data-claim-id="${claim.claimId}" style="padding:0.4rem 0.75rem; font-size:0.8rem; background:var(--success); border-color:var(--success);">
               ✓ Accept &amp; Release
@@ -919,11 +940,11 @@ document.addEventListener('DOMContentLoaded', () => {
             <button class="btn btn-secondary btn-claim-decline" data-item-id="${claim.itemId}" data-claim-id="${claim.claimId}" style="padding:0.4rem 0.75rem; font-size:0.8rem; color:var(--danger); border-color:var(--danger);">
               Decline
             </button>
-          ` : `
+          ` : st === 'accepted' ? `
             <button class="btn btn-secondary btn-claim-view-slip" data-item-id="${claim.itemId}" style="padding:0.4rem 0.75rem; font-size:0.8rem;">
               📄 View Handover Slip
             </button>
-          `}
+          ` : ''}
           <button class="btn btn-secondary btn-claim-view-item" data-item-id="${claim.itemId}" style="padding:0.4rem 0.75rem; font-size:0.8rem;">
             Inspect Item
           </button>
@@ -962,8 +983,22 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  async function respondToClaim(itemId, claimId, action) {
-    if (!confirm(`Are you sure you want to ${action.toUpperCase()} this student ownership claim?`)) return;
+  async function respondToClaim(itemId, claimId, action, explicitNotes = null) {
+    let notes = explicitNotes;
+    if (notes === null) {
+      const promptMsg = action === 'accept'
+        ? 'Optional officer verification note (e.g., "Matched IMEI & Student ID at Post A"):\n\nLeave blank to approve without note, or click Cancel to abort.'
+        : 'Enter reason for declining this claim (sent to the student so they understand why):\n\nClick Cancel to abort.';
+      const entered = window.prompt(promptMsg, '');
+      if (entered === null) return false;
+      notes = entered.trim();
+      if (action === 'decline' && !notes) {
+        if (!confirm('Decline this claim without providing a reason to the student?')) return false;
+      }
+    } else {
+      if (!confirm(`Are you sure you want to ${action.toUpperCase()} this student ownership claim?`)) return false;
+    }
+
     try {
       const token = localStorage.getItem('lcu_findme_token');
       const res = await fetch(`${API_URL}/items/${itemId}/claims/${claimId}/respond`, {
@@ -972,47 +1007,36 @@ document.addEventListener('DOMContentLoaded', () => {
           'Content-Type': 'application/json',
           'Authorization': `Bearer ${token}`
         },
-        body: JSON.stringify({ action })
+        body: JSON.stringify({ action, notes, station: adminOffice })
       });
 
       if (res.ok) {
-        showToast(`Claim successfully ${action}ed!`, 'success');
+        const data = await res.json().catch(() => ({}));
+        showToast(`Claim successfully ${action}ed & student notified!`, 'success');
         const targetItem = adminItems.find(i => String(i._id || i.id) === String(itemId));
         const targetClaim = (targetItem?.verificationClaims || []).find(c => String(c._id || c.id) === String(claimId));
         const claimFromInbox = adminClaims.find(c => String(c.claimId || c._id) === String(claimId));
 
-        if (action === 'accept') {
-          const finalTitle = targetItem ? targetItem.title : (claimFromInbox ? claimFromInbox.itemTitle : 'Campus Property');
-          const finalName = targetClaim ? targetClaim.claimantName : (claimFromInbox ? claimFromInbox.claimantName : 'Verified Student');
-          const finalMatric = targetClaim ? targetClaim.claimantMatric : (claimFromInbox ? claimFromInbox.claimantMatric : 'N/A');
-          const finalEmail = targetClaim ? targetClaim.claimantEmail : (claimFromInbox ? claimFromInbox.claimantEmail : '');
-          const finalPhone = targetClaim ? targetClaim.claimantPhone : (claimFromInbox ? claimFromInbox.claimantPhone : '');
-          const finalDetails = targetClaim ? targetClaim.claimDetails : (claimFromInbox ? claimFromInbox.claimDetails : 'Verified in person');
-
-          // Record permanent chain of custody in ledger
-          await recordVerificationLogEntry({
-            itemId,
-            itemTitle: finalTitle,
-            claimantName: finalName,
-            claimantId: finalMatric,
-            claimantEmail: finalEmail,
-            claimantPhone: finalPhone,
-            officerName: adminName,
-            station: adminOffice,
-            notes: `Claim accepted & custody transferred at ${adminOffice}. Proof: ${finalDetails}.`
-          });
-
-          // Open Handover Slip for immediate printing
-          openHandoverSlipForItem(itemId, targetClaim || claimFromInbox);
+        if (data.log) {
+          adminVerifLogs.unshift(data.log);
+          saveLocalVerifLog(adminVerifLogs);
         }
 
+        lastItemsSignature = '';
         await loadAllData();
+
+        if (action === 'accept') {
+          openHandoverSlipForItem(itemId, targetClaim || claimFromInbox);
+        }
+        return true;
       } else {
         const data = await res.json().catch(() => ({}));
         showToast(data.message || 'Failed to update claim response.', 'error');
+        return false;
       }
     } catch (err) {
       showToast('Network error processing claim response.', 'error');
+      return false;
     }
   }
 
@@ -1432,9 +1456,10 @@ document.addEventListener('DOMContentLoaded', () => {
   // ============================================================
   const btnHeaderIntake = document.getElementById('btn-header-intake');
   const btnHeroIntake = document.getElementById('btn-hero-intake');
+  const btnMobileIntake = document.getElementById('btn-mobile-intake');
   const btnCloseIntake = document.getElementById('btn-close-intake');
 
-  [btnHeaderIntake, btnHeroIntake].forEach(b => {
+  [btnHeaderIntake, btnHeroIntake, btnMobileIntake].forEach(b => {
     if (b) b.addEventListener('click', () => toggleModal('modal-security-intake', true));
   });
 
@@ -1510,24 +1535,31 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function openHandoverSlipForItem(itemId, explicitClaim = null) {
     let item = adminItems.find(i => String(i._id || i.id) === String(itemId));
-    const claimFromInbox = adminClaims.find(c => String(c.itemId) === String(itemId));
+    const acceptedInboxClaim = adminClaims.find(c => String(c.itemId) === String(itemId) && c.status === 'accepted');
 
-    if (!item && claimFromInbox) {
+    if (!item && acceptedInboxClaim) {
       item = {
         _id: itemId,
-        title: claimFromInbox.itemTitle || 'Recovered Item',
-        type: claimFromInbox.itemType || 'found',
-        description: claimFromInbox.claimDetails || 'Institutional Custody Transfer',
+        title: acceptedInboxClaim.itemTitle || 'Recovered Item',
+        type: acceptedInboxClaim.itemType || 'found',
+        description: acceptedInboxClaim.claimDetails || 'Institutional Custody Transfer',
         reporterName: 'Campus Security',
         reporterMatric: 'STAFF-SECURITY',
         reporterContact: 'Campus Security Desk Gate A',
-        verificationClaims: [claimFromInbox]
+        verificationClaims: [acceptedInboxClaim]
       };
     }
 
     if (!item) { showToast('Item details not found.', 'error'); return; }
 
-    const claim = explicitClaim || (item.verificationClaims || []).find(c => c.status === 'accepted') || claimFromInbox || (item.verificationClaims || [])[0];
+    // Only pull an accepted claim (never accidentally print a declined claimant on an official release slip!)
+    const claim = (explicitClaim && explicitClaim.status !== 'declined' ? explicitClaim : null)
+      || (item.verificationClaims || []).find(c => c.status === 'accepted')
+      || acceptedInboxClaim
+      || null;
+
+    // Also check persistent VerificationLog if direct return was logged without a claim record
+    const logMatch = adminVerifLogs.find(l => String(l.itemId) === String(itemId));
 
     const ref = `LCU-SEC-${String(itemId).substring(0, 6).toUpperCase()}-${Date.now().toString().slice(-4)}`;
     const dateStr = formatDateTime(new Date());
@@ -1541,11 +1573,15 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('slip-item-id').textContent = `Item ID: ${itemId} • Type: ${item.type.toUpperCase()}`;
     document.getElementById('slip-item-desc').textContent = item.description || 'No additional description.';
 
-    document.getElementById('slip-claimant-name').textContent = claim ? claim.claimantName : (item.reporterName || 'Verified Recipient');
-    document.getElementById('slip-claimant-matric').textContent = claim ? (claim.claimantMatric || 'N/A') : (item.reporterMatric || 'N/A');
+    document.getElementById('slip-claimant-name').textContent = claim
+      ? claim.claimantName
+      : (logMatch ? logMatch.claimantName : (item.type === 'lost' ? (item.reporterName || 'Verified Owner') : 'Pending Verified Claimant'));
+    document.getElementById('slip-claimant-matric').textContent = claim
+      ? (claim.claimantMatric || 'N/A')
+      : (logMatch ? (logMatch.claimantId || 'N/A') : (item.type === 'lost' ? (item.reporterMatric || 'N/A') : 'Pending ID Check'));
     document.getElementById('slip-claimant-contact').textContent = claim
       ? `Email: ${claim.claimantEmail || 'N/A'} | Phone: ${claim.claimantPhone || 'N/A'}`
-      : `Contact: ${item.reporterContact || 'In-person'}`;
+      : (logMatch ? `Email: ${logMatch.claimantEmail || 'N/A'} | Phone: ${logMatch.claimantPhone || 'N/A'}` : `Contact: ${item.reporterContact || 'In-person'}`);
 
     toggleModal('modal-handover-slip', true);
   }
@@ -1578,22 +1614,29 @@ document.addEventListener('DOMContentLoaded', () => {
     const body = document.getElementById('admin-detail-body');
     if (!body) return;
     const itemId = item._id || item.id;
+    const claims = item.verificationClaims || [];
+    const pendingClaim = claims.find(c => c.status === 'pending' || !c.status);
+    const acceptedClaim = claims.find(c => c.status === 'accepted');
 
     let claimsHtml = '';
-    if (item.verificationClaims && item.verificationClaims.length > 0) {
+    if (claims.length > 0) {
       claimsHtml = `
         <div style="margin-top:1rem;border-top:1px dashed var(--border-color);padding-top:1rem;">
-          <h4 style="font-size:0.9rem;color:var(--text-dark);margin-bottom:0.5rem;">🚨 Submitted Ownership Claims:</h4>
-          ${item.verificationClaims.map(c => `
-            <div style="background:var(--bg-tertiary);padding:0.75rem;border-radius:var(--radius-sm);margin-bottom:0.5rem;font-size:0.82rem;border-left: 3px solid ${c.status === 'accepted' ? 'var(--success)' : c.status === 'declined' ? 'var(--danger)' : 'var(--warning)'};">
+          <h4 style="font-size:0.9rem;color:var(--text-dark);margin-bottom:0.5rem;">🚨 Submitted Ownership Claims (${claims.length}):</h4>
+          ${claims.map(c => `
+            <div style="background:var(--bg-tertiary);padding:0.75rem;border-radius:var(--radius-sm);margin-bottom:0.65rem;font-size:0.82rem;border-left: 3px solid ${c.status === 'accepted' ? 'var(--success)' : c.status === 'declined' ? 'var(--danger)' : 'var(--warning)'};">
               <div><strong>Claimant:</strong> ${escapeHtml(c.claimantName)} (${escapeHtml(c.claimantMatric)})</div>
               <div><strong>Contact:</strong> ${escapeHtml(c.claimantPhone || 'N/A')} • ${escapeHtml(c.claimantEmail || 'N/A')}</div>
-              <div><strong>Verification Detail:</strong> ${escapeHtml(c.claimDetails)}</div>
+              <div style="margin-top:0.25rem;"><strong>Verification Proof:</strong> ${escapeHtml(c.claimDetails)}</div>
+              ${c.adminNotes ? `<div style="margin-top:0.25rem;color:var(--text-muted);"><strong>Officer Note:</strong> ${escapeHtml(c.adminNotes)}</div>` : ''}
               <div style="margin-top:0.25rem;"><strong>Status:</strong> <span style="text-transform:uppercase;font-weight:bold;color:${c.status === 'accepted' ? 'var(--success)' : c.status === 'declined' ? 'var(--danger)' : 'var(--warning)'};">${escapeHtml(c.status || 'pending')}</span></div>
               ${(c.status === 'pending' || !c.status) && item.status !== 'returned' ? `
-                <div style="margin-top:0.5rem;display:flex;gap:0.5rem;">
-                  <button class="btn btn-primary btn-modal-claim-accept" data-claim-id="${c._id || c.id}" style="padding:0.25rem 0.6rem;font-size:0.75rem;background:var(--success);border-color:var(--success);">Accept Claim</button>
-                  <button class="btn btn-secondary btn-modal-claim-decline" data-claim-id="${c._id || c.id}" style="padding:0.25rem 0.6rem;font-size:0.75rem;color:var(--danger);border-color:var(--danger);">Decline</button>
+                <div style="margin-top:0.55rem;">
+                  <input type="text" class="form-control modal-claim-note-input" data-claim-id="${c._id || c.id}" placeholder="Optional officer verification note / decline reason..." style="font-size:0.78rem;padding:0.4rem 0.6rem;margin-bottom:0.45rem;">
+                  <div style="display:flex;gap:0.5rem;">
+                    <button class="btn btn-primary btn-modal-claim-accept" data-claim-id="${c._id || c.id}" style="padding:0.3rem 0.7rem;font-size:0.76rem;background:var(--success);border-color:var(--success);">✓ Accept &amp; Release</button>
+                    <button class="btn btn-secondary btn-modal-claim-decline" data-claim-id="${c._id || c.id}" style="padding:0.3rem 0.7rem;font-size:0.76rem;color:var(--danger);border-color:var(--danger);">Decline</button>
+                  </div>
                 </div>
               ` : ''}
             </div>
@@ -1601,12 +1644,27 @@ document.addEventListener('DOMContentLoaded', () => {
         </div>`;
     }
 
+    const defaultRecipientName = acceptedClaim ? acceptedClaim.claimantName : (pendingClaim ? pendingClaim.claimantName : (item.type === 'lost' ? (item.reporterName || '') : ''));
+    const defaultRecipientId = acceptedClaim ? acceptedClaim.claimantMatric : (pendingClaim ? pendingClaim.claimantMatric : (item.type === 'lost' ? (item.reporterMatric || '') : ''));
+
     let actionHtml = '';
     if (item.status !== 'returned') {
       actionHtml = `
-        <div style="margin-top:1.5rem;padding-top:1.25rem;border-top:1px solid var(--border-color);">
+        <div style="margin-top:1.25rem;padding-top:1.15rem;border-top:1px solid var(--border-color);">
           <div style="font-size:0.82rem;color:var(--text-muted);margin-bottom:0.75rem;text-align:center;">
             🔒 Verify claimant identification and physical possession before release.
+          </div>
+          <div id="direct-release-panel" style="display:none;background:var(--bg-secondary);border:1px solid var(--border-color);border-radius:var(--radius-sm);padding:0.85rem;margin-bottom:0.85rem;">
+            <div style="font-size:0.8rem;font-weight:700;color:var(--secondary);margin-bottom:0.5rem;">Confirm Physical Handover Recipient</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.5rem;margin-bottom:0.5rem;">
+              <input type="text" class="form-control" id="release-recipient-name" placeholder="Recipient Full Name *" value="${escapeHtml(defaultRecipientName)}" style="font-size:0.82rem;padding:0.45rem 0.65rem;">
+              <input type="text" class="form-control" id="release-recipient-id" placeholder="Matric / Staff ID *" value="${escapeHtml(defaultRecipientId)}" style="font-size:0.82rem;padding:0.45rem 0.65rem;">
+            </div>
+            <input type="text" class="form-control" id="release-recipient-notes" placeholder="Verification notes (e.g. LCU ID card checked, unlocked phone)" style="font-size:0.82rem;padding:0.45rem 0.65rem;margin-bottom:0.6rem;">
+            <div style="display:flex;gap:0.5rem;">
+              <button type="button" class="btn btn-secondary" id="btn-cancel-direct-release" style="flex:1;justify-content:center;font-size:0.8rem;padding:0.45rem;">Cancel</button>
+              <button type="button" class="btn btn-primary" id="btn-confirm-direct-release" style="flex:2;justify-content:center;font-size:0.8rem;padding:0.45rem;background:var(--success);border-color:var(--success);">✓ Confirm Release &amp; Log Custody</button>
+            </div>
           </div>
           <div style="display:flex;gap:0.75rem;">
             <button class="btn btn-primary" id="btn-admin-verify" style="flex:1;justify-content:center;">✓ Authorize Return</button>
@@ -1656,54 +1714,81 @@ document.addEventListener('DOMContentLoaded', () => {
     body.querySelectorAll('.btn-modal-claim-accept').forEach(b => {
       b.addEventListener('click', async () => {
         const claimId = b.getAttribute('data-claim-id');
-        await respondToClaim(itemId, claimId, 'accept');
-        toggleModal('modal-admin-detail', false);
+        const noteInput = body.querySelector(`.modal-claim-note-input[data-claim-id="${claimId}"]`);
+        const noteVal = noteInput ? noteInput.value.trim() : '';
+        const ok = await respondToClaim(itemId, claimId, 'accept', noteVal);
+        if (ok) toggleModal('modal-admin-detail', false);
       });
     });
 
     body.querySelectorAll('.btn-modal-claim-decline').forEach(b => {
       b.addEventListener('click', async () => {
         const claimId = b.getAttribute('data-claim-id');
-        await respondToClaim(itemId, claimId, 'decline');
-        toggleModal('modal-admin-detail', false);
+        const noteInput = body.querySelector(`.modal-claim-note-input[data-claim-id="${claimId}"]`);
+        const noteVal = noteInput ? noteInput.value.trim() : '';
+        const ok = await respondToClaim(itemId, claimId, 'decline', noteVal);
+        if (ok) toggleModal('modal-admin-detail', false);
       });
     });
 
     const btnVerify = document.getElementById('btn-admin-verify');
-    if (btnVerify) {
-      btnVerify.addEventListener('click', async () => {
-        btnVerify.disabled = true;
-        btnVerify.textContent = 'Processing...';
+    const releasePanel = document.getElementById('direct-release-panel');
+    const btnCancelRelease = document.getElementById('btn-cancel-direct-release');
+    const btnConfirmRelease = document.getElementById('btn-confirm-direct-release');
+
+    if (btnVerify && releasePanel) {
+      btnVerify.addEventListener('click', () => {
+        releasePanel.style.display = releasePanel.style.display === 'none' ? 'block' : 'none';
+      });
+    }
+    if (btnCancelRelease && releasePanel) {
+      btnCancelRelease.addEventListener('click', () => {
+        releasePanel.style.display = 'none';
+      });
+    }
+    if (btnConfirmRelease) {
+      btnConfirmRelease.addEventListener('click', async () => {
+        const recipientName = (document.getElementById('release-recipient-name')?.value || '').trim();
+        const recipientId = (document.getElementById('release-recipient-id')?.value || '').trim();
+        const releaseNotes = (document.getElementById('release-recipient-notes')?.value || '').trim();
+
+        if (!recipientName || !recipientId) {
+          showToast('Please enter recipient name and Matric / Staff ID before releasing.', 'warning');
+          return;
+        }
+
+        btnConfirmRelease.disabled = true;
+        btnConfirmRelease.textContent = 'Processing...';
         try {
           const token = localStorage.getItem('lcu_findme_token');
           const res = await fetch(`${API_URL}/items/${itemId}/resolve`, {
             method: 'PUT',
-            headers: { 'Authorization': `Bearer ${token}` }
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': `Bearer ${token}`
+            },
+            body: JSON.stringify({
+              claimantName: recipientName,
+              claimantId: recipientId,
+              station: adminOffice,
+              notes: releaseNotes || 'Authorized return by duty officer.'
+            })
           });
           if (res.ok) {
-            showToast('Item marked as successfully returned!', 'success');
-            await recordVerificationLogEntry({
-              itemId,
-              itemTitle: item.title,
-              claimantName: item.reporterName || 'Verified Claimant',
-              claimantId: item.reporterMatric || 'In-Person',
-              claimantEmail: item.reporterEmail || '',
-              claimantPhone: item.reporterContact || '',
-              officerName: adminName,
-              station: adminOffice,
-              notes: 'Authorized return by duty officer.'
-            });
+            showToast('Item marked as successfully returned & logged!', 'success');
+            lastItemsSignature = '';
             toggleModal('modal-admin-detail', false);
             await loadAllData();
             openHandoverSlipForItem(itemId);
           } else {
             showToast('Failed to resolve item.', 'error');
-            btnVerify.disabled = false;
-            btnVerify.textContent = '✓ Authorize Return';
+            btnConfirmRelease.disabled = false;
+            btnConfirmRelease.textContent = '✓ Confirm Release & Log Custody';
           }
         } catch {
           showToast('Network error authorizing return.', 'error');
-          btnVerify.disabled = false;
+          btnConfirmRelease.disabled = false;
+          btnConfirmRelease.textContent = '✓ Confirm Release & Log Custody';
         }
       });
     }
@@ -1752,8 +1837,9 @@ document.addEventListener('DOMContentLoaded', () => {
   // ============================================================
   const navScanner = document.getElementById('nav-scanner');
   const btnHeaderScanner = document.getElementById('btn-header-scanner');
+  const btnMobileScanner = document.getElementById('btn-mobile-scanner');
 
-  [navScanner, btnHeaderScanner].forEach(b => {
+  [navScanner, btnHeaderScanner, btnMobileScanner].forEach(b => {
     if (b) {
       b.addEventListener('click', e => {
         e.preventDefault();
@@ -1896,23 +1982,26 @@ document.addEventListener('DOMContentLoaded', () => {
   // EDIT ADMIN PROFILE & DUTY STATION
   // ============================================================
   const btnOfficerTrigger = document.getElementById('btn-officer-profile-trigger');
-  if (btnOfficerTrigger) {
-    btnOfficerTrigger.addEventListener('click', () => {
-      const nameInput = document.getElementById('edit-admin-name');
-      const rankInput = document.getElementById('edit-admin-rank');
-      const emailInput = document.getElementById('edit-admin-email');
-      const officeInput = document.getElementById('edit-admin-office');
+  const btnMobileOfficerTrigger = document.getElementById('btn-mobile-officer-profile');
+  [btnOfficerTrigger, btnMobileOfficerTrigger].forEach(btn => {
+    if (btn) {
+      btn.addEventListener('click', () => {
+        const nameInput = document.getElementById('edit-admin-name');
+        const rankInput = document.getElementById('edit-admin-rank');
+        const emailInput = document.getElementById('edit-admin-email');
+        const officeInput = document.getElementById('edit-admin-office');
 
-      if (nameInput) nameInput.value = adminName;
-      if (rankInput) rankInput.value = adminRank;
-      if (emailInput) emailInput.value = localStorage.getItem('lcu_findme_admin_email') || 'ifeanyichukwubethel1@gmail.com';
-      if (officeInput) officeInput.value = adminOffice;
+        if (nameInput) nameInput.value = adminName;
+        if (rankInput) rankInput.value = adminRank;
+        if (emailInput) emailInput.value = localStorage.getItem('lcu_findme_admin_email') || 'ifeanyichukwubethel1@gmail.com';
+        if (officeInput) officeInput.value = adminOffice;
 
-      const preview = document.getElementById('admin-edit-avatar-preview');
-      if (preview) preview.textContent = adminName.charAt(0).toUpperCase();
-      toggleModal('modal-edit-admin-profile', true);
-    });
-  }
+        const preview = document.getElementById('admin-edit-avatar-preview');
+        if (preview) preview.textContent = adminName.charAt(0).toUpperCase();
+        toggleModal('modal-edit-admin-profile', true);
+      });
+    }
+  });
 
   const btnCloseEditAdminProfile = document.getElementById('btn-close-edit-admin-profile');
   if (btnCloseEditAdminProfile) {
@@ -1956,14 +2045,14 @@ document.addEventListener('DOMContentLoaded', () => {
       mainNav.classList.toggle('open');
       hamburgerBtn.classList.toggle('open');
     });
-    mainNav.querySelectorAll('a').forEach(link => {
+    mainNav.querySelectorAll('a, button').forEach(link => {
       link.addEventListener('click', () => {
         mainNav.classList.remove('open');
         hamburgerBtn.classList.remove('open');
       });
     });
     document.addEventListener('click', e => {
-      if (!mainNav.contains(e.target) && e.target !== hamburgerBtn) {
+      if (!mainNav.contains(e.target) && !hamburgerBtn.contains(e.target)) {
         mainNav.classList.remove('open');
         hamburgerBtn.classList.remove('open');
       }
@@ -1984,15 +2073,15 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   // ============================================================
-  // LIVE POLLING (EVERY 6 SECONDS)
+  // LIVE POLLING (EVERY 8 SECONDS)
   // ============================================================
   setInterval(async () => {
     if (overlay && overlay.style.display === 'none') {
       try {
-        await Promise.allSettled([fetchItems(), fetchStats()]);
+        await Promise.allSettled([fetchItems(), fetchStats(), fetchClaims(), fetchInquiries()]);
       } catch (e) {}
     }
-  }, 6000);
+  }, 8000);
 
   // Initial check
   checkAuthStatus();

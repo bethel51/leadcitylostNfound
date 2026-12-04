@@ -7,10 +7,21 @@ const API_URL = window.location.hostname === '127.0.0.1' || window.location.host
   ? 'http://127.0.0.1:5000/api'
   : 'https://leadcitylostnfound.onrender.com/api';
 
+// ---- Escape HTML ----
+function escapeHtml(str) {
+  if (str === null || str === undefined) return '';
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
 // ---- State ----
 let state = {
   items: [],
   myItems: [],
+  myClaims: [],
   filters: {
     type: 'all',
     category: 'all',
@@ -352,22 +363,30 @@ async function fetchItems() {
     const token = localStorage.getItem('lcu_findme_token');
 
     // 1. Fetch public campus listings
-    const res = await fetch(`${API_URL}/items`);
-    if (res.ok) {
-      state.items = await res.json();
+    const reqs = [fetch(`${API_URL}/items`)];
+    if (token) {
+      reqs.push(fetch(`${API_URL}/items/my`, { headers: { 'Authorization': `Bearer ${token}` } }));
+      reqs.push(fetch(`${API_URL}/items/my-claims`, { headers: { 'Authorization': `Bearer ${token}` } }));
     }
 
-    // 2. Fetch authenticated user's isolated reports directly from backend gate
-    if (token) {
-      const resMy = await fetch(`${API_URL}/items/my`, {
-        headers: { 'Authorization': `Bearer ${token}` }
-      });
-      if (resMy.ok) {
-        state.myItems = await resMy.json();
-        return;
-      }
+    const [resItems, resMy, resClaims] = await Promise.all(reqs);
+
+    if (resItems && resItems.ok) {
+      state.items = await resItems.json();
     }
-    computeMyItems();
+
+    if (resMy && resMy.ok) {
+      state.myItems = await resMy.json();
+    } else {
+      computeMyItems();
+    }
+
+    if (resClaims && resClaims.ok) {
+      const claimsData = await resClaims.json();
+      state.myClaims = claimsData.claims || [];
+    } else {
+      state.myClaims = [];
+    }
   } catch (err) {
     console.error('fetchItems error:', err);
     computeMyItems();
@@ -592,17 +611,24 @@ function renderBrowseGrid() {
 // =====================================================
 // BUILD ITEM CARD (shared between My Reports + Browse)
 // =====================================================
+function getMyClaimForItem(itemId) {
+  if (!state.myClaims || !state.myClaims.length) return null;
+  const targetId = String(itemId);
+  return state.myClaims.find(c => String(c.itemId) === targetId) || null;
+}
+
 function buildItemCard(item) {
   const card = document.createElement('div');
+  const itemId = item._id || item.id;
   card.className = `item-card ${item.status === 'returned' ? 'item-returned' : ''}`;
-  card.setAttribute('data-id', item._id || item.id);
+  card.setAttribute('data-id', itemId);
 
   let imageHTML = '';
   if (item.image && item.image.startsWith('data:image')) {
-    imageHTML = `<img src="${item.image}" alt="${item.title}">`;
+    imageHTML = `<img src="${item.image}" alt="${escapeHtml(item.title)}">`;
   } else {
     const icon = categoryIcons[item.category] || categoryIcons['other'];
-    imageHTML = `<div class="placeholder-illustration">${icon}<div class="placeholder-text">${item.category}</div></div>`;
+    imageHTML = `<div class="placeholder-illustration">${icon}<div class="placeholder-text">${escapeHtml(item.category)}</div></div>`;
   }
 
   const badgeText = item.status === 'returned' ? 'Returned' : (item.type === 'found' ? 'Found' : 'Lost');
@@ -614,6 +640,26 @@ function buildItemCard(item) {
     if (match) matchBadge = `<span class="card-badge badge-matched">✨ Matched</span>`;
   }
 
+  const myClaim = getMyClaimForItem(itemId);
+  let claimStatusPill = '';
+  if (myClaim) {
+    if (myClaim.status === 'accepted') {
+      claimStatusPill = `<span style="display:inline-flex;align-items:center;gap:4px;font-size:0.72rem;font-weight:700;color:#059669;background:rgba(16,185,129,0.12);padding:2px 8px;border-radius:999px;margin-bottom:0.45rem;">✅ Claim Verified</span>`;
+    } else if (myClaim.status === 'declined') {
+      claimStatusPill = `<span style="display:inline-flex;align-items:center;gap:4px;font-size:0.72rem;font-weight:700;color:#dc2626;background:rgba(239,68,68,0.1);padding:2px 8px;border-radius:999px;margin-bottom:0.45rem;">❌ Claim Declined</span>`;
+    } else {
+      claimStatusPill = `<span style="display:inline-flex;align-items:center;gap:4px;font-size:0.72rem;font-weight:700;color:#d97706;background:rgba(245,158,11,0.12);padding:2px 8px;border-radius:999px;margin-bottom:0.45rem;">⏳ Verification Pending</span>`;
+    }
+  }
+
+  const btnText = item.status === 'returned'
+    ? 'View Details'
+    : myClaim
+    ? 'Claim Status'
+    : item.type === 'lost'
+    ? 'View Details'
+    : 'Verify & Claim';
+
   card.innerHTML = `
     <div class="card-image-area" style="${item.status === 'returned' ? 'opacity:0.65' : ''}">
       <span class="card-badge ${badgeClass}">${badgeText}</span>
@@ -624,26 +670,27 @@ function buildItemCard(item) {
       <div class="card-meta">
         <span>${formatDate(item.date)}</span>
         <span class="meta-dot"></span>
-        <span style="text-transform:capitalize">${item.category}</span>
+        <span style="text-transform:capitalize">${escapeHtml(item.category)}</span>
       </div>
-      <h3 class="card-title">${item.title}</h3>
-      <p class="card-description">${item.description}</p>
+      ${claimStatusPill}
+      <h3 class="card-title">${escapeHtml(item.title)}</h3>
+      <p class="card-description">${escapeHtml(item.description)}</p>
       <div class="card-footer">
         <div class="card-location">
           <span class="card-location-icon" style="flex-shrink: 0;">📍</span>
-          <span style="flex: 1; min-width: 0; word-break: break-word; overflow-wrap: break-word;">${item.location}</span>
+          <span style="flex: 1; min-width: 0; word-break: break-word; overflow-wrap: break-word;">${escapeHtml(item.location)}</span>
         </div>
         <button class="btn btn-secondary btn-detail-trigger" style="padding:0.4rem 0.9rem;font-size:0.8rem;">
-          ${item.status === 'returned' ? 'View Details' : 'Verify & Claim'}
+          ${btnText}
         </button>
       </div>
     </div>`;
 
   card.querySelector('.btn-detail-trigger').addEventListener('click', e => {
     e.stopPropagation();
-    openDetailModal(item._id || item.id);
+    openDetailModal(itemId);
   });
-  card.addEventListener('click', () => openDetailModal(item._id || item.id));
+  card.addEventListener('click', () => openDetailModal(itemId));
   return card;
 }
 
@@ -1006,7 +1053,9 @@ function setupDetailModal() {
 }
 
 function openDetailModal(itemId) {
-  const item = state.items.find(i => (i._id || i.id) === itemId);
+  const publicItem = state.items.find(i => String(i._id || i.id) === String(itemId));
+  const myItem = state.myItems.find(i => String(i._id || i.id) === String(itemId));
+  const item = myItem ? { ...publicItem, ...myItem } : publicItem;
   if (!item) return;
 
   const detailBody = document.getElementById('detail-body');
@@ -1014,36 +1063,106 @@ function openDetailModal(itemId) {
   if (titleEl) titleEl.textContent = item.title;
   if (!detailBody) return;
 
+  const myClaim = getMyClaimForItem(itemId);
+  const refCode = `#${String(item._id || item.id || 'LCU').slice(-6).toUpperCase()}`;
+
+  // Check if the logged-in user is the original reporter of this item
+  const isOwner = (() => {
+    if (!state.currentUser) return false;
+    const uId = state.currentUser.id || state.currentUser._id ? String(state.currentUser.id || state.currentUser._id).trim() : '';
+    const rId = item.reporterUserId ? String(item.reporterUserId).trim() : '';
+    if (uId && rId && uId === rId) return true;
+    const uEmail = (state.currentUser.email || '').trim().toLowerCase();
+    const uMatric = (state.currentUser.matricNumber || state.currentUser.matric || '').trim().toLowerCase();
+    const rEmail = (item.reporterEmail || '').trim().toLowerCase();
+    const rMatric = (item.reporterMatric || '').trim().toLowerCase();
+    if (uEmail && rEmail && uEmail === rEmail) return true;
+    if (uMatric && rMatric && uMatric === rMatric) return true;
+    if (!rEmail && !rMatric && (state.currentUser.name || '').trim().toLowerCase() === (item.reporterName || '').trim().toLowerCase()) return true;
+    return false;
+  })();
+
   let imageHTML = '';
   if (item.image && item.image.startsWith('data:image')) {
-    imageHTML = `<img src="${item.image}" alt="${item.title}">`;
+    imageHTML = `<img src="${item.image}" alt="${escapeHtml(item.title)}">`;
   } else {
     const icon = categoryIcons[item.category] || categoryIcons['other'];
-    imageHTML = `<div class="placeholder-illustration">${icon}<div class="placeholder-text" style="font-size:1rem;margin-top:.5rem">${item.category}</div></div>`;
+    imageHTML = `<div class="placeholder-illustration">${icon}<div class="placeholder-text" style="font-size:1rem;margin-top:.5rem">${escapeHtml(item.category)}</div></div>`;
   }
 
   let actionSection = '';
   if (item.status === 'returned') {
-    actionSection = `<div class="verification-box claimed"><div class="verification-title">🎉 Item Successfully Returned</div>
-      <p>This item has been successfully claimed by its rightful owner after passing verification checks.</p></div>`;
-  } else if (item.type === 'found') {
-    actionSection = `<div class="verification-box" id="claim-verification-section">
-      <div class="verification-title">📍 LCU In-Person Claim Verification</div>
-      <p style="font-size:.88rem;margin-bottom:.75rem">To retrieve this found item, please visit the <strong>LCU Security Office (Senate Building)</strong> in person.</p>
-      <div style="background-color:var(--bg-tertiary);padding:.75rem;border-radius:var(--radius-sm);border-left:3px solid var(--primary);margin-bottom:1rem;font-size:.8rem">
-        <strong>Security Office Hours:</strong> 8:00 AM - 5:00 PM (Monday - Friday)
-      </div>
-      <button class="btn btn-primary" id="btn-start-claim" style="width:100%;justify-content:center">Notify Security I'm Coming to Claim</button>
+    actionSection = `<div class="verification-box claimed">
+      <div class="verification-title">🎉 Item Successfully Returned</div>
+      <p style="margin-bottom:${myClaim && myClaim.status === 'accepted' ? '0.85rem' : '0'};">This item has been verified by Campus Security and returned to its rightful owner.</p>
+      ${myClaim && myClaim.status === 'accepted' ? `
+        <div style="background:rgba(16,185,129,0.08);border:1px solid rgba(16,185,129,0.25);padding:0.75rem;border-radius:var(--radius-sm);font-size:0.82rem;margin-bottom:0.75rem;">
+          <div><strong>Your Claim Ref:</strong> <span style="font-family:monospace;">${refCode}</span></div>
+          ${myClaim.adminNotes ? `<div style="margin-top:4px;"><strong>Officer Note:</strong> ${escapeHtml(myClaim.adminNotes)}</div>` : ''}
+        </div>
+        <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+          <button type="button" class="btn btn-secondary" id="btn-download-my-pass" style="flex:1;justify-content:center;font-size:0.82rem;">📥 Download Verification Pass</button>
+          <a href="slip.html?item=${encodeURIComponent(item._id || item.id)}" class="btn btn-primary" style="flex:1;justify-content:center;font-size:0.82rem;text-decoration:none;">📄 View Security Slip</a>
+        </div>
+      ` : ''}
     </div>`;
+  } else if (item.type === 'found') {
+    if (isOwner) {
+      const pendingCnt = item.pendingClaimsCount ?? (item.verificationClaims || []).filter(c => c.status === 'pending' || !c.status).length;
+      actionSection = `<div class="verification-box" style="border-color: rgba(37,99,235,0.25); background: var(--primary-light);">
+        <div class="verification-title">🛡️ Your Found Item Report</div>
+        <p style="font-size:.86rem;margin-bottom:.75rem;">You logged this found item. Please ensure the physical item is handed in at <strong>Senate Security Post A</strong> or the <strong>Student Affairs Hub</strong> so Campus Security can verify and release it to the rightful owner.</p>
+        <div style="background:var(--bg-primary);padding:.75rem;border-radius:var(--radius-sm);border:1px solid var(--border-color);font-size:.82rem;">
+          <strong>Active Ownership Claims:</strong> ${pendingCnt > 0 ? `<span style="color:#d97706;font-weight:700;">${pendingCnt} pending security review</span>` : 'No claims submitted yet'}
+        </div>
+      </div>`;
+    } else if (myClaim && myClaim.status === 'pending') {
+      actionSection = `<div class="verification-box" id="claim-verification-section" style="border-left:4px solid #f59e0b;">
+        <div class="verification-title" style="color:#d97706;">⏳ Verification Claim Pending Review</div>
+        <p style="font-size:.86rem;margin-bottom:.75rem;">Your ownership claim is currently in the Campus Security queue. Report to the <strong>Student Ambassador Unit / Senate Security Post A</strong> with your Student ID for physical verification.</p>
+        <div style="background:var(--bg-tertiary);padding:.75rem;border-radius:var(--radius-sm);font-size:.82rem;margin-bottom:.9rem;display:flex;flex-direction:column;gap:0.35rem;">
+          <div><strong>Reference Pass Code:</strong> <span style="font-family:monospace;color:var(--primary);font-weight:700;">${refCode}</span></div>
+          <div><strong>Submitted:</strong> ${formatDate(myClaim.claimDate)}</div>
+          <div><strong>Your Proof:</strong> ${escapeHtml(myClaim.claimDetails)}</div>
+        </div>
+        <button type="button" class="btn btn-primary" id="btn-download-my-pass" style="width:100%;justify-content:center;">📥 Download Verification Pass</button>
+      </div>`;
+    } else if (myClaim && myClaim.status === 'accepted') {
+      actionSection = `<div class="verification-box claimed" id="claim-verification-section">
+        <div class="verification-title">✅ Ownership Verified by Security</div>
+        <p style="font-size:.86rem;margin-bottom:.75rem;">Your claim has been approved! Present your Student ID and Reference Code <strong>${refCode}</strong> at <strong>Senate Security Post A / Student Ambassador Unit</strong>.</p>
+        ${myClaim.adminNotes ? `<div style="background:var(--bg-tertiary);padding:.7rem;border-radius:var(--radius-sm);font-size:.82rem;margin-bottom:.9rem;"><strong>Officer Note:</strong> ${escapeHtml(myClaim.adminNotes)}</div>` : ''}
+        <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+          <button type="button" class="btn btn-secondary" id="btn-download-my-pass" style="flex:1;justify-content:center;font-size:0.82rem;">📥 Download Pass</button>
+          <a href="slip.html?item=${encodeURIComponent(item._id || item.id)}" class="btn btn-primary" style="flex:1;justify-content:center;font-size:0.82rem;text-decoration:none;">📄 View Security Slip</a>
+        </div>
+      </div>`;
+    } else if (myClaim && myClaim.status === 'declined') {
+      actionSection = `<div class="verification-box" id="claim-verification-section" style="border-left:4px solid #ef4444;">
+        <div class="verification-title" style="color:#dc2626;">❌ Previous Verification Claim Declined</div>
+        <p style="font-size:.85rem;margin-bottom:.65rem;">Security could not confirm ownership from your earlier submission.${myClaim.adminNotes ? ` <strong>Reason:</strong> ${escapeHtml(myClaim.adminNotes)}` : ''}</p>
+        <p style="font-size:.82rem;color:var(--text-muted);margin-bottom:.85rem;">If this item belongs to you, submit stronger identifying details (serial number, passcode, receipt, or unique marks) below.</p>
+        <button class="btn btn-primary" id="btn-start-claim" style="width:100%;justify-content:center;">Submit Updated Verification Proof</button>
+      </div>`;
+    } else {
+      actionSection = `<div class="verification-box" id="claim-verification-section">
+        <div class="verification-title">📍 LCU Ownership Verification &amp; Claim</div>
+        <p style="font-size:.88rem;margin-bottom:.75rem">Submit your proof of ownership below, then visit the <strong>Student Ambassador Unit / Senate Security Post A</strong> with your Student ID for physical inspection.</p>
+        <div style="background-color:var(--bg-tertiary);padding:.75rem;border-radius:var(--radius-sm);border-left:3px solid var(--primary);margin-bottom:1rem;font-size:.8rem">
+          <strong>Verification Desk Hours:</strong> 8:00 AM - 5:00 PM (Monday - Friday) &bull; Emergency Desk 24/7
+        </div>
+        <button class="btn btn-primary" id="btn-start-claim" style="width:100%;justify-content:center">Notify Security &amp; Submit Ownership Proof</button>
+      </div>`;
+    }
   } else {
     actionSection = `<div class="verification-box" style="background-color:var(--primary-light);border-color:rgba(37,99,235,.2)">
       <div class="verification-title">🙋 Did you find this item?</div>
-      <p>If you found this item or have information, please reach out to the reporter.</p>
-      <div style="background:white;padding:1rem;border-radius:var(--radius-md);border:1px solid var(--border-color)">
+      <p>If you found this item or have information, please reach out to the reporter or turn it in at <strong>Senate Security Post A</strong>.</p>
+      <div style="background:var(--bg-primary);padding:1rem;border-radius:var(--radius-md);border:1px solid var(--border-color)">
         <div style="font-size:.85rem;color:var(--text-muted)">Reporter</div>
-        <div style="font-weight:700;color:var(--secondary);margin-bottom:.5rem">${item.reporterName}</div>
+        <div style="font-weight:700;color:var(--secondary);margin-bottom:.5rem">${escapeHtml(item.reporterName)}</div>
         <div style="font-size:.85rem;color:var(--text-muted)">Contact Details</div>
-        <div style="font-family:monospace;font-weight:600;color:var(--primary)">${item.reporterContact}</div>
+        <div style="font-family:monospace;font-weight:600;color:var(--primary)">${escapeHtml(item.reporterContact)}</div>
       </div>
     </div>`;
   }
@@ -1051,7 +1170,7 @@ function openDetailModal(itemId) {
   let timelineHTML = '';
   if (item.type === 'found') {
     const isReturned = item.status === 'returned';
-    const hasClaims = item.verificationClaims && item.verificationClaims.length > 0;
+    const hasClaims = Boolean(myClaim) || (item.claimsCount && item.claimsCount > 0) || (item.verificationClaims && item.verificationClaims.length > 0);
 
     let step1Class = 'completed';
     let step2Class = isReturned ? 'completed' : 'active';
@@ -1079,7 +1198,7 @@ function openDetailModal(itemId) {
         </div>
         <div class="timeline-step ${step2Class}">
           <div class="timeline-node">2</div>
-          <div class="timeline-label">Handover</div>
+          <div class="timeline-label">In Custody</div>
         </div>
         <div class="timeline-step ${step3Class}">
           <div class="timeline-node">3</div>
@@ -1124,35 +1243,22 @@ function openDetailModal(itemId) {
     `;
   }
 
-  // Check if the logged-in user is the owner of this report
-  const isOwner = (() => {
-    if (!state.currentUser) return false;
-    const uEmail = (state.currentUser.email || '').trim().toLowerCase();
-    const uMatric = (state.currentUser.matricNumber || state.currentUser.matric || '').trim().toLowerCase();
-    const rEmail = (item.reporterEmail || '').trim().toLowerCase();
-    const rMatric = (item.reporterMatric || '').trim().toLowerCase();
-    if (uEmail && rEmail && uEmail === rEmail) return true;
-    if (uMatric && rMatric && uMatric === rMatric) return true;
-    if ((state.currentUser.name || '').trim().toLowerCase() === (item.reporterName || '').trim().toLowerCase()) return true;
-    return false;
-  })();
-
   detailBody.innerHTML = `
     <div class="detail-layout">
       ${timelineHTML}
       <div class="detail-image">${imageHTML}</div>
       <div>
-        <h2 style="font-size:1.5rem;margin-bottom:.5rem">${item.title}</h2>
+        <h2 style="font-size:1.5rem;margin-bottom:.5rem">${escapeHtml(item.title)}</h2>
         <div class="detail-info-row">
-          <div class="info-item"><h4>Encountered Location</h4><p>📍 ${item.location}</p></div>
+          <div class="info-item"><h4>Encountered Location</h4><p>📍 ${escapeHtml(item.location)}</p></div>
           <div class="info-item"><h4>Date Logged</h4><p>📅 ${formatDate(item.date)}</p></div>
-          <div class="info-item"><h4>Reported By</h4><p>👤 ${item.reporterName}</p></div>
-          <div class="info-item"><h4>Item Category</h4><p style="text-transform:capitalize">📦 ${item.category}</p></div>
+          <div class="info-item"><h4>Reported By</h4><p>👤 ${escapeHtml(item.reporterName)}</p></div>
+          <div class="info-item"><h4>Item Category</h4><p style="text-transform:capitalize">📦 ${escapeHtml(item.category)}</p></div>
         </div>
       </div>
       <div>
         <h3 style="font-size:1.1rem;margin-bottom:.5rem;border-bottom:1px solid var(--border-color);padding-bottom:.25rem">Description</h3>
-        <p class="detail-description">${item.description}</p>
+        <p class="detail-description">${escapeHtml(item.description)}</p>
       </div>
       ${actionSection}
       ${item.type === 'found' && item.status !== 'returned' ? `
@@ -1168,6 +1274,14 @@ function openDetailModal(itemId) {
     </div>`;
 
   toggleModal('modal-detail', true);
+
+  // Download Verification Pass for existing claim
+  const btnDownloadPass = document.getElementById('btn-download-my-pass');
+  if (btnDownloadPass && myClaim) {
+    btnDownloadPass.addEventListener('click', () => {
+      downloadAmbassadorSlip(item, myClaim.claimantName, myClaim.claimantMatric);
+    });
+  }
 
   // Delete Report (owner only)
   const btnDeleteReport = document.getElementById('btn-delete-report');
@@ -1247,20 +1361,20 @@ function openDetailModal(itemId) {
       const defName = state.currentUser ? (state.currentUser.name || '') : '';
       const defMatric = state.currentUser ? (state.currentUser.matricNumber || state.currentUser.email || '') : '';
       section.innerHTML = `
-        <div class="verification-title" style="margin-bottom:.5rem">📍 LCU In-Person Claim Verification</div>
-        <p style="font-size:.82rem;margin-bottom:.75rem;color:var(--text-muted)">Enter your details to verify ownership before visiting the Security Office.</p>
+        <div class="verification-title" style="margin-bottom:.5rem">📍 LCU Ownership Verification Form</div>
+        <p style="font-size:.82rem;margin-bottom:.75rem;color:var(--text-muted)">Your verified student credentials will be attached automatically. Provide confidential identifiers only the true owner would know.</p>
         <form id="claim-details-form" style="display:flex;flex-direction:column;gap:.75rem;text-align:left">
           <div class="form-group">
-            <label class="form-label" style="font-size:.8rem;margin-bottom:.25rem;display:block;font-weight:600">Claimant Name</label>
-            <input type="text" class="form-control" id="claim-claimant-name" value="${defName}" required>
+            <label class="form-label" style="font-size:.8rem;margin-bottom:.25rem;display:block;font-weight:600">Claimant Name (Verified)</label>
+            <input type="text" class="form-control" id="claim-claimant-name" value="${escapeHtml(defName)}" readonly style="background:var(--bg-secondary);cursor:not-allowed;" required>
           </div>
           <div class="form-group">
-            <label class="form-label" style="font-size:.8rem;margin-bottom:.25rem;display:block;font-weight:600">Matric Number / Email</label>
-            <input type="text" class="form-control" id="claim-claimant-matric" value="${defMatric}" required>
+            <label class="form-label" style="font-size:.8rem;margin-bottom:.25rem;display:block;font-weight:600">Matric Number / ID (Verified)</label>
+            <input type="text" class="form-control" id="claim-claimant-matric" value="${escapeHtml(defMatric)}" readonly style="background:var(--bg-secondary);cursor:not-allowed;" required>
           </div>
           <div class="form-group">
-            <label class="form-label" style="font-size:.8rem;margin-bottom:.25rem;display:block;font-weight:600">Verification Details</label>
-            <textarea class="form-control" id="claim-claimant-details" placeholder="Describe unique characteristics, passcode, or other proof..." style="min-height:80px;resize:vertical" required></textarea>
+            <label class="form-label" style="font-size:.8rem;margin-bottom:.25rem;display:block;font-weight:600">Proof of Ownership *</label>
+            <textarea class="form-control" id="claim-claimant-details" placeholder="Describe unique marks, unlock passcode, serial/IMEI, contents, or receipt details..." style="min-height:88px;resize:vertical" required></textarea>
           </div>
           <div style="display:flex;gap:.5rem;margin-top:.5rem">
             <button type="button" class="btn btn-secondary" id="btn-cancel-claim" style="flex:1;justify-content:center;font-size:.85rem;padding:.5rem">Cancel</button>
@@ -1287,7 +1401,7 @@ function openDetailModal(itemId) {
             await loadData();
             openAmbassadorInstructionModal(item, claimantName, claimantMatric);
             addStudentAmbassadorNotification(item);
-            showToast('Verification request logged. Please report to Student Ambassador Unit.');
+            showToast('Verification request logged. Please report to Student Ambassador Unit / Security Post A.');
           } else {
             const d = await res.json().catch(() => ({}));
             showToast(d.message || 'Failed to submit claim.', 'error');
@@ -1877,65 +1991,20 @@ function setupEditProfile() {
           if (res.ok) {
             const updatedUser = await res.json();
             state.currentUser = { ...state.currentUser, ...updatedUser };
+            localStorage.setItem('lcu_findme_user', JSON.stringify(state.currentUser));
+            populateUserUI();
+            toggleProfileEditMode(false);
+            showToast('Profile updated successfully.');
           } else {
             const errData = await res.json().catch(() => ({}));
-            console.warn('Backend profile update failed, applying locally:', errData.message);
-            state.currentUser = {
-              ...state.currentUser,
-              name: nameVal,
-              email: emailVal,
-              contact: emailVal,
-              matricNumber: matricVal,
-              matric: matricVal,
-              department: deptVal,
-              dept: deptVal,
-              faculty: facultyVal,
-              phoneNumber: phoneVal,
-              phone: phoneVal,
-              level: levelVal
-            };
+            showToast(errData.message || 'Failed to update profile.', 'error');
           }
         } else {
-          state.currentUser = {
-            ...state.currentUser,
-            name: nameVal,
-            email: emailVal,
-            contact: emailVal,
-            matricNumber: matricVal,
-            matric: matricVal,
-            department: deptVal,
-            dept: deptVal,
-            faculty: facultyVal,
-            phoneNumber: phoneVal,
-            phone: phoneVal,
-            level: levelVal
-          };
+          showToast('Session expired. Please log in again.', 'error');
         }
-
-        localStorage.setItem('lcu_findme_user', JSON.stringify(state.currentUser));
-        populateUserUI();
-        toggleProfileEditMode(false);
-        showToast('Profile updated successfully.');
       } catch (err) {
         console.error('Error updating profile:', err);
-        state.currentUser = {
-          ...state.currentUser,
-          name: nameVal,
-          email: emailVal,
-          contact: emailVal,
-          matricNumber: matricVal,
-          matric: matricVal,
-          department: deptVal,
-          dept: deptVal,
-          faculty: facultyVal,
-          phoneNumber: phoneVal,
-          phone: phoneVal,
-          level: levelVal
-        };
-        localStorage.setItem('lcu_findme_user', JSON.stringify(state.currentUser));
-        populateUserUI();
-        toggleProfileEditMode(false);
-        showToast('Profile updated successfully.');
+        showToast('Network error updating profile. Please try again.', 'error');
       } finally {
         if (submitBtn) submitBtn.disabled = false;
         if (submitText) submitText.textContent = originalText;
@@ -2074,15 +2143,30 @@ async function fetchNotificationsFromServer() {
     if (res.ok) {
       const dbNotifs = await res.json();
       let hasNew = false;
+      let newestMsg = '';
       dbNotifs.forEach(n => {
-        if (!notifications.some(e => e.message === n.message)) {
-          notifications.unshift({ message: n.message, time: n.time || new Date().toISOString(), read: false });
+        const alreadyExists = notifications.some(e => (n.id && e.id === n.id) || e.message === n.message);
+        if (!alreadyExists) {
+          notifications.unshift({ id: n.id || null, itemId: n.itemId || null, message: n.message, time: n.time || new Date().toISOString(), read: false });
+          if (!newestMsg) newestMsg = n.message;
           hasNew = true;
         }
       });
       if (notifications.length > 20) notifications.length = 20;
-      if (hasNew) { saveNotifs(); renderNotifications(); showToast(dbNotifs[0].message, 'info'); }
-      else { renderNotifications(); }
+      if (hasNew) {
+        saveNotifs();
+        renderNotifications();
+        showToast(newestMsg || dbNotifs[0].message, 'info');
+        // Refresh items & claims so status badges stay in sync with incoming claim decisions
+        fetchItems().then(() => {
+          computeMyItems();
+          renderOverview();
+          renderMyReportsGrid();
+          renderBrowseGrid();
+        }).catch(() => {});
+      } else {
+        renderNotifications();
+      }
     }
   } catch (err) {
     console.error('Notification error:', err);
@@ -2196,7 +2280,7 @@ async function checkUrlParams() {
         </div>`).join('');
     }
 
-    const accepted = item.verificationClaims && item.verificationClaims.find(c => c.status === 'accepted' || c.resolved);
+    const accepted = item.verificationClaims && item.verificationClaims.find(c => c.status === 'accepted');
     const claimBoxEl = document.getElementById('modal-slip-claimant-box');
     const claimListEl = document.getElementById('modal-slip-claimant-list');
     if (accepted && claimBoxEl && claimListEl) {
@@ -2281,11 +2365,11 @@ function setupInfoAndHelpModals() {
   });
 
   function prefillSupportForm() {
-    if (state.user) {
+    if (state.currentUser) {
       const nameInput = document.getElementById('db-support-name');
       const emailInput = document.getElementById('db-support-email');
-      if (nameInput && !nameInput.value) nameInput.value = state.user.name || '';
-      if (emailInput && !emailInput.value) emailInput.value = state.user.email || '';
+      if (nameInput && !nameInput.value) nameInput.value = state.currentUser.name || '';
+      if (emailInput && !emailInput.value) emailInput.value = state.currentUser.email || '';
     }
   }
 
@@ -2299,7 +2383,7 @@ function setupInfoAndHelpModals() {
       const email = document.getElementById('db-support-email').value.trim();
       const category = document.getElementById('db-support-category').value;
       const message = document.getElementById('db-support-message').value.trim();
-      const matricNumber = state.user ? state.user.matricNumber : '';
+      const matricNumber = state.currentUser ? (state.currentUser.matricNumber || state.currentUser.matric || '') : '';
 
       if (!name || !email || !message) {
         showToast('Please fill in all inquiry details.', 'warning');
@@ -2358,7 +2442,7 @@ async function loadStudentInquiries() {
 
   try {
     const token = localStorage.getItem('lcu_findme_token');
-    const userEmail = state.user ? state.user.email : '';
+    const userEmail = state.currentUser ? state.currentUser.email : '';
     const res = await fetch(`${API_URL}/support/my${userEmail ? `?email=${encodeURIComponent(userEmail)}` : ''}`, {
       headers: {
         ...(token ? { 'Authorization': `Bearer ${token}` } : {})
@@ -2396,7 +2480,7 @@ async function loadStudentInquiries() {
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem; flex-wrap: wrap; gap: 0.4rem;">
               <div style="display: flex; align-items: center; gap: 0.5rem;">
                 <span style="font-size: 0.76rem; font-weight: 700; color: var(--primary); text-transform: uppercase;">
-                  ${categoryLabels[inq.category] || inq.category}
+                  ${escapeHtml(categoryLabels[inq.category] || inq.category)}
                 </span>
                 <span style="font-size: 0.72rem; color: var(--text-muted);">
                   ${new Date(inq.createdAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}
@@ -2406,21 +2490,21 @@ async function loadStudentInquiries() {
             </div>
 
             <p style="margin: 0; font-size: 0.88rem; color: var(--text-dark); line-height: 1.5; white-space: pre-wrap;">
-              ${inq.message}
+              ${escapeHtml(inq.message)}
             </p>
 
             ${inq.adminReply ? `
               <div style="margin-top: 0.75rem; background: rgba(16, 185, 129, 0.08); border-left: 3px solid #10b981; border-radius: 6px; padding: 0.75rem;">
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
                   <strong style="font-size: 0.78rem; color: #065f46; display: flex; align-items: center; gap: 4px;">
-                    🛡️ Official Security Response (${inq.repliedBy || 'CSO Desk'}):
+                    🛡️ Official Security Response (${escapeHtml(inq.repliedBy || 'CSO Desk')}):
                   </strong>
                   <span style="font-size: 0.7rem; color: #047857;">
                     ${new Date(inq.repliedAt || inq.createdAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}
                   </span>
                 </div>
                 <div style="font-size: 0.86rem; color: #064e3b; line-height: 1.5; white-space: pre-wrap;">
-                  ${inq.adminReply}
+                  ${escapeHtml(inq.adminReply)}
                 </div>
               </div>
             ` : ''}

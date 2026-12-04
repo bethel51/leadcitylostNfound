@@ -4,6 +4,7 @@ const Item = require('../models/Item');
 const User = require('../models/User');
 const VerificationLog = require('../models/VerificationLog');
 const Alert = require('../models/Alert');
+const Inquiry = require('../models/Inquiry');
 const { protect, adminOnly } = require('../middleware/auth');
 const { sendEmail: _sendEmailRaw } = require('../config/email');
 
@@ -97,8 +98,9 @@ router.get('/stats', protect, adminOnly, async (req, res) => {
       { $sort: { count: -1 } }
     ]);
 
-    // Chain of custody count
+    // Chain of custody count & pending inquiries
     const totalHandovers = await VerificationLog.countDocuments();
+    const pendingInquiries = await Inquiry.countDocuments({ status: 'pending' });
 
     res.json({
       success: true,
@@ -116,12 +118,31 @@ router.get('/stats', protect, adminOnly, async (req, res) => {
         studentUsers,
         staffUsers,
         totalHandovers,
+        pendingInquiries,
         categories: categoryAggregation
       }
     });
   } catch (error) {
     console.error('Admin stats error:', error);
     res.status(500).json({ message: 'Server Error fetching admin stats', error: error.message });
+  }
+});
+
+// @route   GET api/admin/items
+// @desc    Get all items WITH full verificationClaims for Admin Operations Center
+// @access  Protected (Admin only)
+router.get('/items', protect, adminOnly, async (req, res) => {
+  try {
+    const items = await Item.find().sort({ createdAt: -1 });
+    items.sort((a, b) => {
+      if (a.status === 'returned' && b.status !== 'returned') return 1;
+      if (a.status !== 'returned' && b.status === 'returned') return -1;
+      return new Date(b.date || b.createdAt) - new Date(a.date || a.createdAt);
+    });
+    res.json(items);
+  } catch (error) {
+    console.error('Admin get items error:', error);
+    res.status(500).json({ message: 'Server Error fetching admin items', error: error.message });
   }
 });
 

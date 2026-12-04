@@ -1,6 +1,7 @@
 const mongoose = require('mongoose');
 
 const ClaimSchema = new mongoose.Schema({
+  claimantUserId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },
   claimantName: { type: String, required: true },
   claimantMatric: { type: String, required: true },
   claimDetails: { type: String, required: true },
@@ -15,7 +16,10 @@ const ClaimSchema = new mongoose.Schema({
     type: String,
     enum: ['pending', 'accepted', 'declined'],
     default: 'pending'
-  }
+  },
+  adminNotes: { type: String, default: '' },
+  reviewedAt: { type: Date, default: null },
+  reviewedBy: { type: String, default: '' }
 });
 
 const ItemSchema = new mongoose.Schema({

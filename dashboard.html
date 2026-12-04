@@ -16,8 +16,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300..800;1,300..800&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=3.1">
-  <link rel="stylesheet" href="dashboard.css?v=3.1">
+  <link rel="stylesheet" href="style.css?v=3.2">
+  <link rel="stylesheet" href="dashboard.css?v=3.2">
 </head>
 <body class="db-body">
 
@@ -1425,6 +1425,20 @@
           </button>
         </form>
 
+        <div style="margin-top: 1.5rem; padding-top: 1.25rem; border-top: 1.5px solid var(--border-color);">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
+            <h4 style="margin: 0; font-size: 0.95rem; color: var(--text-dark); display: flex; align-items: center; gap: 0.4rem;">
+              📬 My Submitted Inquiries &amp; Replies
+            </h4>
+            <button type="button" class="btn btn-secondary" id="btn-refresh-my-inquiries" style="padding: 0.3rem 0.7rem; font-size: 0.75rem;">
+              🔄 Refresh
+            </button>
+          </div>
+          <div id="my-inquiries-list" style="display: flex; flex-direction: column; gap: 0.75rem;">
+            <div style="text-align: center; padding: 1rem; color: var(--text-muted); font-size: 0.84rem;">Loading inquiries...</div>
+          </div>
+        </div>
+
       </div>
     </div>
   </div>
@@ -1449,6 +1463,6 @@
   <!-- Interswitch Webpay Inline Script -->
   <script src="https://newwebpay.interswitchng.com/inline-checkout.js"></script>
   <script src="qrGenerator.js"></script>
-  <script src="dashboard.js?v=3.1"></script>
+  <script src="dashboard.js?v=3.2"></script>
 </body>
 </html>

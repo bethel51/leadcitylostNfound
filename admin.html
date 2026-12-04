@@ -10,87 +10,116 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300..800;1,300..800&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=3.1">
+  <link rel="stylesheet" href="style.css?v=3.2">
 </head>
 <body>
   <div class="app-container">
-    <!-- Header -->
-    <header>
-      <div class="logo-container">
-        <div class="logo-badge">
-          <img src="logo.png" alt="LCU Logo" class="logo-image">
+    <!-- Header (2-Tier Clean Operations Bar — Zero Scatter) -->
+    <header class="admin-header">
+      <div class="admin-topbar">
+        <div class="logo-container">
+          <div class="logo-badge">
+            <img src="logo.png" alt="LCU Logo" class="logo-image">
+          </div>
+          <div class="logo-text">
+            <h1 style="color: var(--primary);">LCU Security</h1>
+            <p class="admin-console-sub">
+              <span>Operations Console</span>
+              <span class="admin-badge-pulse" id="admin-duty-station-badge">Post A Active</span>
+            </p>
+          </div>
         </div>
-        <div class="logo-text">
-          <h1 style="color: var(--primary);">LCU Security</h1>
-          <p style="display: flex; align-items: center; gap: 0.4rem;">
-            <span>Operations Console</span>
-            <span class="admin-badge-pulse" id="admin-duty-station-badge">Post A Active</span>
-          </p>
+
+        <div class="admin-topbar-actions">
+          <!-- Header Quick Action Tools (Desktop) -->
+          <div class="admin-header-tools admin-desktop-only">
+            <button class="btn-admin-pill primary" id="btn-header-intake" title="Quick property intake at security desk">
+              <span>➕</span> <span>Intake Property</span>
+            </button>
+            <button class="btn-admin-pill" id="btn-header-scanner" title="Scan bin tag QR">
+              <span>🔍</span> <span>Scan QR</span>
+            </button>
+          </div>
+
+          <!-- Theme Toggle Button -->
+          <button class="theme-toggle-btn" id="theme-toggle" title="Toggle Dark/Light Mode" aria-label="Toggle Dark/Light Mode">
+            <svg class="sun-icon" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364-6.364l-.707.707M6.343 17.657l-.707.707m0-12.728l.707.707m12.728 12.728l.707-.707M12 8a4 4 0 100 8 4 4 0 000-8z"></path></svg>
+            <svg class="moon-icon" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg>
+          </button>
+
+          <!-- Officer Profile & Logout (Desktop) -->
+          <div class="user-profile-mock admin-officer-chip admin-desktop-only">
+            <div class="admin-officer-trigger" id="btn-officer-profile-trigger" title="Click to edit Officer Profile & Duty Post">
+              <div class="avatar" id="admin-header-avatar">O</div>
+              <div class="admin-officer-meta">
+                <span id="admin-header-username">CSO Olabisi</span>
+                <span id="admin-header-rank">Duty Officer</span>
+              </div>
+            </div>
+            <button class="btn-admin-logout" id="btn-admin-logout" title="Safely lock console and log out">
+              <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+              <span>Sign Out</span>
+            </button>
+          </div>
+
+          <!-- Mobile / Tablet Hamburger -->
+          <button class="hamburger" id="hamburger-btn" aria-label="Open menu">
+            <span></span><span></span><span></span>
+          </button>
         </div>
       </div>
 
-      <!-- Mobile hamburger -->
-      <button class="hamburger" id="hamburger-btn" aria-label="Open menu">
-        <span></span><span></span><span></span>
-      </button>
-
-      <nav id="main-nav">
-        <a href="#" class="active" id="nav-dashboard">Overview & Items</a>
-        <a href="#" id="nav-claims">Claims Inbox <span class="nav-badge-alert" id="claims-badge" style="display:none;">0</span></a>
-        <a href="#" id="nav-users">User Directory</a>
-        <a href="#" id="nav-verif-log">Custody Ledger <span class="nav-badge" id="verif-log-badge" style="display:none;">0</span></a>
-        <a href="#" id="nav-alerts">Campus Alerts</a>
-        <a href="#" id="nav-inquiries">Support Desk <span class="nav-badge-alert" id="inquiries-badge" style="display:none;">0</span></a>
-        <a href="index.html" style="color: var(--text-muted);">Public Portal</a>
-
-        <!-- Header Quick Action Tools -->
-        <div class="admin-header-tools">
-          <button class="btn-admin-pill primary" id="btn-header-intake" title="Quick property intake at security desk">
-            <span>➕</span> <span>Intake Property</span>
-          </button>
-          <button class="btn-admin-pill" id="btn-header-scanner" title="Scan bin tag QR">
-            <span>🔍</span> <span>Scan QR</span>
-          </button>
+      <!-- Sub-Navigation Bar (Desktop Tab Strip / Mobile Drawer) -->
+      <nav id="main-nav" class="admin-subnav">
+        <div class="admin-nav-links">
+          <a href="#" class="active" id="nav-dashboard">Overview &amp; Items</a>
+          <a href="#" id="nav-claims">Claims Inbox <span class="nav-badge-alert" id="claims-badge" style="display:none;">0</span></a>
+          <a href="#" id="nav-users">User Directory</a>
+          <a href="#" id="nav-verif-log">Custody Ledger <span class="nav-badge" id="verif-log-badge" style="display:none;">0</span></a>
+          <a href="#" id="nav-alerts">Campus Alerts</a>
+          <a href="#" id="nav-inquiries">Support Desk <span class="nav-badge-alert" id="inquiries-badge" style="display:none;">0</span></a>
         </div>
 
-        <!-- Officer Profile & Logout -->
-        <div class="user-profile-mock" style="display: flex; align-items: center; gap: 0.6rem; margin-left: 0.5rem;">
-          <div style="display: flex; align-items: center; gap: 0.6rem; cursor: pointer;" id="btn-officer-profile-trigger">
-            <div class="avatar" id="admin-header-avatar" style="background-color: var(--primary-light); color: var(--primary); border-color: var(--primary);">O</div>
-            <div style="display: flex; flex-direction: column; text-align: left;">
-              <span id="admin-header-username" style="font-weight: 700; font-size: 0.85rem; line-height: 1.1;">CSO Olabisi</span>
-              <span id="admin-header-rank" style="font-size: 0.7rem; color: var(--text-muted);">Duty Officer</span>
-            </div>
+        <a href="index.html" class="admin-portal-link">Public Portal ↗</a>
+
+        <!-- Mobile-only Quick Tools & Officer Section inside Drawer -->
+        <div class="admin-mobile-drawer-extras">
+          <div class="admin-header-tools">
+            <button class="btn-admin-pill primary" id="btn-mobile-intake" type="button">
+              <span>➕</span> <span>Intake Property</span>
+            </button>
+            <button class="btn-admin-pill" id="btn-mobile-scanner" type="button">
+              <span>🔍</span> <span>Scan QR</span>
+            </button>
           </div>
-          <button class="btn-admin-logout" id="btn-admin-logout" title="Safely lock console and log out">
-            <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
-            <span>Sign Out</span>
-          </button>
+          <div class="admin-mobile-officer-row">
+            <button type="button" class="btn-admin-pill" id="btn-mobile-officer-profile" style="flex:1;justify-content:flex-start;">
+              <span>🛡️</span> <span id="admin-mobile-officer-name">Officer Profile &amp; Post</span>
+            </button>
+            <button type="button" class="btn-admin-logout" id="btn-mobile-admin-logout">
+              <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+              <span>Sign Out</span>
+            </button>
+          </div>
         </div>
       </nav>
-
-      <!-- Theme Toggle Button -->
-      <button class="theme-toggle-btn" id="theme-toggle" title="Toggle Dark/Light Mode" aria-label="Toggle Dark/Light Mode" style="margin-left: auto; margin-right: 0.5rem;">
-        <svg class="sun-icon" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364-6.364l-.707.707M6.343 17.657l-.707.707m0-12.728l.707.707m12.728 12.728l.707-.707M12 8a4 4 0 100 8 4 4 0 000-8z"></path></svg>
-        <svg class="moon-icon" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg>
-      </button>
     </header>
 
     <!-- Main Content -->
     <main>
       <!-- Hero Section -->
-      <section class="hero-section" style="padding: 3rem 5% 2.5rem 5%; border-bottom: none;">
-        <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 1rem;">
-          <div>
+      <section class="hero-section admin-hero">
+        <div class="admin-hero-inner">
+          <div class="admin-hero-copy">
             <span class="hero-tag">Lead City University Campus Security</span>
             <h2>Security Operations &amp; <br><span>Property Custody Console</span></h2>
             <p style="margin-bottom: 0;">Centralized custody management, verified student handovers, and account oversight.</p>
           </div>
-          <div style="display: flex; gap: 0.75rem; align-items: center; margin-top: 0.5rem;">
-            <button class="btn btn-primary" id="btn-hero-intake" style="padding: 0.7rem 1.25rem;">
+          <div class="admin-hero-actions">
+            <button class="btn btn-primary" id="btn-hero-intake">
               <span>➕ Log Property Intake</span>
             </button>
-            <button class="btn btn-secondary" id="btn-hero-post-alert" style="padding: 0.7rem 1.15rem;">
+            <button class="btn btn-secondary" id="btn-hero-post-alert">
               <span>📢 Broadcast Alert</span>
             </button>
           </div>
@@ -98,7 +127,7 @@
       </section>
 
       <!-- Expanded KPI Deck -->
-      <section class="admin-kpi-grid" style="margin-top: -2.5rem; padding: 0 5%;">
+      <section class="admin-kpi-grid">
         <div class="admin-kpi-card">
           <div class="admin-kpi-top">
             <span class="admin-kpi-title">Total Reports</span>
@@ -828,6 +857,6 @@
   </style>
 
   <script src="https://unpkg.com/html5-qrcode"></script>
-  <script src="admin.js?v=3.1"></script>
+  <script src="admin.js?v=3.2"></script>
 </body>
 </html>

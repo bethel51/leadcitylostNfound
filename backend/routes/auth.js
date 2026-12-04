@@ -340,9 +340,26 @@ router.put('/profile', protect, async (req, res) => {
 
     const { name, email, matricNumber, department, faculty, phoneNumber, level } = req.body;
 
+    const cleanEmail = email && email.trim() !== '' ? email.trim().toLowerCase() : null;
+    const cleanMatric = matricNumber && matricNumber.trim() !== '' ? matricNumber.trim().toLowerCase() : null;
+
+    if (cleanEmail && cleanEmail !== (user.email || '').toLowerCase()) {
+      const emailTaken = await User.findOne({ email: cleanEmail, _id: { $ne: user._id } });
+      if (emailTaken) {
+        return res.status(400).json({ message: 'That email address is already registered to another account.' });
+      }
+      user.email = cleanEmail;
+    }
+
+    if (cleanMatric && cleanMatric !== (user.matricNumber || '').toLowerCase()) {
+      const matricTaken = await User.findOne({ matricNumber: cleanMatric, _id: { $ne: user._id } });
+      if (matricTaken) {
+        return res.status(400).json({ message: 'That matric / staff ID is already registered to another account.' });
+      }
+      user.matricNumber = cleanMatric;
+    }
+
     if (name && name.trim() !== '') user.name = name.trim();
-    if (email && email.trim() !== '') user.email = email.trim().toLowerCase();
-    if (matricNumber && matricNumber.trim() !== '') user.matricNumber = matricNumber.trim().toLowerCase();
     if (department !== undefined) user.department = department.trim();
     if (faculty !== undefined) user.faculty = faculty.trim();
     if (phoneNumber !== undefined) user.phoneNumber = phoneNumber.trim();

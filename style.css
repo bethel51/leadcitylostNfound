@@ -3947,7 +3947,345 @@ body.dark-theme .native-card-icon.login-bg {
    LCU SECURITY OPERATIONS ADMIN PORTAL — EXPANDED STYLES
    ============================================================ */
 
-/* Security Nav & Header Additions */
+/* Security Nav & Header Refinements (2-Tier Operations Bar) */
+header.admin-header {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  padding: 0;
+  gap: 0;
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  background-color: var(--header-bg);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border-bottom: 1px solid var(--border-color);
+  box-shadow: 0 4px 20px rgba(15, 23, 42, 0.05);
+}
+
+.admin-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.75rem 5%;
+  border-bottom: 1px solid var(--border-color);
+  min-height: 68px;
+}
+
+.admin-header .logo-container {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0;
+  flex-shrink: 1;
+}
+
+.admin-header .logo-text h1 {
+  font-size: 1.25rem;
+  line-height: 1.15;
+  margin: 0;
+  white-space: nowrap;
+}
+
+.admin-console-sub {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  flex-wrap: nowrap;
+  margin-top: 2px;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  font-weight: 600;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.admin-topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-shrink: 0;
+}
+
+.admin-officer-chip {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  background: var(--bg-secondary);
+  padding: 0.32rem 0.4rem 0.32rem 0.55rem;
+  border-radius: 999px;
+  border: 1px solid var(--border-color);
+}
+
+.admin-officer-trigger {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  cursor: pointer;
+  padding-right: 0.25rem;
+}
+
+.admin-officer-trigger .avatar {
+  background-color: var(--primary-light);
+  color: var(--primary);
+  border-color: var(--primary);
+  width: 30px;
+  height: 30px;
+  font-size: 0.8rem;
+}
+
+.admin-officer-meta {
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+  line-height: 1.15;
+}
+
+.admin-officer-meta span:first-child {
+  font-weight: 700;
+  font-size: 0.82rem;
+  color: var(--text-dark);
+  white-space: nowrap;
+}
+
+.admin-officer-meta span:last-child {
+  font-size: 0.68rem;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.admin-officer-chip .btn-admin-logout {
+  border-radius: 999px;
+  padding: 0.35rem 0.75rem;
+}
+
+/* Row 2: Clean Sub-Navigation Strip */
+header.admin-header nav.admin-subnav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0 5%;
+  background: var(--bg-secondary);
+  min-height: 46px;
+}
+
+.admin-nav-links {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  padding: 0.25rem 0;
+}
+
+.admin-nav-links::-webkit-scrollbar {
+  display: none;
+}
+
+header.admin-header nav.admin-subnav a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  white-space: nowrap;
+  padding: 0.55rem 0.85rem;
+  border-radius: 8px;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-decoration: none;
+  transition: all 0.18s ease;
+  flex-shrink: 0;
+}
+
+header.admin-header nav.admin-subnav a::after {
+  display: none;
+}
+
+header.admin-header nav.admin-subnav a:hover {
+  background: var(--card-bg);
+  color: var(--primary);
+}
+
+header.admin-header nav.admin-subnav a.active {
+  background: var(--primary-light);
+  color: var(--primary) !important;
+  font-weight: 700;
+}
+
+.admin-portal-link {
+  color: var(--text-muted) !important;
+  font-size: 0.8rem !important;
+  border: 1px solid var(--border-color);
+  background: var(--card-bg);
+  padding: 0.38rem 0.8rem !important;
+}
+
+.admin-mobile-drawer-extras {
+  display: none;
+}
+
+/* Admin Hero & KPI Grid Alignment */
+.admin-hero {
+  padding: 2.25rem 5% 3.5rem 5%;
+  text-align: left;
+  border-bottom: none;
+}
+
+.admin-hero-inner {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 1.25rem;
+  max-width: 1440px;
+  margin: 0 auto;
+}
+
+.admin-hero-copy {
+  max-width: 680px;
+}
+
+.admin-hero-actions {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.admin-hero-actions .btn {
+  padding: 0.7rem 1.25rem;
+  white-space: nowrap;
+}
+
+/* Tablet & Mobile Responsive Admin Header (clean drawer <= 1024px) */
+@media (max-width: 1024px) {
+  .admin-desktop-only {
+    display: none !important;
+  }
+
+  header.admin-header .hamburger {
+    display: flex !important;
+    margin-left: 0.25rem;
+    order: 0;
+  }
+
+  .admin-topbar {
+    padding: 0.75rem 4%;
+  }
+
+  header.admin-header .logo-badge {
+    width: 42px;
+    height: 42px;
+  }
+
+  header.admin-header .logo-image {
+    width: 32px;
+    height: 32px;
+  }
+
+  header.admin-header .logo-text h1 {
+    font-size: 1.1rem;
+  }
+
+  .admin-console-sub span:first-child {
+    display: none;
+  }
+
+  header.admin-header nav.admin-subnav {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    width: 100%;
+    background: var(--modal-bg);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border-color);
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.14);
+    flex-direction: column;
+    align-items: stretch;
+    padding: 1rem 4% 1.25rem 4%;
+    gap: 0.75rem;
+    z-index: 999;
+    max-height: calc(100vh - 75px);
+    overflow-y: auto;
+  }
+
+  header.admin-header nav.admin-subnav.open {
+    display: flex !important;
+    animation: slideDownMobileNav 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+
+  .admin-nav-links {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.3rem;
+    overflow-x: visible;
+  }
+
+  header.admin-header nav.admin-subnav a {
+    width: 100%;
+    justify-content: space-between;
+    padding: 0.75rem 1rem;
+    font-size: 0.92rem;
+    min-height: 44px;
+  }
+
+  .admin-portal-link {
+    justify-content: center !important;
+  }
+
+  .admin-mobile-drawer-extras {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    padding-top: 0.85rem;
+    border-top: 1px solid var(--border-color);
+  }
+
+  .admin-mobile-drawer-extras .admin-header-tools {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.5rem;
+  }
+
+  .admin-mobile-drawer-extras .btn-admin-pill {
+    justify-content: center;
+    padding: 0.65rem 0.75rem;
+  }
+
+  .admin-mobile-officer-row {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .admin-hero {
+    padding: 1.75rem 4% 2.75rem 4%;
+  }
+
+  .admin-hero-actions {
+    width: 100%;
+  }
+
+  .admin-hero-actions .btn {
+    flex: 1;
+    justify-content: center;
+  }
+
+  .admin-kpi-grid {
+    margin-top: -1.75rem !important;
+    padding: 0 4% !important;
+    grid-template-columns: repeat(2, 1fr) !important;
+  }
+}
+
 .admin-badge-pulse {
   display: inline-flex;
   align-items: center;
@@ -4065,7 +4403,11 @@ body.dark-theme .native-card-icon.login-bg {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
   gap: 1rem;
+  margin-top: -2rem;
   margin-bottom: 2rem;
+  padding: 0 5%;
+  position: relative;
+  z-index: 2;
 }
 
 .admin-kpi-card {

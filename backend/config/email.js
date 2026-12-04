@@ -367,6 +367,96 @@ const sendInquiryReplyToUser = async ({ toEmail, name, category, originalMessage
   await sendEmail({ to: toEmail, subject: `[LCU FindMe] Response to your Inquiry: ${categoryLabel}`, html, text });
 };
 
+const sendClaimSubmittedToAdminEmail = async ({ itemTitle, itemId, itemLocation, claimantName, claimantMatric, claimantEmail, claimDetails }) => {
+  const adminEmail = 'ifeanyichukwubethel1@gmail.com';
+  const refCode = `#${String(itemId).slice(-6).toUpperCase()}`;
+
+  const html = `
+    <div style="font-family: 'Segoe UI', Arial, sans-serif; max-width: 620px; margin: auto; padding: 28px 24px; border: 1.5px solid #1a56db; border-radius: 12px; background: #ffffff;">
+      <div style="text-align: center; border-bottom: 2px solid #0f2b5c; padding-bottom: 14px; margin-bottom: 20px;">
+        <h1 style="color: #0f2b5c; margin: 0; font-size: 1.4rem;">LEAD CITY UNIVERSITY</h1>
+        <p style="color: #d4af37; font-weight: 700; margin: 4px 0 0; font-size: 0.82rem; text-transform: uppercase; letter-spacing: 1px;">LCU FindMe • New Claim Verification Request</p>
+      </div>
+      <div style="background: #fffbeb; border-left: 4px solid #f59e0b; padding: 12px 16px; border-radius: 6px; margin-bottom: 18px;">
+        <strong style="color: #92400e; font-size: 0.85rem;">⚠️ ACTION REQUIRED: Student Claim Pending Verification (${refCode})</strong>
+      </div>
+      <p style="font-size: 0.95rem; color: #1e293b;">A student has submitted an ownership claim for <strong>${itemTitle}</strong> (logged at ${itemLocation || 'Campus'}).</p>
+      <table style="width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 0.9rem;">
+        <tr>
+          <td style="padding: 8px 10px; background: #f8fafc; border: 1px solid #e2e8f0; font-weight: 600; color: #475569; width: 35%;">Claimant Name:</td>
+          <td style="padding: 8px 10px; border: 1px solid #e2e8f0; color: #1e293b;">${claimantName}</td>
+        </tr>
+        <tr>
+          <td style="padding: 8px 10px; background: #f8fafc; border: 1px solid #e2e8f0; font-weight: 600; color: #475569;">Matric / Staff ID:</td>
+          <td style="padding: 8px 10px; border: 1px solid #e2e8f0; font-family: monospace; font-weight: 700;">${claimantMatric}</td>
+        </tr>
+        <tr>
+          <td style="padding: 8px 10px; background: #f8fafc; border: 1px solid #e2e8f0; font-weight: 600; color: #475569;">Email:</td>
+          <td style="padding: 8px 10px; border: 1px solid #e2e8f0; color: #1a56db;">${claimantEmail || 'N/A'}</td>
+        </tr>
+      </table>
+      <div style="background: #f1f5f9; border-radius: 8px; padding: 14px; margin-bottom: 20px;">
+        <strong style="color: #334155; font-size: 0.85rem; display: block; margin-bottom: 6px;">Ownership Proof Provided:</strong>
+        <p style="margin: 0; color: #1e293b; font-size: 0.92rem; line-height: 1.5; white-space: pre-wrap;">${claimDetails}</p>
+      </div>
+      <div style="text-align: center; margin: 22px 0;">
+        <a href="https://lcufindme.space/admin.html" style="display: inline-block; padding: 12px 28px; font-weight: 700; font-size: 0.92rem; color: #ffffff; background: #0f2b5c; text-decoration: none; border-radius: 8px;">Review in Claims Inbox</a>
+      </div>
+    </div>
+  `;
+  const text = `New Ownership Claim (${refCode})\nItem: ${itemTitle}\nClaimant: ${claimantName} (${claimantMatric})\nProof: ${claimDetails}\n\nReview at: https://lcufindme.space/admin.html`;
+  await sendEmail({ to: adminEmail, subject: `[LCU FindMe] New Claim Verification (${refCode}): ${itemTitle}`, html, text });
+};
+
+const sendClaimStatusEmail = async ({ toEmail, claimantName, itemTitle, itemId, action, adminNotes, officerName }) => {
+  if (!toEmail) return;
+  const isAccepted = action === 'accept';
+  const refCode = `#${String(itemId).slice(-6).toUpperCase()}`;
+  const accentColor = isAccepted ? '#10b981' : '#ef4444';
+  const bgColor = isAccepted ? '#f0fdf4' : '#fef2f2';
+  const textColor = isAccepted ? '#065f46' : '#991b1b';
+
+  const html = `
+    <div style="font-family: 'Segoe UI', Arial, sans-serif; max-width: 620px; margin: auto; padding: 28px 24px; border: 1.5px solid ${accentColor}; border-radius: 12px; background: #ffffff;">
+      <div style="text-align: center; border-bottom: 2px solid #0f2b5c; padding-bottom: 14px; margin-bottom: 20px;">
+        <h1 style="color: #0f2b5c; margin: 0; font-size: 1.4rem;">LEAD CITY UNIVERSITY</h1>
+        <p style="color: #d4af37; font-weight: 700; margin: 4px 0 0; font-size: 0.82rem; text-transform: uppercase; letter-spacing: 1px;">LCU FindMe • Ownership Verification Decision</p>
+      </div>
+      <p style="font-size: 1rem; color: #1e293b;">Hello <strong>${claimantName || 'Student'}</strong>,</p>
+      <div style="background: ${bgColor}; border-left: 5px solid ${accentColor}; border-radius: 8px; padding: 16px; margin: 18px 0;">
+        <strong style="color: ${textColor}; font-size: 0.95rem; display: block; margin-bottom: 6px;">
+          ${isAccepted ? `✅ Your Ownership Claim Was Approved (${refCode})` : `❌ Your Ownership Claim Was Declined (${refCode})`}
+        </strong>
+        <p style="margin: 0; color: ${textColor}; font-size: 0.92rem; line-height: 1.55;">
+          ${isAccepted
+            ? `Campus Security (${officerName || 'Duty Officer'}) has verified your claim for <strong>"${itemTitle}"</strong>. Your handover slip and custody record are ready.`
+            : `Campus Security (${officerName || 'Duty Officer'}) could not verify ownership for <strong>"${itemTitle}"</strong> based on the submitted details.`}
+        </p>
+      </div>
+      ${adminNotes ? `
+        <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 14px; margin-bottom: 18px;">
+          <strong style="font-size: 0.8rem; text-transform: uppercase; color: #64748b; display: block; margin-bottom: 4px;">Security Officer Note:</strong>
+          <p style="margin: 0; color: #1e293b; font-size: 0.92rem;">${adminNotes}</p>
+        </div>
+      ` : ''}
+      ${isAccepted ? `
+        <div style="background: #eff6ff; border-radius: 8px; padding: 14px; margin-bottom: 18px; font-size: 0.88rem; color: #1e40af; line-height: 1.55;">
+          <strong>Next Step:</strong> Bring your official <strong>LCU Student ID Card</strong> and Reference Code <strong>${refCode}</strong> to <strong>Senate Security Post A / Student Ambassador Unit</strong> if physical handover has not yet been completed.
+        </div>
+      ` : `
+        <p style="font-size: 0.88rem; color: #475569; line-height: 1.55;">
+          If you believe this is your property and can provide stronger identifying proof (serial number, unlock code, purchase receipt), you may submit an updated claim or visit Senate Security Post A in person.
+        </p>
+      `}
+      <div style="text-align: center; margin: 22px 0;">
+        <a href="https://lcufindme.space/dashboard.html" style="display: inline-block; padding: 12px 28px; font-weight: 700; font-size: 0.92rem; color: #ffffff; background: #0f2b5c; text-decoration: none; border-radius: 8px;">Open Student Dashboard</a>
+      </div>
+    </div>
+  `;
+  const text = `LCU FindMe Claim Update (${refCode})\nItem: ${itemTitle}\nDecision: ${isAccepted ? 'APPROVED' : 'DECLINED'}\n${adminNotes ? `Officer Note: ${adminNotes}\n` : ''}\nOpen Dashboard: https://lcufindme.space/dashboard.html`;
+  await sendEmail({ to: toEmail, subject: `[LCU FindMe] Claim ${isAccepted ? 'Approved' : 'Declined'}: ${itemTitle}`, html, text });
+};
+
 module.exports = { 
   sendVerificationEmail, 
   sendResetEmail, 
@@ -374,7 +464,9 @@ module.exports = {
   sendActivationEmail, 
   sendOfficialWelcomeEmail,
   sendInquiryNotificationToAdmin,
-  sendInquiryReplyToUser
+  sendInquiryReplyToUser,
+  sendClaimSubmittedToAdminEmail,
+  sendClaimStatusEmail
 };
 
 
