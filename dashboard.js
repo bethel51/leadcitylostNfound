@@ -57,9 +57,13 @@ function checkAuth() {
   }
   try {
     state.currentUser = JSON.parse(savedUser);
-    // Role protection: admin accounts belong in the admin security operations portal
+    // Role protection: route admin & staff accounts to their dedicated portals
     if (state.currentUser.role === 'admin') {
       window.location.href = 'admin.html';
+      return false;
+    }
+    if (state.currentUser.role === 'staff') {
+      window.location.href = 'staff.html';
       return false;
     }
   } catch (e) {

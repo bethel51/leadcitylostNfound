@@ -186,8 +186,8 @@ router.post('/verify-otp', async (req, res) => {
         level: user.level,
         role: user.role,
         isVerified: user.isVerified,
-        isActivated: user.role === 'admin' ? true : (user.isActivated || false),
-        activationPaid: user.role === 'admin' ? true : (user.activationPaid || false)
+        isActivated: ['admin', 'staff'].includes(user.role) ? true : (user.isActivated || false),
+        activationPaid: ['admin', 'staff'].includes(user.role) ? true : (user.activationPaid || false)
       }
     });
   } catch (error) {
@@ -243,8 +243,8 @@ router.post('/login', async (req, res) => {
           level: user.level,
           role: user.role,
           isVerified: user.isVerified,
-          isActivated: user.role === 'admin' ? true : (user.isActivated || false),
-          activationPaid: user.role === 'admin' ? true : (user.activationPaid || false)
+          isActivated: ['admin', 'staff'].includes(user.role) ? true : (user.isActivated || false),
+          activationPaid: ['admin', 'staff'].includes(user.role) ? true : (user.activationPaid || false)
         }
       });
     } else {
@@ -318,11 +318,15 @@ router.post('/reset-password', async (req, res) => {
 // @access  Private
 router.get('/me', protect, async (req, res) => {
   try {
-    const user = await User.findById(req.user._id).select('-password');
+    const user = await User.findById(req.user._id).select('-password').lean();
     if (!user) {
       return res.status(404).json({ message: 'User not found' });
     }
-    res.json(user);
+    res.json({
+      ...user,
+      isActivated: ['admin', 'staff'].includes(user.role) ? true : (user.isActivated || false),
+      activationPaid: ['admin', 'staff'].includes(user.role) ? true : (user.activationPaid || false)
+    });
   } catch (error) {
     res.status(500).json({ message: 'Server error', error: error.message });
   }
@@ -381,8 +385,8 @@ router.put('/profile', protect, async (req, res) => {
       level: updatedUser.level,
       role: updatedUser.role,
       isVerified: updatedUser.isVerified,
-      isActivated: updatedUser.role === 'admin' ? true : (updatedUser.isActivated || false),
-      activationPaid: updatedUser.role === 'admin' ? true : (updatedUser.activationPaid || false)
+      isActivated: ['admin', 'staff'].includes(updatedUser.role) ? true : (updatedUser.isActivated || false),
+      activationPaid: ['admin', 'staff'].includes(updatedUser.role) ? true : (updatedUser.activationPaid || false)
     });
   } catch (error) {
     console.error('Update profile error:', error);

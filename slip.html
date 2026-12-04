@@ -450,13 +450,13 @@
         const backBtn = document.getElementById('btn-back');
         if (backBtn) {
           backBtn.addEventListener('click', () => {
-            if (document.referrer && (document.referrer.includes('dashboard.html') || document.referrer.includes('admin.html'))) {
+            if (document.referrer && (document.referrer.includes('dashboard.html') || document.referrer.includes('staff.html') || document.referrer.includes('admin.html') || document.referrer.includes('item.html'))) {
               window.location.href = document.referrer;
             } else {
               const savedUser = localStorage.getItem('lcu_findme_user');
               if (savedUser) {
                 const user = JSON.parse(savedUser);
-                window.location.href = user.role === 'admin' ? 'admin.html' : 'dashboard.html';
+                window.location.href = user.role === 'admin' ? 'admin.html' : (user.role === 'staff' ? 'staff.html' : 'dashboard.html');
               } else {
                 window.location.href = 'index.html';
               }

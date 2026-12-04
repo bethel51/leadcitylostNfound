@@ -1,0 +1,894 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="LCU FindMe Staff Portal — Dedicated lost and found workspace for Lead City University lecturers and staff.">
+  <title>Staff Workspace | LCU FindMe</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/png" href="logo.png">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <meta name="theme-color" content="#0f2b5c">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300..800;1,300..800&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=3.5">
+  <link rel="stylesheet" href="dashboard.css?v=3.5">
+  <style>
+    /* =====================================================
+       STAFF WORKSPACE — DISTINCT TOP-NAV EXECUTIVE LAYOUT
+       Uses identical LCU FindMe theme, palette & dark mode
+       ===================================================== */
+    body.staff-body {
+      background: var(--bg-secondary);
+      color: var(--text-dark);
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      min-height: 100vh;
+      margin: 0;
+      padding-bottom: 3.5rem;
+    }
+
+    /* Top Executive Navigation Bar */
+    .staff-header {
+      position: sticky;
+      top: 0;
+      z-index: 900;
+      background: var(--header-bg, rgba(255, 255, 255, 0.92));
+      backdrop-filter: blur(20px) saturate(180%);
+      -webkit-backdrop-filter: blur(20px) saturate(180%);
+      border-bottom: 1px solid var(--border-color);
+      box-shadow: 0 2px 16px rgba(15, 23, 42, 0.04);
+    }
+
+    .staff-topbar-inner {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 0.75rem 5%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .staff-brand {
+      display: flex;
+      align-items: center;
+      gap: 0.7rem;
+      flex-shrink: 0;
+    }
+
+    .staff-brand-badge {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: linear-gradient(145deg, #ffffff, #f8fafc);
+      border: 1.5px solid rgba(212, 175, 55, 0.6);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 3px;
+      box-shadow: 0 4px 12px rgba(26, 86, 219, 0.14);
+    }
+
+    body.dark-theme .staff-brand-badge {
+      background: linear-gradient(145deg, #1e293b, #0f172a);
+    }
+
+    .staff-brand-badge img {
+      width: 30px;
+      height: 30px;
+      object-fit: contain;
+    }
+
+    .staff-brand-text {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.15;
+    }
+
+    .staff-brand-name {
+      font-weight: 800;
+      font-size: 1.05rem;
+      color: var(--primary);
+    }
+
+    .staff-brand-tag {
+      font-size: 0.65rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: #b48a1d;
+    }
+
+    /* Segmented Pill Navigation Bar inside Header Substrip */
+    .staff-tabs-strip {
+      border-top: 1px solid var(--border-color);
+      background: var(--bg-primary);
+    }
+
+    .staff-tabs-inner {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 0.45rem 5%;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .staff-tabs-inner::-webkit-scrollbar {
+      display: none;
+    }
+
+    .staff-tab-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.5rem 0.95rem;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.18s ease;
+    }
+
+    .staff-tab-btn:hover {
+      background: var(--bg-secondary);
+      color: var(--primary);
+    }
+
+    .staff-tab-btn.active {
+      background: var(--primary-light);
+      color: var(--primary);
+      border-color: rgba(26, 86, 219, 0.22);
+      font-weight: 700;
+    }
+
+    .staff-tab-count {
+      background: var(--primary);
+      color: #ffffff;
+      font-size: 0.7rem;
+      font-weight: 800;
+      padding: 1px 7px;
+      border-radius: 999px;
+    }
+
+    .staff-header-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      flex-shrink: 0;
+    }
+
+    .staff-user-pill {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      padding: 0.3rem 0.35rem 0.3rem 0.45rem;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-color);
+      border-radius: 999px;
+    }
+
+    .staff-avatar-circle {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: var(--primary-light);
+      color: var(--primary);
+      border: 1.5px solid var(--primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 0.8rem;
+    }
+
+    .staff-user-name {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-dark);
+      max-width: 130px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .staff-logout-pill {
+      border: 1px solid rgba(239, 68, 68, 0.28);
+      background: rgba(239, 68, 68, 0.08);
+      color: #ef4444;
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 0.35rem 0.7rem;
+      border-radius: 999px;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.2s ease;
+    }
+
+    .staff-logout-pill:hover {
+      background: #ef4444;
+      color: #ffffff;
+    }
+
+    /* Main Container */
+    .staff-container {
+      max-width: 1320px;
+      margin: 1.5rem auto 0;
+      padding: 0 5%;
+    }
+
+    .staff-view {
+      display: none;
+    }
+
+    .staff-view.active {
+      display: block;
+      animation: fadeIn 0.22s ease;
+    }
+
+    /* Staff Hero Command Banner */
+    .staff-hero-band {
+      background: linear-gradient(135deg, var(--primary-light) 0%, var(--card-bg) 65%);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 1.65rem 1.85rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1.25rem;
+      flex-wrap: wrap;
+      margin-bottom: 1.35rem;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .staff-hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      background: rgba(16, 185, 129, 0.12);
+      color: #059669;
+      border: 1px solid rgba(16, 185, 129, 0.25);
+      font-size: 0.73rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      padding: 0.25rem 0.7rem;
+      border-radius: 999px;
+      margin-bottom: 0.55rem;
+    }
+
+    .staff-hero-title {
+      font-size: clamp(1.35rem, 2.8vw, 1.8rem);
+      font-weight: 800;
+      color: var(--secondary);
+      margin: 0 0 0.25rem 0;
+      line-height: 1.2;
+    }
+
+    .staff-hero-sub {
+      margin: 0;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    .staff-hero-ctas {
+      display: flex;
+      gap: 0.65rem;
+      flex-wrap: wrap;
+    }
+
+    /* 4-Tile KPI Strip (Left-accent bar style) */
+    .staff-kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .staff-kpi-tile {
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-left: 4px solid var(--primary);
+      border-radius: var(--radius-md);
+      padding: 1.1rem 1.2rem;
+      box-shadow: var(--shadow-sm);
+      cursor: pointer;
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .staff-kpi-tile:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .staff-kpi-tile.green { border-left-color: #10b981; }
+    .staff-kpi-tile.amber { border-left-color: #f59e0b; }
+    .staff-kpi-tile.purple { border-left-color: #8b5cf6; }
+
+    .staff-kpi-label {
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--text-muted);
+      margin-bottom: 0.35rem;
+    }
+
+    .staff-kpi-val {
+      font-size: 1.8rem;
+      font-weight: 800;
+      color: var(--secondary);
+      line-height: 1.1;
+    }
+
+    /* Staff Overview Two-Column Asymmetric Workspace */
+    .staff-workspace-grid {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 1.25rem;
+      align-items: start;
+    }
+
+    .staff-panel {
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 1.35rem;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .staff-panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+      padding-bottom: 0.75rem;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .staff-panel-title {
+      font-size: 1.02rem;
+      font-weight: 800;
+      color: var(--secondary);
+      margin: 0;
+    }
+
+    .staff-alert-item {
+      padding: 0.85rem 1rem;
+      border-radius: var(--radius-sm);
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-color);
+      border-left: 4px solid var(--primary);
+      margin-bottom: 0.75rem;
+    }
+
+    .staff-alert-item.urgent { border-left-color: #ef4444; }
+    .staff-alert-item.warning { border-left-color: #f59e0b; }
+
+    .staff-claim-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.8rem 0.9rem;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      margin-bottom: 0.65rem;
+      transition: border-color 0.2s ease;
+    }
+
+    .staff-claim-row:hover {
+      border-color: var(--primary);
+    }
+
+    /* Filter Toolbar */
+    .staff-toolbar {
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 0.9rem 1.1rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1.25rem;
+    }
+
+    @media (max-width: 960px) {
+      .staff-kpi-strip {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .staff-workspace-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .staff-user-name {
+        display: none;
+      }
+      .staff-hero-band {
+        padding: 1.25rem;
+      }
+      .staff-hero-ctas {
+        width: 100%;
+      }
+      .staff-hero-ctas .btn {
+        flex: 1;
+        justify-content: center;
+      }
+    }
+  </style>
+</head>
+<body class="staff-body">
+
+  <script>
+    if (!localStorage.getItem('lcu_findme_token') || !localStorage.getItem('lcu_findme_user')) {
+      window.location.href = 'index.html?login=required';
+    }
+  </script>
+
+  <!-- ===== TOP EXECUTIVE BAR + SEGMENTED TABS ===== -->
+  <header class="staff-header">
+    <div class="staff-topbar-inner">
+      <div class="staff-brand">
+        <div class="staff-brand-badge">
+          <img src="logo.png" alt="LCU Logo">
+        </div>
+        <div class="staff-brand-text">
+          <span class="staff-brand-name">LCU FindMe</span>
+          <span class="staff-brand-tag">Staff &amp; Faculty Portal</span>
+        </div>
+      </div>
+
+      <div class="staff-header-actions">
+        <button class="theme-toggle-btn" id="staff-theme-toggle" title="Toggle Dark/Light Mode" aria-label="Toggle Dark/Light Mode">
+          <svg class="sun-icon" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364-6.364l-.707.707M6.343 17.657l-.707.707m0-12.728l.707.707m12.728 12.728l.707-.707M12 8a4 4 0 100 8 4 4 0 000-8z"></path></svg>
+          <svg class="moon-icon" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg>
+        </button>
+
+        <div class="db-notif-wrapper">
+          <button class="db-icon-btn" id="staff-notif-btn" title="Notifications">
+            <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+            <span class="db-notif-dot" id="staff-notif-dot" style="display:none;"></span>
+          </button>
+        </div>
+
+        <div class="staff-user-pill">
+          <div class="staff-avatar-circle" id="staff-topbar-avatar" style="cursor:pointer;" title="View Staff Profile">S</div>
+          <span class="staff-user-name" id="staff-topbar-name">Staff Member</span>
+          <button type="button" class="staff-logout-pill" id="btn-staff-logout">Sign Out</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Horizontal Workspace Navigation Strip -->
+    <nav class="staff-tabs-strip" aria-label="Staff workspace tabs">
+      <div class="staff-tabs-inner">
+        <button type="button" class="staff-tab-btn active" data-view="home">
+          <span>🏛️</span> <span>Workspace</span>
+        </button>
+        <button type="button" class="staff-tab-btn" data-view="browse">
+          <span>🔍</span> <span>Campus Directory</span>
+        </button>
+        <button type="button" class="staff-tab-btn" data-view="my-reports">
+          <span>📋</span> <span>My Reports</span>
+          <span class="staff-tab-count" id="staff-reports-count" style="display:none;">0</span>
+        </button>
+        <button type="button" class="staff-tab-btn" data-view="profile">
+          <span>🪪</span> <span>Staff Profile</span>
+        </button>
+        <button type="button" class="staff-tab-btn" data-view="support">
+          <span>🤝</span> <span>SAT Desk &amp; Support</span>
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <!-- Notification Backdrop & Slide-Out Drawer -->
+  <div class="db-notif-backdrop" id="staff-notif-backdrop"></div>
+  <div class="db-notif-panel-drawer" id="staff-notif-panel">
+    <div class="db-notif-panel-header">
+      <span style="font-weight: 700; font-size: 1.05rem;">🔔 Staff Notifications</span>
+      <div style="display:flex; align-items:center; gap:0.75rem;">
+        <button id="staff-clear-notifs" class="btn btn-secondary" style="font-size: 0.75rem; padding: 0.25rem 0.6rem;">Clear</button>
+        <button id="staff-close-notif" class="modal-close" style="font-size: 1.25rem; background:none; border:none; cursor:pointer;">&times;</button>
+      </div>
+    </div>
+    <div id="staff-notif-list" class="db-notif-list-body">
+      <div class="db-notif-empty">No notifications yet.</div>
+    </div>
+  </div>
+
+  <!-- ===== MAIN STAFF WORKSPACE ===== -->
+  <main class="staff-container">
+
+    <!-- VIEW 1: WORKSPACE OVERVIEW -->
+    <section class="staff-view active" id="view-home">
+      <div class="staff-hero-band">
+        <div>
+          <div class="staff-hero-badge">✓ Verified LCU Staff Access &bull; Fee-Exempt</div>
+          <h1 class="staff-hero-title"><span id="staff-greeting">Good morning</span>, <span id="staff-hero-name">Colleague</span></h1>
+          <p class="staff-hero-sub" id="staff-hero-dept">Lead City University Staff Portal &bull; Direct lost/found custody reporting</p>
+        </div>
+        <div class="staff-hero-ctas">
+          <button type="button" class="btn btn-primary" id="btn-staff-report-found">➕ Log Found Item</button>
+          <button type="button" class="btn btn-secondary" id="btn-staff-report-lost">🔍 Report Lost Item</button>
+        </div>
+      </div>
+
+      <div class="staff-kpi-strip">
+        <div class="staff-kpi-tile" id="kpi-my-reports">
+          <div class="staff-kpi-label">My Staff Reports</div>
+          <div class="staff-kpi-val" id="stat-staff-total">0</div>
+        </div>
+        <div class="staff-kpi-tile green" id="kpi-campus-active">
+          <div class="staff-kpi-label">Active Campus Items</div>
+          <div class="staff-kpi-val" id="stat-staff-campus">0</div>
+        </div>
+        <div class="staff-kpi-tile amber" id="kpi-my-claims">
+          <div class="staff-kpi-label">My Claim Requests</div>
+          <div class="staff-kpi-val" id="stat-staff-claims">0</div>
+        </div>
+        <div class="staff-kpi-tile purple" id="kpi-returned">
+          <div class="staff-kpi-label">Campus Returned</div>
+          <div class="staff-kpi-val" id="stat-staff-returned">0</div>
+        </div>
+      </div>
+
+      <div class="staff-workspace-grid">
+        <!-- Left: Staff Recent Reports + Claim Tracker -->
+        <div style="display:flex; flex-direction:column; gap:1.25rem;">
+          <div class="staff-panel">
+            <div class="staff-panel-header">
+              <h2 class="staff-panel-title">📋 My Recent Reports</h2>
+              <button type="button" class="btn btn-secondary" id="btn-goto-my-reports" style="padding:0.3rem 0.7rem;font-size:0.78rem;">View All →</button>
+            </div>
+            <div id="staff-recent-list">
+              <div class="db-empty-mini"><span>📋</span><p>Loading your reports...</p></div>
+            </div>
+          </div>
+
+          <div class="staff-panel">
+            <div class="staff-panel-header">
+              <h2 class="staff-panel-title">🔐 My Verification Claims</h2>
+            </div>
+            <div id="staff-my-claims-list">
+              <div style="font-size:0.86rem;color:var(--text-muted);text-align:center;padding:1rem;">No active claim requests submitted.</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: SAT Bulletins + Category Snapshot -->
+        <div style="display:flex; flex-direction:column; gap:1.25rem;">
+          <div class="staff-panel">
+            <div class="staff-panel-header">
+              <h2 class="staff-panel-title">📢 SAT Presidency Bulletins</h2>
+              <span style="font-size:0.74rem;font-weight:700;color:var(--primary);">Live Notices</span>
+            </div>
+            <div id="staff-alerts-feed">
+              <div style="font-size:0.86rem;color:var(--text-muted);text-align:center;padding:1rem;">Loading campus notices...</div>
+            </div>
+          </div>
+
+          <div class="staff-panel">
+            <div class="staff-panel-header">
+              <h2 class="staff-panel-title">📊 Campus Activity Breakdown</h2>
+            </div>
+            <div class="db-activity-bars">
+              <div class="db-activity-row">
+                <span class="db-activity-label">Found Items</span>
+                <div class="db-bar-wrap"><div class="db-bar db-bar-green" id="staff-bar-found" style="width:0%"></div></div>
+                <span class="db-activity-count" id="staff-count-found">0</span>
+              </div>
+              <div class="db-activity-row">
+                <span class="db-activity-label">Lost Items</span>
+                <div class="db-bar-wrap"><div class="db-bar db-bar-red" id="staff-bar-lost" style="width:0%"></div></div>
+                <span class="db-activity-count" id="staff-count-lost">0</span>
+              </div>
+              <div class="db-activity-row">
+                <span class="db-activity-label">Returned</span>
+                <div class="db-bar-wrap"><div class="db-bar db-bar-blue" id="staff-bar-returned" style="width:0%"></div></div>
+                <span class="db-activity-count" id="staff-count-returned">0</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 2: CAMPUS DIRECTORY -->
+    <section class="staff-view" id="view-browse">
+      <div class="db-view-header">
+        <div>
+          <h1 class="db-view-title">Campus Directory</h1>
+          <p class="db-view-sub">Browse all misplaced and recovered items across Lead City University. Click any card for full details.</p>
+        </div>
+      </div>
+
+      <div class="staff-toolbar">
+        <div class="admin-search-box" style="flex:1;min-width:220px;">
+          <span class="admin-search-icon">
+            <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+          </span>
+          <input type="text" id="staff-search-input" placeholder="Search title, location, keyword...">
+        </div>
+        <div class="admin-filter-group">
+          <select class="admin-select" id="staff-filter-type">
+            <option value="all">All Types</option>
+            <option value="found">Found Items</option>
+            <option value="lost">Lost Items</option>
+          </select>
+          <select class="admin-select" id="staff-filter-category">
+            <option value="all">All Categories</option>
+            <option value="electronics">Electronics</option>
+            <option value="documents">Documents / IDs</option>
+            <option value="accessories">Accessories &amp; Keys</option>
+            <option value="books">Books</option>
+            <option value="clothing">Apparel</option>
+            <option value="other">Other</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="db-reports-grid" id="staff-browse-grid"></div>
+    </section>
+
+    <!-- VIEW 3: MY STAFF REPORTS -->
+    <section class="staff-view" id="view-my-reports">
+      <div class="db-view-header" style="flex-wrap:wrap;gap:1rem;">
+        <div>
+          <h1 class="db-view-title">My Staff Reports</h1>
+          <p class="db-view-sub">Track items you logged on behalf of yourself or your office/faculty.</p>
+        </div>
+        <div style="display:flex;gap:0.6rem;flex-wrap:wrap;">
+          <button class="btn btn-secondary" id="btn-staff-export-csv" style="padding:0.5rem 0.9rem;font-size:0.84rem;">📥 Export CSV</button>
+          <button class="btn btn-primary" id="btn-staff-new-report">➕ Report New Item</button>
+        </div>
+      </div>
+
+      <div class="db-filter-row" style="margin-bottom:1.25rem;">
+        <button class="db-filter-chip active" data-staff-my="all">All</button>
+        <button class="db-filter-chip" data-staff-my="found">Found</button>
+        <button class="db-filter-chip" data-staff-my="lost">Lost</button>
+        <button class="db-filter-chip" data-staff-my="returned">Returned</button>
+      </div>
+
+      <div class="db-reports-grid" id="staff-my-grid"></div>
+    </section>
+
+    <!-- VIEW 4: STAFF PROFILE -->
+    <section class="staff-view" id="view-profile">
+      <div class="db-view-header">
+        <div>
+          <h1 class="db-view-title">Staff Profile &amp; Office</h1>
+          <p class="db-view-sub">Manage your staff contact info and faculty/unit details.</p>
+        </div>
+        <button type="button" class="btn btn-primary" id="btn-staff-edit-profile">Edit Profile</button>
+      </div>
+
+      <div class="db-profile-layout">
+        <div class="db-profile-card">
+          <div class="db-profile-avatar-wrap">
+            <div class="db-profile-avatar" id="staff-profile-avatar">S</div>
+          </div>
+          <h2 class="db-profile-name" id="staff-profile-name">—</h2>
+          <span class="db-profile-badge">Verified LCU Staff</span>
+          <div class="db-profile-matric" id="staff-profile-id">—</div>
+        </div>
+
+        <div class="db-profile-details">
+          <div class="db-card" id="staff-profile-display">
+            <div class="db-card-header"><h2 class="db-card-title">Staff Information</h2></div>
+            <div class="db-info-grid">
+              <div class="db-info-item"><div class="db-info-label">Full Name</div><div class="db-info-value" id="sp-name">—</div></div>
+              <div class="db-info-item"><div class="db-info-label">Staff Email</div><div class="db-info-value" id="sp-email">—</div></div>
+              <div class="db-info-item"><div class="db-info-label">Staff ID / Ref</div><div class="db-info-value db-info-mono" id="sp-id">—</div></div>
+              <div class="db-info-item"><div class="db-info-label">Phone Number</div><div class="db-info-value" id="sp-phone">—</div></div>
+              <div class="db-info-item"><div class="db-info-label">Faculty / Directorate</div><div class="db-info-value" id="sp-faculty">—</div></div>
+              <div class="db-info-item"><div class="db-info-label">Department / Unit</div><div class="db-info-value" id="sp-dept">—</div></div>
+            </div>
+          </div>
+
+          <div class="db-card" id="staff-profile-edit" style="display:none;padding:1.5rem;">
+            <form id="form-staff-profile-edit">
+              <div class="form-row form-row-2col">
+                <div class="form-group">
+                  <label class="form-label">Full Name</label>
+                  <input type="text" class="form-control" id="se-name" required>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Staff Email</label>
+                  <input type="email" class="form-control" id="se-email" required>
+                </div>
+              </div>
+              <div class="form-row form-row-2col">
+                <div class="form-group">
+                  <label class="form-label">Phone Number</label>
+                  <input type="tel" class="form-control" id="se-phone">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Staff ID</label>
+                  <input type="text" class="form-control" id="se-id">
+                </div>
+              </div>
+              <div class="form-row form-row-2col">
+                <div class="form-group">
+                  <label class="form-label">Faculty / Directorate</label>
+                  <input type="text" class="form-control" id="se-faculty" placeholder="e.g. Faculty of Law">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Department / Office</label>
+                  <input type="text" class="form-control" id="se-dept" placeholder="e.g. Bursary / Registry">
+                </div>
+              </div>
+              <div style="display:flex;gap:0.65rem;justify-content:flex-end;">
+                <button type="button" class="btn btn-secondary" id="btn-staff-cancel-edit">Cancel</button>
+                <button type="submit" class="btn btn-primary" id="btn-staff-save-profile">Save Changes</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 5: SAT DESK & SUPPORT -->
+    <section class="staff-view" id="view-support">
+      <div class="db-view-header">
+        <div>
+          <h1 class="db-view-title">SAT Secretariat &amp; Staff Support</h1>
+          <p class="db-view-sub">Direct line to Student President (SAT) Uthman &amp; General Secretary for property custody coordination.</p>
+        </div>
+      </div>
+
+      <div class="support-actions-row">
+        <a href="tel:09037273454" class="support-contact-btn">
+          <div class="support-icon" style="background: linear-gradient(135deg, #10b981, #059669);">📞</div>
+          <div>
+            <span class="support-btn-title">President Uthman (SAT) Hotline</span>
+            <span class="support-btn-sub">09037273454 &bull; w/ General Secretary</span>
+          </div>
+        </a>
+        <a href="mailto:ifeanyichukwubethel1@gmail.com?subject=LCU%20FindMe%20Staff%20Desk" class="support-contact-btn">
+          <div class="support-icon" style="background: linear-gradient(135deg, #1a56db, #38bdf8);">✉️</div>
+          <div>
+            <span class="support-btn-title">Official Custody Email</span>
+            <span class="support-btn-sub">ifeanyichukwubethel1@gmail.com</span>
+          </div>
+        </a>
+      </div>
+
+      <div class="staff-workspace-grid">
+        <div class="staff-panel">
+          <div class="staff-panel-header"><h2 class="staff-panel-title">✉️ Send Message to SAT Presidency Desk</h2></div>
+          <form id="staff-support-form" style="display:flex;flex-direction:column;gap:0.85rem;">
+            <div class="form-row">
+              <div class="form-group" style="margin:0;">
+                <label class="form-label">Your Name</label>
+                <input type="text" class="form-control" id="staff-sup-name" required>
+              </div>
+              <div class="form-group" style="margin:0;">
+                <label class="form-label">Your Email</label>
+                <input type="email" class="form-control" id="staff-sup-email" required>
+              </div>
+            </div>
+            <div class="form-group" style="margin:0;">
+              <label class="form-label">Category</label>
+              <select class="form-control" id="staff-sup-category">
+                <option value="general">General Staff Coordination</option>
+                <option value="claim">Claim Dispute / Ownership Review</option>
+                <option value="urgent">Urgent Sensitive Item (Laptops / Files / Passports)</option>
+              </select>
+            </div>
+            <div class="form-group" style="margin:0;">
+              <label class="form-label">Message Details</label>
+              <textarea class="form-control" id="staff-sup-message" rows="3" placeholder="Explain item custody or inquiry details..." required></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary" id="btn-staff-sup-submit" style="width:100%;justify-content:center;">Send Message to SAT Desk</button>
+          </form>
+        </div>
+
+        <div class="staff-panel">
+          <div class="staff-panel-header">
+            <h2 class="staff-panel-title">📬 My Messages &amp; SAT Replies</h2>
+            <button type="button" class="btn btn-secondary" id="btn-staff-refresh-inq" style="padding:0.3rem 0.7rem;font-size:0.76rem;">🔄 Refresh</button>
+          </div>
+          <div id="staff-inquiries-list" style="display:flex;flex-direction:column;gap:0.75rem;">
+            <div style="font-size:0.86rem;color:var(--text-muted);text-align:center;padding:1rem;">No support messages yet.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- MODAL: Staff Report Item -->
+  <div class="modal-backdrop" id="modal-staff-report">
+    <div class="modal-container">
+      <div class="modal-header">
+        <h3 class="modal-title" id="staff-report-modal-title">Log Item Report</h3>
+        <button class="modal-close" id="btn-close-staff-report">&times;</button>
+      </div>
+      <div class="modal-body">
+        <form id="form-staff-report">
+          <div class="form-group">
+            <label class="form-label">Report Type</label>
+            <div class="filter-tabs" style="width:100%;display:grid;grid-template-columns:1fr 1fr;">
+              <button type="button" class="filter-tab active" id="staff-type-found">Found Item</button>
+              <button type="button" class="filter-tab" id="staff-type-lost">Lost Item</button>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="sr-title">Item Title *</label>
+            <input type="text" class="form-control" id="sr-title" placeholder="e.g. Faculty Keys, Student ID, HP Laptop" required>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="sr-category">Category *</label>
+              <select class="form-control" id="sr-category" required>
+                <option value="electronics">Electronics</option>
+                <option value="documents">Documents / IDs</option>
+                <option value="accessories">Accessories &amp; Keys</option>
+                <option value="books">Books &amp; Files</option>
+                <option value="clothing">Apparel</option>
+                <option value="other">Other</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="sr-location">Location on Campus *</label>
+              <input type="text" class="form-control" id="sr-location" placeholder="e.g. Senate Rm 204, Lecture Hall" required>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="sr-date">Date *</label>
+              <input type="date" class="form-control" id="sr-date" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="sr-contact">Office / Contact Phone *</label>
+              <input type="text" class="form-control" id="sr-contact" required>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="sr-description">Description &amp; Custody Details *</label>
+            <textarea class="form-control" id="sr-description" rows="3" placeholder="Include identifying marks or which office is holding the item..." required></textarea>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Photo (Optional)</label>
+            <input type="file" class="form-control" id="sr-file-input" accept="image/*" style="padding:0.45rem;">
+          </div>
+
+          <button type="submit" class="btn btn-primary" id="btn-submit-staff-report" style="width:100%;justify-content:center;padding:0.85rem;">
+            Submit Staff Report
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div class="toast toast-success" id="toast-notification">
+    <div class="toast-icon">✓</div>
+    <div class="toast-content" id="toast-message">Action completed successfully!</div>
+  </div>
+
+  <script src="staff.js?v=1.0"></script>
+</body>
+</html>

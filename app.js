@@ -22,6 +22,8 @@ function checkRedirect() {
     const user = JSON.parse(savedUser);
     if (user.role === 'admin') {
       window.location.href = 'admin.html';
+    } else if (user.role === 'staff') {
+      window.location.href = 'staff.html';
     } else {
       window.location.href = 'dashboard.html';
     }
@@ -460,9 +462,14 @@ function setupEventListeners() {
     localStorage.setItem('lcu_findme_user', JSON.stringify(user));
 
     if (user.role === 'admin') {
-      showToast('Welcome Security Officer. Redirecting to admin console...');
+      showToast('Welcome, President Uthman. Redirecting to SAT console...');
       setTimeout(() => {
         window.location.href = 'admin.html';
+      }, 1000);
+    } else if (user.role === 'staff') {
+      showToast('Successfully logged in. Opening your Staff Workspace...');
+      setTimeout(() => {
+        window.location.href = 'staff.html';
       }, 1000);
     } else {
       showToast('Successfully logged in. Opening your dashboard...');

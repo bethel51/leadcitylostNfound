@@ -79,11 +79,13 @@ document.addEventListener('DOMContentLoaded', async () => {
   const itemId = params.get('id');
   const fromView = params.get('from') || 'home';
 
-  // Back button
+  // Back button (routes cleanly to staff.html or dashboard.html)
   const backBtn = document.getElementById('btn-back-dashboard');
   if (backBtn) {
     backBtn.addEventListener('click', () => {
-      window.location.href = `dashboard.html?view=${encodeURIComponent(fromView)}`;
+      const u = (() => { try { return JSON.parse(localStorage.getItem('lcu_findme_user') || 'null'); } catch { return null; } })();
+      const dest = u && u.role === 'staff' ? 'staff.html' : 'dashboard.html';
+      window.location.href = `${dest}?view=${encodeURIComponent(fromView)}`;
     });
   }
 
@@ -519,7 +521,8 @@ function renderFullItemPage(item, allItems, myClaim, currentUser, token, fromVie
         const data = await res.json().catch(() => ({}));
         if (res.ok) {
           showToast('Report deleted successfully.');
-          setTimeout(() => { window.location.href = `dashboard.html?view=${encodeURIComponent(fromView)}`; }, 600);
+          const dest = currentUser && currentUser.role === 'staff' ? 'staff.html' : 'dashboard.html';
+          setTimeout(() => { window.location.href = `${dest}?view=${encodeURIComponent(fromView)}`; }, 600);
         } else {
           showToast(data.message || 'Failed to delete report.', 'error');
           btnDelete.disabled = false;

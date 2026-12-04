@@ -298,7 +298,7 @@ router.get('/:id', optionalAuth, async (req, res) => {
 // @access  Protected
 router.post('/', protect, async (req, res) => {
   try {
-    if (!req.user.isActivated && req.user.role !== 'admin') {
+    if (!req.user.isActivated && !['admin', 'staff'].includes(req.user.role)) {
       return res.status(403).json({
         message: 'Account activation required. Please pay the one-time activation fee and verify your activation code to report items.',
         requiresActivation: true
@@ -366,7 +366,7 @@ router.post('/', protect, async (req, res) => {
 // @access  Protected
 router.post('/:id/claim', protect, async (req, res) => {
   try {
-    if (!req.user.isActivated && req.user.role !== 'admin') {
+    if (!req.user.isActivated && !['admin', 'staff'].includes(req.user.role)) {
       return res.status(403).json({
         message: 'Account activation required. Please pay the one-time activation fee and verify your activation code to submit claims.',
         requiresActivation: true

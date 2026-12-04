@@ -11,6 +11,8 @@
           const user = JSON.parse(userStr);
           if (user && user.role === 'admin') {
             window.location.replace('admin.html');
+          } else if (user && user.role === 'staff') {
+            window.location.replace('staff.html');
           } else if (user) {
             window.location.replace('dashboard.html');
           }
@@ -771,6 +773,6 @@
     <div class="toast-content" id="toast-message">Action completed successfully!</div>
   </div>
 
-  <script src="app.js?v=3.3"></script>
+  <script src="app.js?v=3.5"></script>
 </body>
 </html>
