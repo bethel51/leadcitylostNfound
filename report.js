@@ -232,7 +232,22 @@ function clearDashboardSnapshots() {
   } catch {}
 }
 
-document.addEventListener('DOMContentLoaded', async () => {
+function dismissPageLoaderAfterSplash(startTimestamp) {
+  const loader = document.getElementById('report-page-loader');
+  if (!loader) return;
+  const elapsed = Date.now() - startTimestamp;
+  // Smooth sharp 1.5s total showcase (1260ms hold + 240ms fade-out), capped cleanly so it never hangs
+  const waitMs = Math.max(0, 1260 - elapsed);
+  setTimeout(() => {
+    loader.classList.add('fade-out');
+    setTimeout(() => {
+      loader.style.display = 'none';
+    }, 240);
+  }, waitMs);
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  const pageStartMs = Date.now();
   initTheme();
 
   const token = localStorage.getItem('lcu_findme_token');
@@ -251,17 +266,6 @@ document.addEventListener('DOMContentLoaded', async () => {
     return;
   }
 
-  // Sync latest user status in case student just activated
-  try {
-    const meRes = await fetch(`${API_URL}/auth/me`, {
-      headers: { 'Authorization': `Bearer ${token}` }
-    });
-    if (meRes.ok) {
-      user = await meRes.json();
-      localStorage.setItem('lcu_findme_user', JSON.stringify(user));
-    }
-  } catch {}
-
   reportPageState.user = user;
 
   const params = new URLSearchParams(window.location.search);
@@ -273,6 +277,13 @@ document.addEventListener('DOMContentLoaded', async () => {
     ? reqType
     : (reportPageState.portal === 'staff' ? 'found' : 'lost');
 
+  const loaderSub = document.getElementById('report-loader-sub');
+  if (loaderSub) {
+    loaderSub.textContent = reportPageState.portal === 'staff'
+      ? 'Staff & Faculty Reporting Desk'
+      : 'Student Reporting Desk';
+  }
+
   applyPortalBranding();
 
   // Back & cancel buttons
@@ -280,13 +291,30 @@ document.addEventListener('DOMContentLoaded', async () => {
   document.getElementById('btn-report-back')?.addEventListener('click', goBack);
   document.getElementById('btn-srp-cancel')?.addEventListener('click', goBack);
 
-  // Enforce student activation rule
+  // Enforce student activation rule immediately
   if (reportPageState.portal === 'student' && !isStudentActivated(user)) {
     document.getElementById('report-activation-gate').style.display = 'block';
+    dismissPageLoaderAfterSplash(pageStartMs);
     return;
   }
 
   document.getElementById('report-workspace').style.display = 'block';
+
+  // Refresh user profile silently in background (never blocks the 1.5s splash or form render)
+  fetch(`${API_URL}/auth/me`, {
+    headers: { 'Authorization': `Bearer ${token}` }
+  }).then(res => (res.ok ? res.json() : null)).then(fresh => {
+    if (!fresh) return;
+    user = fresh;
+    reportPageState.user = fresh;
+    localStorage.setItem('lcu_findme_user', JSON.stringify(fresh));
+    if (reportPageState.portal === 'student' && !isStudentActivated(fresh)) {
+      document.getElementById('report-workspace').style.display = 'none';
+      document.getElementById('report-activation-gate').style.display = 'block';
+    }
+  }).catch(() => {});
+
+  dismissPageLoaderAfterSplash(pageStartMs);
 
   // Prefill defaults
   const now = new Date();

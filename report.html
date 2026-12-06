@@ -7,6 +7,7 @@
   <title>Report Item | LCU FindMe</title>
   <link rel="manifest" href="manifest.json">
   <link rel="icon" type="image/png" href="logo.png">
+  <link rel="preload" as="image" href="logo.png">
   <link rel="apple-touch-icon" href="icon-192.png">
   <meta name="theme-color" content="#0f2b5c">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -291,6 +292,144 @@
       font-size: 0.94rem;
     }
 
+    .report-card input[type="date"],
+    .report-card input[type="time"] {
+      display: block;
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+
+    body.dark-theme #srp-campus-map > rect:first-child {
+      fill: #0f172a;
+    }
+
+    /* =====================================================
+       SHARP 1.5s OFFICIAL LOGO PRELOADER (Zero hang)
+       ===================================================== */
+    .report-page-loader {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: var(--bg-primary, #ffffff);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 1.05rem;
+      padding: 1.5rem;
+      transition: opacity 0.25s ease-out, transform 0.25s ease-out;
+      will-change: opacity, transform;
+    }
+
+    body.dark-theme .report-page-loader {
+      background: #030712;
+    }
+
+    .report-page-loader.fade-out {
+      opacity: 0;
+      transform: scale(1.02);
+      pointer-events: none;
+    }
+
+    .report-loader-crest {
+      position: relative;
+      width: 96px;
+      height: 96px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .report-loader-ring {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      border: 3px solid rgba(26, 86, 219, 0.12);
+      border-top-color: #1a56db;
+      border-right-color: #d4af37;
+      will-change: transform;
+      animation: reportLoaderSpin 0.85s linear infinite;
+    }
+
+    .report-loader-logo-bg {
+      width: 74px;
+      height: 74px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 1.5px solid rgba(212, 175, 55, 0.55);
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 8px;
+    }
+
+    body.dark-theme .report-loader-logo-bg {
+      background: #0f172a;
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.55);
+    }
+
+    .report-loader-logo-bg img {
+      width: 52px;
+      height: 52px;
+      object-fit: contain;
+      display: block;
+    }
+
+    .report-loader-title {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--secondary, #0f3490);
+      letter-spacing: -0.02em;
+      text-align: center;
+    }
+
+    .report-loader-sub {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1.4px;
+      color: var(--text-muted, #64748b);
+      text-align: center;
+      margin-top: -0.65rem;
+    }
+
+    .report-loader-track {
+      width: 180px;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(26, 86, 219, 0.12);
+      overflow: hidden;
+    }
+
+    .report-loader-fill {
+      width: 100%;
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #1a56db, #d4af37);
+      transform-origin: left center;
+      transform: scaleX(0);
+      will-change: transform;
+      animation: reportProgressFill 1.25s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes reportLoaderSpin {
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes reportProgressFill {
+      0% { transform: scaleX(0.08); }
+      100% { transform: scaleX(1); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .report-loader-ring { animation: none; border-color: #1a56db; }
+      .report-loader-fill { animation-duration: 0.01ms; transform: scaleX(1); }
+    }
+
     /* Quick Campus Landmark Pills */
     .landmark-pills {
       display: flex;
@@ -438,30 +577,106 @@
       }
     }
 
+    .report-actions-bar {
+      display: flex;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      margin-top: 1.25rem;
+    }
+
+    .preview-card-body h3,
+    .preview-card-body p,
+    #prev-location,
+    #srp-match-card {
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
+
     @media (max-width: 640px) {
+      .report-topbar-inner {
+        padding: 0.6rem 12px;
+        gap: 0.5rem;
+      }
+
+      .report-back-btn {
+        padding: 0.42rem 0.72rem;
+        font-size: 0.78rem;
+        flex-shrink: 0;
+      }
+
+      .report-brand-meta h1 {
+        font-size: 0.94rem;
+      }
+
+      .report-brand-meta span {
+        font-size: 0.66rem;
+      }
+
       .report-main {
         padding: 0 12px;
-        margin-top: 1rem;
+        margin-top: 0.9rem;
       }
 
       .report-hero {
-        padding: 1.1rem;
+        padding: 1rem 1.05rem;
         border-radius: 16px;
+        margin-bottom: 1rem;
+      }
+
+      .report-hero-title {
+        font-size: 1.22rem;
+      }
+
+      .report-hero-sub {
+        font-size: 0.82rem;
+        line-height: 1.45;
       }
 
       .report-card {
-        padding: 1.1rem;
+        padding: 1.05rem;
         border-radius: 16px;
       }
 
       .report-type-cards {
         grid-template-columns: 1fr;
-        gap: 0.6rem;
+        gap: 0.55rem;
+      }
+
+      .report-type-btn {
+        padding: 0.78rem 0.85rem;
+        gap: 0.65rem;
+      }
+
+      .report-type-icon {
+        width: 36px;
+        height: 36px;
+        font-size: 1.05rem;
       }
 
       .report-grid-2 {
         grid-template-columns: 1fr;
         gap: 0;
+      }
+
+      .landmark-pill {
+        min-height: 34px;
+        display: inline-flex;
+        align-items: center;
+      }
+
+      .report-upload-box {
+        padding: 1.25rem 0.85rem;
+      }
+
+      .report-actions-bar {
+        flex-direction: column-reverse;
+        gap: 0.6rem;
+      }
+
+      .report-actions-bar .btn {
+        width: 100%;
+        min-height: 46px;
+        justify-content: center;
       }
 
       /* Prevent iOS auto-zoom & clipping on date/time inputs */
@@ -476,10 +691,28 @@
 <body class="report-page-body">
 
   <script>
+    if (localStorage.getItem('lcu_findme_theme') === 'dark') {
+      document.body.classList.add('dark-theme');
+    }
     if (!localStorage.getItem('lcu_findme_token') || !localStorage.getItem('lcu_findme_user')) {
       window.location.href = 'index.html?login=required';
     }
   </script>
+
+  <!-- Sharp Official-Logo Loading State (Strictly <= 1.5s, zero hanging) -->
+  <div class="report-page-loader" id="report-page-loader" role="status" aria-live="polite" aria-label="Preparing report page">
+    <div class="report-loader-crest">
+      <div class="report-loader-ring"></div>
+      <div class="report-loader-logo-bg">
+        <img src="logo.png" alt="LCU FindMe Official Logo">
+      </div>
+    </div>
+    <div class="report-loader-title">LCU FindMe</div>
+    <div class="report-loader-sub" id="report-loader-sub">Preparing Report Desk</div>
+    <div class="report-loader-track">
+      <div class="report-loader-fill"></div>
+    </div>
+  </div>
 
   <!-- Sticky Topbar -->
   <header class="report-topbar">
@@ -663,7 +896,7 @@
               </div>
             </div>
 
-            <div style="display:flex;gap:0.75rem;flex-wrap:wrap;margin-top:1.25rem;">
+            <div class="report-actions-bar">
               <button type="button" class="btn btn-secondary" id="btn-srp-cancel" style="padding:0.85rem 1.25rem;justify-content:center;">Cancel</button>
               <button type="submit" class="btn btn-primary" id="btn-srp-submit" style="flex:1;justify-content:center;padding:0.9rem 1.25rem;font-weight:700;">
                 Submit Report
@@ -732,6 +965,6 @@
     <div class="toast-content" id="toast-message">Action completed successfully!</div>
   </div>
 
-  <script src="report.js?v=1.0"></script>
+  <script src="report.js?v=1.1"></script>
 </body>
 </html>
