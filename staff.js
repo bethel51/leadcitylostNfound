@@ -121,6 +121,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   setupSupport();
   setupNotifications();
   setupStaffChat();
+  window.LCUEmergency?.bindButtons(['btn-staff-emergency']);
   handleInitialUrlView();
 
   setInterval(() => {

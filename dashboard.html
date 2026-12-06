@@ -85,6 +85,9 @@
         <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" style="margin-right: 6px;"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
         Report Item
       </button>
+      <button type="button" class="btn btn-emergency-red" id="db-nav-emergency-btn" style="margin-top: 0.55rem; width: 100%; padding: 0.65rem 0.9rem; font-size: 0.85rem;">
+        🚨 Report an Emergency
+      </button>
     </nav>
 
     <!-- Sidebar footer/logout -->
@@ -224,11 +227,16 @@
           <h1 class="db-welcome-name" id="welcome-name"><span class="db-skeleton-pill name"></span></h1>
           <p class="db-welcome-sub">Here's what's happening with your LCU FindMe account today.</p>
         </div>
-        <button class="btn db-report-cta" id="btn-report-cta">
-          <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
-          Report an Item
-          <span class="btn-locked-tag" id="btn-report-lock-tag" style="display:none;">🔒 Inactive</span>
-        </button>
+        <div style="display:flex; gap:0.65rem; flex-wrap:wrap; align-items:center; position:relative; z-index:1;">
+          <button class="btn db-report-cta" id="btn-report-cta">
+            <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+            Report an Item
+            <span class="btn-locked-tag" id="btn-report-lock-tag" style="display:none;">🔒 Inactive</span>
+          </button>
+          <button type="button" class="btn btn-emergency-red" id="btn-emergency-cta" style="padding: 0.65rem 1.25rem; font-size: 0.88rem;">
+            🚨 Report an Emergency
+          </button>
+        </div>
       </div>
 
       <!-- Account Activation Hero Banner / Card (Dynamic) -->
@@ -1305,7 +1313,8 @@
   <script src="qrGenerator.js"></script>
   <script src="verificationPass.js?v=1.0"></script>
   <script src="historyExport.js?v=1.0"></script>
+  <script src="emergency.js?v=1.0"></script>
   <script src="chat.js?v=1.1"></script>
-  <script src="dashboard.js?v=4.0"></script>
+  <script src="dashboard.js?v=4.1"></script>
 </body>
 </html>

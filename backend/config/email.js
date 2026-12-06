@@ -492,6 +492,66 @@ const sendStaffWelcomeEmail = async (email, name = 'Staff Member') => {
   await sendEmail({ to: email, subject: 'Welcome to LCU FindMe — Staff Workspace Active (Free Access)', html, text });
 };
 
+/**
+ * Send an urgent Campus Emergency Dispatch alert email to Admin / Security.
+ */
+const sendEmergencyAlertToAdmin = async (report) => {
+  const adminEmail = process.env.ADMIN_EMAIL || 'ifeanyichukwubethel1@gmail.com';
+  const typeLabels = {
+    fight: 'Fight / Physical Altercation',
+    car_accident: 'Car / Vehicle Accident',
+    robbery: 'Robbery / Active Theft',
+    harassment: 'Harassment / Assault',
+    medical: 'Medical / Fire Emergency',
+    other: 'Critical Campus Incident'
+  };
+  const incidentLabel = typeLabels[report.incidentType] || report.incidentType;
+  const levelLabel = String(report.alertLevel || 'high').toUpperCase();
+  const isCar = report.incidentType === 'car_accident';
+
+  const html = `
+    <div style="font-family: 'Segoe UI', Arial, sans-serif; max-width: 620px; margin: auto; padding: 26px 22px; border: 2px solid #dc2626; border-radius: 12px; background: #ffffff;">
+      <div style="background: #dc2626; color: #ffffff; padding: 14px 18px; border-radius: 8px; text-align: center; margin-bottom: 18px;">
+        <div style="font-size: 0.78rem; font-weight: 800; letter-spacing: 1.2px; text-transform: uppercase;">LEAD CITY UNIVERSITY &bull; EMERGENCY DISPATCH</div>
+        <h2 style="margin: 6px 0 0 0; font-size: 1.3rem;">&#128680; ${incidentLabel}</h2>
+      </div>
+
+      <table style="width: 100%; border-collapse: collapse; margin-bottom: 16px; font-size: 0.9rem;">
+        <tr>
+          <td style="padding: 8px 10px; background: #fef2f2; border: 1px solid #fecaca; font-weight: 700; width: 38%;">Dispatch Code:</td>
+          <td style="padding: 8px 10px; border: 1px solid #fecaca; font-family: monospace; font-weight: 800; color: #dc2626;">${report.dispatchCode}</td>
+        </tr>
+        <tr>
+          <td style="padding: 8px 10px; background: #f8fafc; border: 1px solid #e2e8f0; font-weight: 700;">Alert Level:</td>
+          <td style="padding: 8px 10px; border: 1px solid #e2e8f0; font-weight: 800; color: #b91c1c;">${levelLabel}${report.medicalNeeded ? ' &bull; MEDICAL NEEDED' : ''}</td>
+        </tr>
+        <tr>
+          <td style="padding: 8px 10px; background: #f8fafc; border: 1px solid #e2e8f0; font-weight: 700;">Reporter:</td>
+          <td style="padding: 8px 10px; border: 1px solid #e2e8f0;">${report.reporterName} (${String(report.reporterRole || 'student').toUpperCase()}) &bull; ${report.reporterMatric || 'N/A'}</td>
+        </tr>
+        <tr>
+          <td style="padding: 8px 10px; background: #f8fafc; border: 1px solid #e2e8f0; font-weight: 700;">Campus Location:</td>
+          <td style="padding: 8px 10px; border: 1px solid #e2e8f0; font-weight: 700;">${report.location}</td>
+        </tr>
+        ${isCar ? `
+        <tr>
+          <td style="padding: 8px 10px; background: #fffbeb; border: 1px solid #fde68a; font-weight: 700; color: #92400e;">Vehicle Plate Number:</td>
+          <td style="padding: 8px 10px; border: 1px solid #fde68a; font-family: monospace; font-weight: 800; color: #92400e;">${report.vehiclePlateNumber || 'Not provided'}${report.vehicleDescription ? ` (${report.vehicleDescription})` : ''}</td>
+        </tr>` : ''}
+      </table>
+
+      ${report.description ? `<div style="background: #f8fafc; border-left: 4px solid #dc2626; padding: 12px 14px; border-radius: 6px; margin-bottom: 18px;"><strong>Details:</strong><p style="margin: 6px 0 0; white-space: pre-wrap;">${report.description}</p></div>` : ''}
+
+      <div style="text-align: center; margin-top: 20px;">
+        <a href="https://lcufindme.space/admin.html" style="display: inline-block; padding: 12px 26px; background: #dc2626; color: #ffffff; text-decoration: none; font-weight: 700; border-radius: 8px;">Open Security Dispatch Console</a>
+      </div>
+    </div>
+  `;
+
+  const text = `EMERGENCY DISPATCH [${report.dispatchCode}]\nType: ${incidentLabel}\nAlert Level: ${levelLabel}\nLocation: ${report.location}\nReporter: ${report.reporterName} (${report.reporterMatric || 'N/A'})${isCar ? `\nVehicle Plate: ${report.vehiclePlateNumber || 'N/A'}` : ''}\nDetails: ${report.description || 'None'}`;
+  await sendEmail({ to: adminEmail, subject: `[URGENT DISPATCH ${report.dispatchCode}] ${incidentLabel} @ ${report.location}`, html, text });
+};
+
 module.exports = { 
   sendVerificationEmail, 
   sendResetEmail, 
@@ -502,7 +562,8 @@ module.exports = {
   sendInquiryNotificationToAdmin,
   sendInquiryReplyToUser,
   sendClaimSubmittedToAdminEmail,
-  sendClaimStatusEmail
+  sendClaimStatusEmail,
+  sendEmergencyAlertToAdmin
 };
 
 

@@ -60,6 +60,7 @@ document.addEventListener('DOMContentLoaded', () => {
   let adminVerifLogs = [];
   let adminAlerts = [];
   let adminInquiries = [];
+  let adminEmergencies = [];
   let currentTab = 'dashboard';
   let adminName = localStorage.getItem('lcu_findme_admin_name') || 'President Uthman';
   let adminRank = localStorage.getItem('lcu_findme_admin_rank') || 'Student President (SAT) & Gen. Sec.';
@@ -278,8 +279,9 @@ document.addEventListener('DOMContentLoaded', () => {
     claims:    { section: document.getElementById('section-claims'),    nav: document.getElementById('nav-claims') },
     users:     { section: document.getElementById('section-users'),     nav: document.getElementById('nav-users') },
     log:       { section: document.getElementById('section-verif-log'), nav: document.getElementById('nav-verif-log') },
-    alerts:    { section: document.getElementById('section-alerts'),    nav: document.getElementById('nav-alerts') },
-    inquiries: { section: document.getElementById('section-inquiries'), nav: document.getElementById('nav-inquiries') }
+    alerts:      { section: document.getElementById('section-alerts'),      nav: document.getElementById('nav-alerts') },
+    emergencies: { section: document.getElementById('section-emergencies'), nav: document.getElementById('nav-emergencies') },
+    inquiries:   { section: document.getElementById('section-inquiries'),   nav: document.getElementById('nav-inquiries') }
   };
 
   function switchTab(tabKey) {
@@ -300,6 +302,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (tabKey === 'users') renderUserDirectory();
     if (tabKey === 'log') renderVerifLog();
     if (tabKey === 'alerts') renderAlertsList();
+    if (tabKey === 'emergencies') renderEmergenciesFeed();
     if (tabKey === 'inquiries') renderInquiriesTable();
   }
 
@@ -329,6 +332,7 @@ document.addEventListener('DOMContentLoaded', () => {
       fetchUsers(),
       fetchVerifications(),
       fetchAlerts(),
+      fetchEmergencies(),
       fetchInquiries()
     ]);
   }
@@ -1486,6 +1490,116 @@ document.addEventListener('DOMContentLoaded', () => {
       showToast('Network error removing alert.', 'error');
     }
   }
+
+  // ============================================================
+  // TAB 7: CAMPUS EMERGENCY DISPATCH FEED
+  // ============================================================
+  async function fetchEmergencies() {
+    try {
+      const token = localStorage.getItem('lcu_findme_token');
+      const res = await fetch(`${API_URL}/emergencies/admin/all`, {
+        headers: { 'Authorization': `Bearer ${token}` }
+      });
+      if (!res.ok) return;
+      const data = await res.json();
+      adminEmergencies = data.reports || [];
+      const activeCount = adminEmergencies.filter(r => r.status === 'reported').length;
+      const badge = document.getElementById('emergencies-badge');
+      if (badge) {
+        badge.textContent = String(activeCount);
+        badge.style.display = activeCount > 0 ? 'inline-block' : 'none';
+      }
+      if (currentTab === 'emergencies') renderEmergenciesFeed();
+    } catch (err) {
+      console.warn('Error loading emergencies:', err);
+    }
+  }
+
+  function renderEmergenciesFeed() {
+    const container = document.getElementById('emergencies-feed-container');
+    if (!container) return;
+    const filterVal = document.getElementById('filter-emergencies-status')?.value || 'all';
+    const list = filterVal === 'all' ? adminEmergencies : adminEmergencies.filter(r => r.status === filterVal);
+
+    if (list.length === 0) {
+      container.innerHTML = `<div class="empty-state" style="padding:2.2rem;text-align:center;color:var(--text-muted);">No emergency alerts match the selected filter (${escapeHtml(filterVal)}).</div>`;
+      return;
+    }
+
+    const typeMap = {
+      fight: '👊 Fight / Altercation',
+      car_accident: '🚗 Car / Vehicle Accident',
+      robbery: '🚨 Robbery / Theft',
+      harassment: '⚠️ Harassment / Assault',
+      medical: '🏥 Medical / Fire Emergency',
+      other: '🚨 Campus Incident'
+    };
+
+    container.innerHTML = list.map(r => {
+      const isCar = r.incidentType === 'car_accident';
+      const coords = r.coordinates && r.coordinates.lat != null && r.coordinates.lng != null ? r.coordinates : null;
+      const borderCol = r.status === 'resolved' ? '#10b981' : r.status === 'dispatched' ? '#f59e0b' : '#dc2626';
+      return `
+        <div class="alert-item-card" style="border-left: 5px solid ${borderCol}; padding: 1.15rem; display: flex; flex-direction: column; gap: 0.65rem;">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
+            <div style="display:flex; align-items:center; gap:0.55rem; flex-wrap:wrap;">
+              <strong style="font-size:1rem; color:var(--secondary);">${typeMap[r.incidentType] || escapeHtml(r.incidentType)}</strong>
+              <span style="font-family:monospace; font-weight:800; background:#fef2f2; color:#b91c1c; padding:2px 8px; border-radius:6px; font-size:0.8rem;">${escapeHtml(r.dispatchCode)}</span>
+              ${isCar
+                ? `<span style="background:#fef3c7; color:#92400e; padding:2px 8px; border-radius:6px; font-weight:800; font-size:0.78rem;">🚘 Plate: ${escapeHtml(r.vehiclePlateNumber || 'Not stated')}</span>`
+                : `<span style="background:#fee2e2; color:#991b1b; padding:2px 8px; border-radius:6px; font-weight:800; font-size:0.76rem; text-transform:uppercase;">⚡ ${escapeHtml(r.alertLevel || 'high')}</span>`}
+              ${r.medicalNeeded ? `<span style="background:#dc2626; color:#fff; padding:2px 8px; border-radius:6px; font-weight:800; font-size:0.74rem;">🚑 MEDICAL AID</span>` : ''}
+            </div>
+            <span style="font-size:0.78rem; color:var(--text-muted);">${formatDateTime(r.createdAt)} &bull; <strong>${escapeHtml(String(r.status || 'reported').toUpperCase())}</strong></span>
+          </div>
+
+          <div style="font-size:0.86rem; color:var(--text-dark); display:flex; flex-wrap:wrap; gap:0.9rem;">
+            <span><strong>Reporter:</strong> ${escapeHtml(r.reporterName)} (${escapeHtml(String(r.reporterRole || 'student').toUpperCase())} &bull; ${escapeHtml(r.reporterMatric || r.reporterEmail || 'N/A')})</span>
+            <span><strong>📍 Location:</strong> ${escapeHtml(r.location)}</span>
+            ${coords ? `<a href="https://maps.google.com/?q=${coords.lat},${coords.lng}" target="_blank" rel="noopener noreferrer" style="color:#dc2626; font-weight:700;">🗺️ Open GPS Pin</a>` : ''}
+          </div>
+
+          ${isCar && r.vehicleDescription ? `<div style="font-size:0.84rem; color:#92400e;"><strong>Vehicle Description:</strong> ${escapeHtml(r.vehicleDescription)}</div>` : ''}
+          ${r.description ? `<p style="margin:0; font-size:0.88rem; background:var(--bg-secondary); padding:0.65rem 0.85rem; border-radius:8px; line-height:1.5;">${escapeHtml(r.description)}</p>` : ''}
+          ${r.image ? `<div><img src="${escapeHtml(r.image)}" alt="Emergency evidence" style="max-width:220px; border-radius:8px; border:1px solid var(--border-color); cursor:pointer;" onclick="window.open(this.src,'_blank')"></div>` : ''}
+          ${r.securityNotes ? `<div style="font-size:0.82rem; color:#065f46; background:#ecfdf5; padding:0.5rem 0.75rem; border-radius:8px;"><strong>Officer Note (${escapeHtml(r.respondedBy || 'Security')}):</strong> ${escapeHtml(r.securityNotes)}</div>` : ''}
+
+          <div style="display:flex; gap:0.5rem; flex-wrap:wrap; margin-top:0.25rem;">
+            ${r.status !== 'dispatched' && r.status !== 'resolved' ? `<button type="button" class="btn btn-primary btn-emerg-action" data-id="${r._id}" data-status="dispatched" style="padding:0.4rem 0.85rem; font-size:0.8rem;">🚓 Mark Security Dispatched</button>` : ''}
+            ${r.status !== 'resolved' ? `<button type="button" class="btn btn-secondary btn-emerg-action" data-id="${r._id}" data-status="resolved" style="padding:0.4rem 0.85rem; font-size:0.8rem; border-color:#10b981; color:#059669;">✓ Mark Resolved</button>` : ''}
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    container.querySelectorAll('.btn-emerg-action').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        const note = prompt(`Optional officer note before marking "${btn.dataset.status}":`) ?? '';
+        try {
+          const token = localStorage.getItem('lcu_findme_token');
+          const res = await fetch(`${API_URL}/emergencies/admin/${btn.dataset.id}/status`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+            body: JSON.stringify({ status: btn.dataset.status, securityNotes: note })
+          });
+          if (res.ok) {
+            showToast(`Emergency updated to ${btn.dataset.status}.`, 'success');
+            await fetchEmergencies();
+          } else {
+            showToast('Failed to update emergency status.', 'error');
+          }
+        } catch {
+          showToast('Connection error updating emergency.', 'error');
+        }
+      });
+    });
+  }
+
+  document.getElementById('filter-emergencies-status')?.addEventListener('change', renderEmergenciesFeed);
+  document.getElementById('btn-refresh-emergencies')?.addEventListener('click', async () => {
+    await fetchEmergencies();
+    showToast('Emergency dispatch feed refreshed.');
+  });
 
   // ============================================================
   // SECURITY PROPERTY INTAKE MODAL
