@@ -234,16 +234,35 @@ function clearDashboardSnapshots() {
 
 function dismissPageLoaderAfterSplash(startTimestamp) {
   const loader = document.getElementById('report-page-loader');
-  if (!loader) return;
+  if (!loader) return Promise.resolve();
   const elapsed = Date.now() - startTimestamp;
   // Smooth sharp 1.5s total showcase (1260ms hold + 240ms fade-out), capped cleanly so it never hangs
   const waitMs = Math.max(0, 1260 - elapsed);
-  setTimeout(() => {
-    loader.classList.add('fade-out');
+  return new Promise((resolve) => {
     setTimeout(() => {
-      loader.style.display = 'none';
-    }, 240);
-  }, waitMs);
+      loader.classList.add('fade-out');
+      setTimeout(() => {
+        loader.style.display = 'none';
+        resolve();
+      }, 240);
+    }, waitMs);
+  });
+}
+
+function showReportSubmitLoader(subtitle) {
+  const loader = document.getElementById('report-page-loader');
+  if (!loader) return Promise.resolve();
+  const subEl = document.getElementById('report-loader-sub');
+  if (subEl) subEl.textContent = subtitle || 'Submitting Official Report';
+  const fillEl = loader.querySelector('.report-loader-fill');
+  if (fillEl) {
+    fillEl.style.animation = 'none';
+    void fillEl.offsetWidth;
+    fillEl.style.animation = '';
+  }
+  loader.classList.remove('fade-out');
+  loader.style.display = 'flex';
+  return dismissPageLoaderAfterSplash(Date.now());
 }
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -449,12 +468,16 @@ document.addEventListener('DOMContentLoaded', () => {
       reporterMatric: user.matricNumber || user.matric || ''
     };
 
+    const submitLoaderDone = showReportSubmitLoader('Posting Official Report');
     try {
-      const res = await fetch(`${API_URL}/items`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
-        body: JSON.stringify(payload)
-      });
+      const [res] = await Promise.all([
+        fetch(`${API_URL}/items`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+          body: JSON.stringify(payload)
+        }),
+        submitLoaderDone
+      ]);
       const data = await res.json();
 
       if (res.ok) {
@@ -477,12 +500,13 @@ document.addEventListener('DOMContentLoaded', () => {
         } else {
           setTimeout(() => {
             window.location.href = getReturnDestination('my-reports');
-          }, 550);
+          }, 350);
         }
       } else {
         showToast(data.message || 'Failed to submit report.', 'error');
       }
     } catch (err) {
+      await submitLoaderDone;
       console.error('Report submit error:', err);
       showToast('Connection error. Please check your network and try again.', 'error');
     } finally {

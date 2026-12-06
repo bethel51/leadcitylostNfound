@@ -133,6 +133,101 @@
       }
       .btn-emergency-pill:active { transform: scale(0.97); }
 
+      /* Sharp 1.5s Official Logo Loader (Zero hang) */
+      .lcu-emerg-loader {
+        position: fixed;
+        inset: 0;
+        z-index: 10099;
+        background: var(--bg-primary, #ffffff);
+        display: none;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 1rem;
+        padding: 1.5rem;
+        transition: opacity 0.24s ease-out, transform 0.24s ease-out;
+        will-change: opacity, transform;
+      }
+      body.dark-theme .lcu-emerg-loader,
+      [data-theme="dark"] .lcu-emerg-loader {
+        background: #030712;
+      }
+      .lcu-emerg-loader.active { display: flex; opacity: 1; transform: scale(1); }
+      .lcu-emerg-loader.fade-out { opacity: 0; transform: scale(1.02); pointer-events: none; }
+      .lcu-emerg-loader-crest {
+        position: relative;
+        width: 96px;
+        height: 96px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .lcu-emerg-loader-ring {
+        position: absolute;
+        inset: 0;
+        border-radius: 50%;
+        border: 3px solid rgba(220, 38, 38, 0.14);
+        border-top-color: #dc2626;
+        border-right-color: #d4af37;
+        will-change: transform;
+        animation: lcuEmergSpin 0.85s linear infinite;
+      }
+      .lcu-emerg-loader-logo {
+        width: 74px;
+        height: 74px;
+        border-radius: 50%;
+        background: #ffffff;
+        border: 1.5px solid rgba(212, 175, 55, 0.58);
+        box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 8px;
+      }
+      body.dark-theme .lcu-emerg-loader-logo,
+      [data-theme="dark"] .lcu-emerg-loader-logo {
+        background: #0f172a;
+        box-shadow: 0 8px 28px rgba(0, 0, 0, 0.55);
+      }
+      .lcu-emerg-loader-logo img { width: 52px; height: 52px; object-fit: contain; display: block; }
+      .lcu-emerg-loader-title {
+        font-size: 1.12rem;
+        font-weight: 800;
+        color: var(--secondary, #0f3490);
+        letter-spacing: -0.02em;
+      }
+      .lcu-emerg-loader-sub {
+        font-size: 0.72rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 1.4px;
+        color: var(--text-muted, #64748b);
+        margin-top: -0.6rem;
+      }
+      .lcu-emerg-loader-track {
+        width: 180px;
+        height: 4px;
+        border-radius: 999px;
+        background: rgba(220, 38, 38, 0.12);
+        overflow: hidden;
+      }
+      .lcu-emerg-loader-fill {
+        width: 100%;
+        height: 100%;
+        border-radius: 999px;
+        background: linear-gradient(90deg, #dc2626, #d4af37);
+        transform-origin: left center;
+        transform: scaleX(0);
+        will-change: transform;
+        animation: lcuEmergFill 1.25s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      }
+      @keyframes lcuEmergSpin { to { transform: rotate(360deg); } }
+      @keyframes lcuEmergFill { 0% { transform: scaleX(0.08); } 100% { transform: scaleX(1); } }
+      @media (prefers-reduced-motion: reduce) {
+        .lcu-emerg-loader-ring { animation: none; border-color: #dc2626; }
+        .lcu-emerg-loader-fill { animation-duration: 0.01ms; transform: scaleX(1); }
+      }
+
       .emerg-backdrop {
         position: fixed;
         inset: 0;
@@ -796,25 +891,29 @@
       submitBtn.disabled = true;
       submitBtn.textContent = '🚨 Transmitting Alert...';
 
+      const dispatchLoaderDone = showSharpEmergencyLoader('Transmitting Emergency Alert');
       try {
-        const res = await fetch(`${EMERGENCY_API_BASE}/emergencies`, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            Authorization: `Bearer ${token}`
-          },
-          body: JSON.stringify({
-            incidentType: selectedType,
-            alertLevel: isCar ? (medicalNeeded ? 'critical' : 'high') : selectedLevel,
-            vehiclePlateNumber: plateVal,
-            vehicleDescription: vehicleDescVal,
-            location,
-            coordinates: capturedCoords,
-            medicalNeeded,
-            description: document.getElementById('emerg-description').value.trim(),
-            image: capturedImage
-          })
-        });
+        const [res] = await Promise.all([
+          fetch(`${EMERGENCY_API_BASE}/emergencies`, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              Authorization: `Bearer ${token}`
+            },
+            body: JSON.stringify({
+              incidentType: selectedType,
+              alertLevel: isCar ? (medicalNeeded ? 'critical' : 'high') : selectedLevel,
+              vehiclePlateNumber: plateVal,
+              vehicleDescription: vehicleDescVal,
+              location,
+              coordinates: capturedCoords,
+              medicalNeeded,
+              description: document.getElementById('emerg-description').value.trim(),
+              image: capturedImage
+            })
+          }),
+          dispatchLoaderDone
+        ]);
 
         const data = await res.json().catch(() => ({}));
         if (!res.ok) {
@@ -838,6 +937,7 @@
         loadMyEmergencyReports();
         notify('Emergency alert sent to Campus Security!', 'success');
       } catch (err) {
+        await dispatchLoaderDone;
         notify(err.message || 'Connection error sending alert. Call 09037273454 if urgent.', 'error');
       } finally {
         submitBtn.disabled = false;
@@ -848,12 +948,65 @@
     syncConditionalSections();
   }
 
+  /**
+   * Show the sharp official-logo loading state strictly for 1.5s (1260ms hold + 240ms fade, zero hang).
+   */
+  function showSharpEmergencyLoader(subtitle) {
+    injectStyles();
+    let loader = document.getElementById('lcu-emerg-loader');
+    if (!loader) {
+      loader = document.createElement('div');
+      loader.id = 'lcu-emerg-loader';
+      loader.className = 'lcu-emerg-loader';
+      loader.setAttribute('role', 'status');
+      loader.setAttribute('aria-live', 'polite');
+      loader.innerHTML = `
+        <div class="lcu-emerg-loader-crest">
+          <div class="lcu-emerg-loader-ring"></div>
+          <div class="lcu-emerg-loader-logo">
+            <img src="logo.png" alt="LCU FindMe Official Logo">
+          </div>
+        </div>
+        <div class="lcu-emerg-loader-title">LCU FindMe</div>
+        <div class="lcu-emerg-loader-sub" id="lcu-emerg-loader-sub">Preparing Emergency Desk</div>
+        <div class="lcu-emerg-loader-track">
+          <div class="lcu-emerg-loader-fill" id="lcu-emerg-loader-fill"></div>
+        </div>
+      `;
+      document.body.appendChild(loader);
+    }
+
+    const subEl = document.getElementById('lcu-emerg-loader-sub');
+    if (subEl) subEl.textContent = subtitle || 'Preparing Emergency Desk';
+    const fillEl = document.getElementById('lcu-emerg-loader-fill');
+    if (fillEl) {
+      fillEl.style.animation = 'none';
+      void fillEl.offsetWidth;
+      fillEl.style.animation = '';
+    }
+
+    loader.classList.remove('fade-out');
+    loader.classList.add('active');
+
+    return new Promise((resolve) => {
+      setTimeout(() => {
+        loader.classList.add('fade-out');
+        setTimeout(() => {
+          loader.classList.remove('active', 'fade-out');
+          resolve();
+        }, 240);
+      }, 1260);
+    });
+  }
+
   window.openEmergencyModal = function openEmergencyModal(initialTab) {
     buildModalDOM();
     switchEmergencyTab(initialTab === 'history' ? 'history' : 'form');
     syncConditionalSections();
     loadMyEmergencyReports();
-    document.getElementById('lcu-emergency-backdrop').classList.add('active');
+    showSharpEmergencyLoader('Preparing Emergency Desk').then(() => {
+      document.getElementById('lcu-emergency-backdrop')?.classList.add('active');
+    });
   };
 
   window.LCUEmergency = {
