@@ -3208,88 +3208,277 @@ nav a.active-admin::after {
   background: transparent;
 }
 
-/* Progress/Timeline tracker inside item detail modals */
-.status-timeline {
-  display: flex;
-  justify-content: space-between;
-  position: relative;
-  margin: 1.5rem 0 2rem 0;
-  padding: 0 1rem;
+/* ==========================================================================
+   Upgraded Animated Custody & Recovery Progress Stepper (custodyTimeline.js)
+   ========================================================================== */
+.ct-card {
+  background: linear-gradient(145deg, var(--bg-secondary) 0%, var(--card-bg) 60%);
+  border: 1px solid var(--border-color);
+  border-radius: 16px;
+  padding: 1.05rem 1.1rem;
+  margin-bottom: 1.25rem;
+  box-shadow: var(--shadow-sm);
 }
 
-.status-timeline::before {
-  content: '';
+.ct-grid-full {
+  grid-column: 1 / -1;
+  margin-bottom: 0.5rem;
+}
+
+.ct-top-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  flex-wrap: wrap;
+  margin-bottom: 1.15rem;
+}
+
+.ct-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.ct-title-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  background: var(--primary);
+  box-shadow: 0 0 0 4px rgba(26, 86, 219, 0.14);
+}
+
+.ct-title-dot.is-complete {
+  background: #10b981;
+  box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.16);
+}
+
+.ct-title {
+  margin: 0;
+  font-size: 0.96rem;
+  font-weight: 800;
+  color: var(--secondary);
+}
+
+.ct-meta-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.24rem 0.68rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  background: rgba(26, 86, 219, 0.1);
+  color: var(--primary);
+  border: 1px solid rgba(26, 86, 219, 0.2);
+}
+
+.ct-meta-pill.is-complete {
+  background: rgba(16, 185, 129, 0.12);
+  color: #059669;
+  border-color: rgba(16, 185, 129, 0.28);
+}
+
+.ct-stepper {
+  position: relative;
+  margin: 0.25rem 0 1rem;
+}
+
+/* Track spans strictly between center of step 1 and step N */
+.ct-track-bg {
   position: absolute;
-  top: 14px;
-  left: 1.5rem;
-  right: 1.5rem;
-  height: 3px;
-  background-color: var(--border-color);
+  top: 19px;
+  left: var(--ct-edge-inset, 16.666%);
+  right: var(--ct-edge-inset, 16.666%);
+  height: 4px;
+  border-radius: 999px;
+  background: var(--border-color);
+  overflow: hidden;
   z-index: 1;
 }
 
-.timeline-progress-bar {
-  position: absolute;
-  top: 14px;
-  left: 1.5rem;
-  height: 3px;
-  background-color: var(--success);
-  z-index: 2;
-  transition: width 0.4s ease;
+.ct-track-fill {
+  width: 100%;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #10b981 0%, #1a56db 100%);
+  transform-origin: left center;
+  will-change: transform;
 }
 
-.timeline-step {
+.ct-track-fill.is-complete {
+  background: linear-gradient(90deg, #10b981 0%, #059669 100%);
+}
+
+.ct-steps-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  position: relative;
+  z-index: 2;
+}
+
+.ct-step {
+  flex: 1;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
-  position: relative;
-  z-index: 3;
-  flex: 1;
-  text-align: center;
+  gap: 0.45rem;
+  background: none;
+  border: none;
+  padding: 0 4px;
+  font-family: inherit;
+  cursor: pointer;
+  opacity: 0;
+  transform: translateY(6px) scale(0.92);
+  transition: opacity 0.36s cubic-bezier(0.22, 1, 0.36, 1), transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.timeline-node {
-  width: 30px;
-  height: 30px;
-  border-radius: 50%;
-  background-color: var(--card-bg);
-  border: 3px solid var(--border-color);
+.ct-step.is-entered {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+.ct-node-wrap {
+  position: relative;
+  width: 40px;
+  height: 40px;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 0.8rem;
-  font-weight: 700;
-  color: var(--text-light);
-  margin-bottom: 0.5rem;
-  transition: var(--transition-smooth);
 }
 
-.timeline-step.completed .timeline-node {
-  background-color: var(--success-bg);
-  border-color: var(--success);
-  color: var(--success);
+.ct-beacon {
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  background: rgba(26, 86, 219, 0.22);
+  animation: ctPulseBeacon 1.9s ease-out infinite;
+  z-index: 1;
 }
 
-.timeline-step.active .timeline-node {
-  background-color: var(--primary-light);
-  border-color: var(--primary);
-  color: var(--primary);
-  box-shadow: 0 0 0 4px var(--primary-light);
+@keyframes ctPulseBeacon {
+  0% { transform: scale(0.88); opacity: 0.85; }
+  70% { transform: scale(1.26); opacity: 0; }
+  100% { transform: scale(1.26); opacity: 0; }
 }
 
-.timeline-label {
-  font-size: 0.75rem;
+/* Solid opaque circle surfaces so track lines never bleed through */
+.ct-node {
+  position: relative;
+  z-index: 2;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background-color: #ffffff;
+  border: 2.5px solid #cbd5e1;
+  color: #64748b;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+  transition: transform 0.2s ease, border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+}
+
+body.dark-theme .ct-node {
+  background-color: #0f172a;
+  border-color: #334155;
+  color: #94a3b8;
+}
+
+.ct-step:hover .ct-node,
+.ct-step.is-selected .ct-node {
+  transform: scale(1.08);
+}
+
+.ct-step.completed .ct-node {
+  background-color: #10b981;
+  border-color: #10b981;
+  color: #ffffff;
+  box-shadow: 0 6px 14px rgba(16, 185, 129, 0.26);
+}
+
+.ct-step.active .ct-node {
+  background-color: #eff6ff;
+  border-color: #1a56db;
+  color: #1a56db;
+  box-shadow: 0 0 0 4px rgba(26, 86, 219, 0.14);
+}
+
+body.dark-theme .ct-step.active .ct-node {
+  background-color: #172554;
+  border-color: #60a5fa;
+  color: #93c5fd;
+}
+
+.ct-label {
+  font-size: 0.74rem;
   font-weight: 600;
+  color: var(--text-muted);
+  text-align: center;
+  line-height: 1.25;
+}
+
+.ct-step.completed .ct-label {
+  color: #059669;
+  font-weight: 700;
+}
+
+body.dark-theme .ct-step.completed .ct-label {
+  color: #34d399;
+}
+
+.ct-step.active .ct-label {
+  color: var(--primary);
+  font-weight: 800;
+}
+
+.ct-detail-banner {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  flex-wrap: wrap;
+  padding: 0.65rem 0.8rem;
+  border-radius: 12px;
+  background: var(--card-bg);
+  border: 1px solid var(--border-color);
+  font-size: 0.78rem;
+  line-height: 1.45;
   color: var(--text-muted);
 }
 
-.timeline-step.completed .timeline-label {
-  color: var(--success);
+.ct-detail-banner.ct-banner-pulse {
+  animation: ctBannerPop 0.35s ease;
 }
 
-.timeline-step.active .timeline-label {
+@keyframes ctBannerPop {
+  0% { transform: translateY(3px); opacity: 0.7; }
+  100% { transform: translateY(0); opacity: 1; }
+}
+
+.ct-detail-step-pill {
+  font-size: 0.68rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--primary-light);
   color: var(--primary);
-  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.ct-detail-text {
+  color: var(--text-dark);
+  font-weight: 500;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ct-beacon { animation: none; display: none; }
+  .ct-step { transition: none; opacity: 1; transform: none; }
 }
 
 /* ==========================================================================

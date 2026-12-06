@@ -236,34 +236,10 @@ function renderFullItemPage(item, allItems, myClaim, currentUser, token, fromVie
     ? `<img src="${item.image}" alt="${escapeHtml(item.title)}" id="full-item-photo" title="Tap to zoom image">`
     : `<div class="placeholder-illustration" style="padding:3rem;">${categoryIcons[item.category] || categoryIcons.other}<div class="placeholder-text" style="font-size:1.05rem;margin-top:0.65rem;">${escapeHtml(item.category)}</div></div>`;
 
-  // Timeline
-  let timelineHTML = '';
-  if (isFound) {
-    const hasClaims = Boolean(myClaim) || (item.claimsCount && item.claimsCount > 0) || (item.verificationClaims && item.verificationClaims.length > 0);
-    let step2 = isReturned ? 'completed' : (hasClaims ? 'completed' : 'active');
-    let step3 = isReturned ? 'completed' : (hasClaims ? 'active' : '');
-    let step4 = isReturned ? 'completed' : '';
-    let pct = isReturned ? '100%' : (hasClaims ? '66%' : '33%');
-    timelineHTML = `
-      <div class="status-timeline" style="margin-bottom: 1.25rem;">
-        <div class="timeline-progress-bar" style="width: ${pct}"></div>
-        <div class="timeline-step completed"><div class="timeline-node">1</div><div class="timeline-label">Reported</div></div>
-        <div class="timeline-step ${step2}"><div class="timeline-node">2</div><div class="timeline-label">In Custody</div></div>
-        <div class="timeline-step ${step3}"><div class="timeline-node">3</div><div class="timeline-label">Verification</div></div>
-        <div class="timeline-step ${step4}"><div class="timeline-node">4</div><div class="timeline-label">Returned</div></div>
-      </div>`;
-  } else {
-    let step2 = isReturned ? 'completed' : 'active';
-    let step3 = isReturned ? 'completed' : '';
-    let pct = isReturned ? '100%' : '50%';
-    timelineHTML = `
-      <div class="status-timeline" style="margin-bottom: 1.25rem;">
-        <div class="timeline-progress-bar" style="width: ${pct}"></div>
-        <div class="timeline-step completed"><div class="timeline-node">1</div><div class="timeline-label">Reported</div></div>
-        <div class="timeline-step ${step2}"><div class="timeline-node">2</div><div class="timeline-label">Matching</div></div>
-        <div class="timeline-step ${step3}"><div class="timeline-node">3</div><div class="timeline-label">Returned</div></div>
-      </div>`;
-  }
+  // Upgraded JS-animated Custody & Recovery Progress Stepper
+  const timelineHTML = window.LCUCustodyTimeline
+    ? window.LCUCustodyTimeline.buildHTML(item, myClaim)
+    : '';
 
   // Action / Verification Box
   let actionSection = '';
@@ -426,8 +402,7 @@ function renderFullItemPage(item, allItems, myClaim, currentUser, token, fromVie
 
       <!-- Right Column: Timeline, Verification & Claim, QR Tag -->
       <div class="item-side-stack">
-        <div class="item-panel-card" style="padding: 1.35rem;">
-          <h3 style="margin: 0 0 0.85rem 0; font-size: 1rem; color: var(--secondary);">Custody &amp; Recovery Progress</h3>
+        <div class="item-panel-card" style="padding: 1.25rem;">
           ${timelineHTML}
           ${actionSection}
         </div>
@@ -457,6 +432,7 @@ function renderFullItemPage(item, allItems, myClaim, currentUser, token, fromVie
 
   document.getElementById('item-loading-state').style.display = 'none';
   container.style.display = 'block';
+  window.LCUCustodyTimeline?.animate(container);
 
   // Lightbox click
   const photoEl = document.getElementById('full-item-photo');

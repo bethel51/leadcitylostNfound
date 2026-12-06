@@ -1224,81 +1224,10 @@ function openDetailModal(itemId) {
     </div>`;
   }
 
-  let timelineHTML = '';
-  if (item.type === 'found') {
-    const isReturned = item.status === 'returned';
-    const hasClaims = Boolean(myClaim) || (item.claimsCount && item.claimsCount > 0) || (item.verificationClaims && item.verificationClaims.length > 0);
-
-    let step1Class = 'completed';
-    let step2Class = isReturned ? 'completed' : 'active';
-    let step3Class = isReturned ? 'completed' : (hasClaims ? 'active' : '');
-    let step4Class = isReturned ? 'completed' : '';
-
-    let progressWidth = '33%';
-    if (isReturned) {
-      step2Class = 'completed';
-      step3Class = 'completed';
-      step4Class = 'completed';
-      progressWidth = '100%';
-    } else if (hasClaims) {
-      step2Class = 'completed';
-      step3Class = 'active';
-      progressWidth = '66%';
-    }
-
-    timelineHTML = `
-      <div class="status-timeline" style="grid-column: 1 / -1;">
-        <div class="timeline-progress-bar" style="width: ${progressWidth}"></div>
-        <div class="timeline-step ${step1Class}">
-          <div class="timeline-node">1</div>
-          <div class="timeline-label">Reported</div>
-        </div>
-        <div class="timeline-step ${step2Class}">
-          <div class="timeline-node">2</div>
-          <div class="timeline-label">In Custody</div>
-        </div>
-        <div class="timeline-step ${step3Class}">
-          <div class="timeline-node">3</div>
-          <div class="timeline-label">Verification</div>
-        </div>
-        <div class="timeline-step ${step4Class}">
-          <div class="timeline-node">4</div>
-          <div class="timeline-label">Returned</div>
-        </div>
-      </div>
-    `;
-  } else {
-    const isReturned = item.status === 'returned';
-
-    let step1Class = 'completed';
-    let step2Class = isReturned ? 'completed' : 'active';
-    let step3Class = isReturned ? 'completed' : '';
-
-    let progressWidth = '50%';
-    if (isReturned) {
-      step2Class = 'completed';
-      step3Class = 'completed';
-      progressWidth = '100%';
-    }
-
-    timelineHTML = `
-      <div class="status-timeline" style="grid-column: 1 / -1;">
-        <div class="timeline-progress-bar" style="width: ${progressWidth}"></div>
-        <div class="timeline-step ${step1Class}">
-          <div class="timeline-node">1</div>
-          <div class="timeline-label">Reported</div>
-        </div>
-        <div class="timeline-step ${step2Class}">
-          <div class="timeline-node">2</div>
-          <div class="timeline-label">Matching</div>
-        </div>
-        <div class="timeline-step ${step3Class}">
-          <div class="timeline-node">3</div>
-          <div class="timeline-label">Returned</div>
-        </div>
-      </div>
-    `;
-  }
+  // Upgraded JS-animated Custody & Recovery Progress Stepper
+  const timelineHTML = window.LCUCustodyTimeline
+    ? window.LCUCustodyTimeline.buildHTML(item, myClaim, { fullWidthGrid: true })
+    : '';
 
   detailBody.innerHTML = `
     <div class="detail-layout">
@@ -1331,6 +1260,7 @@ function openDetailModal(itemId) {
     </div>`;
 
   toggleModal('modal-detail', true);
+  window.LCUCustodyTimeline?.animate(detailBody);
 
   // Download Verification Pass for existing claim
   const btnDownloadPass = document.getElementById('btn-download-my-pass');
