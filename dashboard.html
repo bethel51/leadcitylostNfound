@@ -16,7 +16,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300..800;1,300..800&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=3.9">
+  <link rel="stylesheet" href="style.css?v=4.1">
   <link rel="stylesheet" href="dashboard.css?v=3.7">
 </head>
 <body class="db-body">
@@ -379,11 +379,11 @@
         <div style="display:flex; align-items:center; gap:0.75rem; flex-wrap: wrap;">
           <button class="btn btn-secondary" id="btn-export-history" style="padding: 0.5rem 1rem; font-size: 0.85rem; gap: 0.4rem; display: flex; align-items: center;">
             <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
-            Download History
+            Download A4 PDF
           </button>
           <button class="btn btn-secondary" id="btn-export-csv" style="padding: 0.5rem 1rem; font-size: 0.85rem; gap: 0.4rem; display: flex; align-items: center;">
-            <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
-            CSV Export
+            <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+            Download Word (.doc)
           </button>
           <button class="btn db-report-cta" id="btn-report-my-reports">
             <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
@@ -1303,7 +1303,8 @@
   <!-- Interswitch Webpay Inline Script -->
   <script src="https://newwebpay.interswitchng.com/inline-checkout.js"></script>
   <script src="qrGenerator.js"></script>
+  <script src="historyExport.js?v=1.0"></script>
   <script src="chat.js?v=1.1"></script>
-  <script src="dashboard.js?v=3.8"></script>
+  <script src="dashboard.js?v=3.9"></script>
 </body>
 </html>

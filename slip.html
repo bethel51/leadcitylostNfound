@@ -13,7 +13,7 @@
   <link
     href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300..800;1,300..800&family=Outfit:wght@500;600;700;800&display=swap"
     rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=3.9">
+  <link rel="stylesheet" href="style.css?v=4.1">
   <style>
     body {
       background-color: var(--bg-secondary);
@@ -170,6 +170,39 @@
         padding: 1.15rem 1rem;
       }
     }
+
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 16mm;
+      }
+      body {
+        display: block !important;
+        background: #ffffff !important;
+        padding: 0 !important;
+        min-height: auto !important;
+      }
+      .slip-container {
+        max-width: 100% !important;
+        width: 100% !important;
+        box-shadow: none !important;
+        border: none !important;
+        padding: 0 !important;
+        animation: none !important;
+      }
+      .slip-ticket {
+        background: #ffffff !important;
+        border: 2px dashed #1e293b !important;
+        padding: 1.5rem !important;
+      }
+      .credentials-box {
+        background: #f8fafc !important;
+        border: 1px solid #cbd5e1 !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+    }
   </style>
 </head>
 
@@ -200,6 +233,7 @@
     <div id="slip-content" style="display: none;">
       <div class="slip-ticket">
         <div class="ticket-header">
+          <img src="logo.png" alt="LCU Logo" style="width:46px;height:46px;object-fit:contain;margin-bottom:0.45rem;">
           <h2>LCU FINDME</h2>
           <p>Security Tag Verification</p>
         </div>
@@ -257,12 +291,11 @@
           <div
             style="font-size: 0.78rem; font-weight: 700; color: var(--text-light); text-transform: uppercase; letter-spacing: 1px;">
             Lead City University</div>
-          <div style="font-size: 0.7rem; color: var(--text-muted); margin-top: 0.25rem;">Campus Security Division •
-            Verification Record</div>
+          <div style="font-size: 0.7rem; color: var(--text-muted); margin-top: 0.25rem;">SAT Office: Sports Complex (close to Senate Building) &bull; WhatsApp: 09037273454</div>
         </div>
       </div>
 
-      <div style="display: flex; gap: 0.75rem; margin-top: 1.5rem;">
+      <div class="no-print" style="display: flex; gap: 0.75rem; margin-top: 1.5rem;">
         <button class="btn btn-primary" id="btn-print"
           style="flex: 1; justify-content: center; padding: 0.75rem; font-weight: 600;">
           🖨️ Print Slip

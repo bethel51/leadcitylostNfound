@@ -12,7 +12,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300..800;1,300..800&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=3.9">
+  <link rel="stylesheet" href="style.css?v=4.1">
   <link rel="stylesheet" href="dashboard.css?v=3.7">
   <style>
     /* =====================================================
@@ -1100,7 +1100,8 @@
           <p class="db-view-sub">Track items you logged on behalf of yourself or your office/faculty.</p>
         </div>
         <div style="display:flex;gap:0.6rem;flex-wrap:wrap;">
-          <button class="btn btn-secondary" id="btn-staff-export-csv" style="padding:0.5rem 0.9rem;font-size:0.84rem;">📥 Export CSV</button>
+          <button class="btn btn-secondary" id="btn-staff-export-pdf" style="padding:0.5rem 0.9rem;font-size:0.84rem;">📄 Download A4 PDF</button>
+          <button class="btn btn-secondary" id="btn-staff-export-csv" style="padding:0.5rem 0.9rem;font-size:0.84rem;">📝 Word (.doc)</button>
           <button class="btn btn-primary" id="btn-staff-new-report">➕ Report New Item</button>
         </div>
       </div>
@@ -1284,7 +1285,8 @@
     <div class="toast-content" id="toast-message">Action completed successfully!</div>
   </div>
 
+  <script src="historyExport.js?v=1.0"></script>
   <script src="chat.js?v=1.1"></script>
-  <script src="staff.js?v=1.4"></script>
+  <script src="staff.js?v=1.5"></script>
 </body>
 </html>

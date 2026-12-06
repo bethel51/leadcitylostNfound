@@ -1565,7 +1565,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
   if (btnPrintSlip) {
     btnPrintSlip.addEventListener('click', () => {
+      document.body.classList.add('print-mode-handover');
+      const cleanup = () => document.body.classList.remove('print-mode-handover');
+      window.addEventListener('afterprint', cleanup, { once: true });
       window.print();
+      setTimeout(cleanup, 1500);
     });
   }
 

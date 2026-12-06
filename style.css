@@ -1519,29 +1519,71 @@ footer {
   color: var(--secondary);
 }
 
-/* Print Specific Rules for QR Tag Labels */
+/* Universal Clean A4 Print Layout */
+@page {
+  size: A4 portrait;
+  margin: 14mm;
+}
+
 @media print {
-  body * {
-    visibility: hidden;
-  }
-
-  #print-label-area,
-  #print-label-area * {
-    visibility: visible;
-  }
-
-  #print-label-area {
-    position: absolute;
-    left: 0;
-    top: 0;
-    width: 100% !important;
-    border: 3px solid #000000 !important;
-    box-shadow: none !important;
+  html,
+  body,
+  body.dark-theme {
+    background: #ffffff !important;
+    color: #0f172a !important;
+    min-height: auto !important;
+    height: auto !important;
+    padding: 0 !important;
     margin: 0 !important;
-    padding: 2cm !important;
+    overflow: visible !important;
   }
 
-  /* Force system background/printing values */
+  header,
+  nav,
+  aside.db-sidebar,
+  .db-mobile-bottom-nav,
+  .staff-tabs-strip,
+  .staff-header,
+  .item-page-topbar,
+  .report-topbar,
+  .db-notif-backdrop,
+  .db-notif-panel-drawer,
+  .db-overlay,
+  .db-top-loader,
+  .report-page-loader,
+  .toast,
+  .pwa-install-banner,
+  .theme-toggle-btn,
+  .no-print,
+  .modal-backdrop:not(.active) {
+    display: none !important;
+  }
+
+  .db-main {
+    margin-left: 0 !important;
+    padding: 0 !important;
+    width: 100% !important;
+  }
+
+  .staff-container,
+  .item-page-main,
+  .report-main {
+    max-width: 100% !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+  .item-card,
+  .db-card,
+  .staff-panel,
+  .staff-kpi-tile,
+  .item-panel-card,
+  .report-card {
+    box-shadow: none !important;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
   * {
     -webkit-print-color-adjust: exact !important;
     print-color-adjust: exact !important;
@@ -4820,28 +4862,28 @@ header.admin-header nav.admin-subnav a.active {
 }
 
 @media print {
-  body * {
+  body.print-mode-handover * {
     visibility: hidden;
   }
 
-  .handover-slip-wrapper,
-  .handover-slip-wrapper * {
+  body.print-mode-handover .modal-backdrop.active {
+    position: static !important;
+    display: block !important;
+    background: none !important;
+  }
+
+  body.print-mode-handover .handover-slip-wrapper,
+  body.print-mode-handover .handover-slip-wrapper * {
     visibility: visible;
   }
 
-  .handover-slip-wrapper {
-    position: absolute;
-    left: 0;
-    top: 0;
+  body.print-mode-handover .handover-slip-wrapper {
+    position: static !important;
     width: 100%;
     max-width: 100%;
-    border: none;
-    box-shadow: none;
-    padding: 2rem;
-  }
-
-  .no-print {
-    display: none !important;
+    border: 2px solid #0f172a !important;
+    box-shadow: none !important;
+    padding: 1.5rem;
   }
 }
 

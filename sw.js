@@ -3,7 +3,7 @@
    Fast caching, offline support, and app shell resilience.
    ===================================================== */
 
-const CACHE_NAME = 'lcu-findme-cache-v3.4';
+const CACHE_NAME = 'lcu-findme-cache-v3.6';
 const STATIC_ASSETS = [
   './',
   './index.html',
@@ -17,6 +17,7 @@ const STATIC_ASSETS = [
   './dashboard.css',
   './app.js',
   './chat.js',
+  './historyExport.js',
   './dashboard.js',
   './staff.js',
   './report.js',
@@ -67,13 +68,13 @@ self.addEventListener('fetch', (event) => {
     event.respondWith(
       fetch(req).catch(() => {
         return new Response(
-          JSON.stringify({ 
+          JSON.stringify({
             message: 'You are currently offline. Please check your network connection.',
-            offline: true 
+            offline: true
           }),
-          { 
+          {
             headers: { 'Content-Type': 'application/json' },
-            status: 503 
+            status: 503
           }
         );
       })
@@ -117,7 +118,7 @@ self.addEventListener('fetch', (event) => {
               cache.put(req, networkResponse.clone());
             });
           }
-        }).catch(() => {});
+        }).catch(() => { });
         return cachedResponse;
       }
 

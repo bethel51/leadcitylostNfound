@@ -487,8 +487,8 @@ function renderFullItemPage(item, allItems, myClaim, currentUser, token, fromVie
       const pw = window.open('', '_blank');
       if (!pw) { showToast('Please allow popups to print.', 'warning'); return; }
       pw.document.write(`<html><head><title>Print Security Bin Tag</title>
-        <style>body{font-family:'Plus Jakarta Sans',sans-serif;display:flex;justify-content:center;align-items:center;min-height:90vh;margin:0;}
-        #lbl{border:2px solid #0f172a;padding:1.5rem;border-radius:8px;color:#0f172a;width:380px;}
+        <style>@page{size:A4 portrait;margin:15mm;}body{font-family:'Plus Jakarta Sans',sans-serif;display:flex;justify-content:center;align-items:center;min-height:90vh;margin:0;background:#fff;}
+        #lbl{border:2px solid #0f172a;padding:1.5rem;border-radius:8px;color:#0f172a;width:380px;max-width:100%;}
         h2{font-size:1.25rem;border-bottom:2px solid #0f172a;padding-bottom:.5rem;margin:0 0 .75rem;display:flex;justify-content:space-between;}</style></head>
         <body><div id="lbl"><h2><span>LCU FindMe</span><span style="font-size:.85rem;font-weight:normal;align-self:center">SECURE LABEL</span></h2>
         <div style="display:flex;gap:1.5rem;align-items:center;">
@@ -499,7 +499,7 @@ function renderFullItemPage(item, allItems, myClaim, currentUser, token, fromVie
         <div>Category: ${escapeHtml(item.category)}</div>
         <div>Location: ${escapeHtml(item.location)}</div>
         </div></div></div>
-        <script>window.onload=function(){window.print();setTimeout(()=>window.close(),500)}<\/script></body></html>`);
+        <script>window.onafterprint=function(){window.close()};window.onload=function(){window.print();}<\/script></body></html>`);
       pw.document.close();
     });
   }

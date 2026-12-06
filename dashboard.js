@@ -1087,8 +1087,8 @@ function setupDetailModal() {
       const qrImg = qrCanvas.toDataURL('image/png');
       const pw = window.open('', '_blank');
       pw.document.write(`<html><head><title>Print Secure Bin Tag</title>
-        <style>body{font-family:Inter,sans-serif;display:flex;justify-content:center;align-items:center;min-height:90vh;margin:0;}
-        #lbl{border:2px solid #0f172a;padding:1.5rem;border-radius:8px;color:#0f172a;width:380px;}
+        <style>@page{size:A4 portrait;margin:15mm;}body{font-family:Inter,system-ui,sans-serif;display:flex;justify-content:center;align-items:center;min-height:90vh;margin:0;background:#fff;}
+        #lbl{border:2px solid #0f172a;padding:1.5rem;border-radius:8px;color:#0f172a;width:380px;max-width:100%;}
         h2{font-size:1.25rem;border-bottom:2px solid #0f172a;padding-bottom:.5rem;margin:0 0 .75rem;display:flex;justify-content:space-between;}</style></head>
         <body><div id="lbl"><h2><span>LCU FindMe</span><span style="font-size:.85rem;font-weight:normal;align-self:center">SECURE LABEL</span></h2>
         <div style="display:flex;gap:1.5rem;align-items:center;">
@@ -1100,7 +1100,7 @@ function setupDetailModal() {
         <div style="word-break:break-word;">Location: ${document.getElementById('qr-label-location').textContent}</div>
         <div style="margin-top:.5rem;font-weight:bold;border:1px dashed #0f172a;padding:.3rem .5rem;text-align:center;border-radius:4px">Bin Tag Required</div>
         </div></div></div>
-        <script>window.onload=function(){window.print();setTimeout(()=>window.close(),500)}<\/script>
+        <script>window.onafterprint=function(){window.close()};window.onload=function(){window.print();}<\/script>
         </body></html>`);
       pw.document.close();
     });
@@ -2656,7 +2656,7 @@ function setupNotifications() {
   setInterval(fetchNotificationsFromServer, 15000);
 }
 
-function downloadReportHistory() {
+async function downloadReportHistory() {
   if (!isUserActivated()) {
     showToast('Account activation required to download report history.', 'warning');
     openActivationPaymentModal();
@@ -2666,158 +2666,39 @@ function downloadReportHistory() {
     showToast('You have no report history to download yet.', 'warning');
     return;
   }
-  const u = state.currentUser || {};
-  const userName = u.name || 'Student';
-  const userMatric = u.matricNumber || u.matric || 'N/A';
-  const userEmail = u.email || 'N/A';
-  const now = new Date();
-  const exportTime = `${now.toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' })} at ${now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
-
-  const reportRows = state.myItems.map((item, idx) => {
-    const itemDate = formatDate(item.date);
-    const itemTime = item.time ? ` at ${item.time}` : '';
-    const statusBadge = item.status === 'returned'
-      ? '<span style="color:#10b981;font-weight:bold;">Returned</span>'
-      : '<span style="color:#f59e0b;font-weight:bold;">Active / Pending</span>';
-    return `
-      <tr style="border-bottom: 1px solid #e2e8f0;">
-        <td style="padding: 10px; font-size: 13px;">${idx + 1}</td>
-        <td style="padding: 10px; font-size: 13px;"><strong>${item.title || 'Untitled'}</strong><br><span style="color:#64748b;font-size:11px;">Category: ${item.category || 'Other'}</span></td>
-        <td style="padding: 10px; font-size: 13px; text-transform: capitalize;">${item.type || 'found'}</td>
-        <td style="padding: 10px; font-size: 13px;">📍 ${item.location || 'Campus'}</td>
-        <td style="padding: 10px; font-size: 13px;">📅 ${itemDate}${itemTime}</td>
-        <td style="padding: 10px; font-size: 13px;">${statusBadge}</td>
-        <td style="padding: 10px; font-size: 12px; font-family: monospace;">#${(item._id || item.id || 'LCU-REP').slice(-6).toUpperCase()}</td>
-      </tr>
-    `;
-  }).join('');
-
-  const printWindow = window.open('', '_blank', 'width=900,height=750');
-  if (!printWindow) {
-    showToast('Please allow popups to download report history.', 'warning');
+  if (!window.LCUHistoryExport) {
+    showToast('Document exporter is loading. Please try again.', 'warning');
     return;
   }
-  printWindow.document.write(`
-    <!DOCTYPE html>
-    <html>
-    <head>
-      <title>LCU Lost & Found - Report History Slip</title>
-      <style>
-        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
-        body { font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif; color: #0f172a; margin: 0; padding: 40px; background: #fff; letter-spacing: -0.01em; -webkit-font-smoothing: antialiased; }
-        .header { display: flex; align-items: center; justify-content: space-between; border-bottom: 3px solid #1a56db; padding-bottom: 20px; margin-bottom: 30px; }
-        .header-logo { display: flex; align-items: center; gap: 15px; }
-        .header-logo img { width: 65px; height: 65px; object-fit: contain; }
-        .header-title { font-size: 22px; font-weight: 800; color: #1a56db; margin: 0; }
-        .header-sub { font-size: 13px; color: #64748b; margin: 4px 0 0 0; font-weight: 600; }
-        .meta-box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 18px; margin-bottom: 30px; display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
-        .meta-item { font-size: 13px; }
-        .meta-item label { color: #64748b; font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; display: block; font-weight: 700; margin-bottom: 3px; }
-        .meta-item span { font-weight: 700; color: #0f172a; font-size: 14px; }
-        table { width: 100%; border-collapse: collapse; margin-bottom: 30px; }
-        th { background: #1a56db; color: #ffffff; font-size: 12px; font-weight: 700; text-transform: uppercase; text-align: left; padding: 12px 10px; }
-        .footer { text-align: center; font-size: 12px; color: #94a3b8; border-top: 1px solid #e2e8f0; padding-top: 20px; margin-top: 40px; }
-        @media print {
-          body { padding: 20px; }
-          .no-print { display: none !important; }
-        }
-      </style>
-    </head>
-    <body>
-      <div class="no-print" style="margin-bottom: 20px; display: flex; gap: 10px; justify-content: flex-end;">
-        <button onclick="window.print()" style="background: #1a56db; color: white; border: none; padding: 10px 20px; border-radius: 8px; font-weight: bold; cursor: pointer;">🖨️ Print / Save as PDF</button>
-        <button onclick="window.close()" style="background: #e2e8f0; color: #475569; border: none; padding: 10px 20px; border-radius: 8px; font-weight: bold; cursor: pointer;">Close</button>
-      </div>
-
-      <div class="header">
-        <div class="header-logo">
-          <img src="logo.png" onerror="this.style.display='none'" />
-          <div>
-            <h1 class="header-title">LEAD CITY UNIVERSITY</h1>
-            <p class="header-sub">Official Lost & Found Student Report History</p>
-          </div>
-        </div>
-        <div style="text-align: right;">
-          <div style="font-size: 11px; color: #64748b; font-weight: bold;">DOCUMENT TYPE</div>
-          <div style="font-size: 14px; font-weight: 800; color: #1a56db;">VERIFIED STUDENT REPORT</div>
-        </div>
-      </div>
-
-      <div class="meta-box">
-        <div class="meta-item"><label>Student Name</label><span>${userName}</span></div>
-        <div class="meta-item"><label>Matric / Staff ID</label><span>${userMatric}</span></div>
-        <div class="meta-item"><label>Contact Email</label><span>${userEmail}</span></div>
-        <div class="meta-item"><label>Date & Time Generated</label><span>${exportTime}</span></div>
-      </div>
-
-      <h3 style="font-size: 16px; margin-bottom: 12px; color: #1a56db;">Submitted Reports (${state.myItems.length})</h3>
-      <table>
-        <thead>
-          <tr>
-            <th>#</th>
-            <th>Item & Category</th>
-            <th>Type</th>
-            <th>Location</th>
-            <th>Date & Time</th>
-            <th>Status</th>
-            <th>Ref Code</th>
-          </tr>
-        </thead>
-        <tbody>
-          ${reportRows}
-        </tbody>
-      </table>
-
-      <div class="footer">
-        <p>Official Record • LCU Lost & Found Item Verification System • Generated from Student Dashboard</p>
-      </div>
-
-      <script>
-        window.onload = function() {
-          setTimeout(function() { window.print(); }, 500);
-        };
-      </script>
-    </body>
-    </html>
-  `);
-  printWindow.document.close();
+  showToast('Generating A4 PDF report...', 'info');
+  await window.LCUHistoryExport.downloadA4PDF({
+    items: state.myItems,
+    user: state.currentUser || {},
+    portal: 'student'
+  });
+  showToast('A4 PDF report downloaded!', 'success');
 }
 
-function exportReportHistoryCSV() {
+async function exportReportHistoryCSV() {
   if (!isUserActivated()) {
-    showToast('Account activation required to export report history.', 'warning');
+    showToast('Account activation required to download report history.', 'warning');
     openActivationPaymentModal();
     return;
   }
   if (!state.myItems || state.myItems.length === 0) {
-    showToast('You have no report history to export yet.', 'warning');
+    showToast('You have no report history to download yet.', 'warning');
     return;
   }
-  const headers = ['#', 'Reference Code', 'Title', 'Type', 'Category', 'Location', 'Date', 'Time', 'Status', 'Reporter Name'];
-  const rows = state.myItems.map((item, idx) => [
-    idx + 1,
-    `"${item._id || item.id || ''}"`,
-    `"${(item.title || '').replace(/"/g, '""')}"`,
-    `"${item.type || 'found'}"`,
-    `"${item.category || 'other'}"`,
-    `"${(item.location || '').replace(/"/g, '""')}"`,
-    `"${formatDate(item.date)}"`,
-    `"${item.time || 'N/A'}"`,
-    `"${item.status || 'active'}"`,
-    `"${(item.reporterName || '').replace(/"/g, '""')}"`
-  ]);
-
-  const csvContent = [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
-  const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement('a');
-  link.setAttribute('href', url);
-  link.setAttribute('download', `LCU_Lost_Found_Reports_${new Date().toISOString().split('T')[0]}.csv`);
-  document.body.appendChild(link);
-  link.click();
-  document.body.removeChild(link);
-  URL.revokeObjectURL(url);
-  showToast('CSV History downloaded successfully.');
+  if (!window.LCUHistoryExport) {
+    showToast('Document exporter is loading. Please try again.', 'warning');
+    return;
+  }
+  await window.LCUHistoryExport.downloadWordDoc({
+    items: state.myItems,
+    user: state.currentUser || {},
+    portal: 'student'
+  });
+  showToast('MS Word (.doc) report downloaded!', 'success');
 }
 
 // Render notifications on load

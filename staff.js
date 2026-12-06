@@ -241,6 +241,7 @@ function setupTabs() {
     });
   });
 
+  document.getElementById('btn-staff-export-pdf')?.addEventListener('click', exportStaffPDF);
   document.getElementById('btn-staff-export-csv')?.addEventListener('click', exportStaffCSV);
 }
 
@@ -807,23 +808,37 @@ function renderStaffNotifications() {
   `).join('');
 }
 
-function exportStaffCSV() {
+async function exportStaffPDF() {
+  if (!staffState.myItems.length) {
+    showToast('No staff reports to download yet.', 'warning');
+    return;
+  }
+  if (!window.LCUHistoryExport) {
+    showToast('Document exporter is loading. Please try again.', 'warning');
+    return;
+  }
+  showToast('Generating A4 PDF report...', 'info');
+  await window.LCUHistoryExport.downloadA4PDF({
+    items: staffState.myItems,
+    user: staffState.user || {},
+    portal: 'staff'
+  });
+  showToast('Staff A4 PDF report downloaded!');
+}
+
+async function exportStaffCSV() {
   if (!staffState.myItems.length) {
     showToast('No staff reports to export yet.', 'warning');
     return;
   }
-  const headers = ['#', 'ID', 'Title', 'Type', 'Category', 'Location', 'Date', 'Status'];
-  const rows = staffState.myItems.map((i, idx) => [
-    idx + 1, i._id, i.title, i.type, i.category, i.location, formatDate(i.date), i.status
-  ].map(v => `"${String(v || '').replace(/"/g, '""')}"`).join(','));
-  const blob = new Blob([[headers.join(','), ...rows].join('\n')], { type: 'text/csv;charset=utf-8;' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = `LCU_Staff_Reports_${new Date().toISOString().split('T')[0]}.csv`;
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
-  URL.revokeObjectURL(url);
-  showToast('Staff reports CSV downloaded!');
+  if (!window.LCUHistoryExport) {
+    showToast('Document exporter is loading. Please try again.', 'warning');
+    return;
+  }
+  await window.LCUHistoryExport.downloadWordDoc({
+    items: staffState.myItems,
+    user: staffState.user || {},
+    portal: 'staff'
+  });
+  showToast('Staff MS Word (.doc) report downloaded!');
 }
