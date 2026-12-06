@@ -1518,11 +1518,19 @@ document.addEventListener('DOMContentLoaded', () => {
   function renderEmergenciesFeed() {
     const container = document.getElementById('emergencies-feed-container');
     if (!container) return;
-    const filterVal = document.getElementById('filter-emergencies-status')?.value || 'all';
-    const list = filterVal === 'all' ? adminEmergencies : adminEmergencies.filter(r => r.status === filterVal);
+    const filterStatus = document.getElementById('filter-emergencies-status')?.value || 'all';
+    const filterType = document.getElementById('filter-emergencies-type')?.value || 'all';
+    const filterLevel = document.getElementById('filter-emergencies-level')?.value || 'all';
+
+    const list = adminEmergencies.filter(r => {
+      const okStatus = filterStatus === 'all' || r.status === filterStatus;
+      const okType = filterType === 'all' || (filterType === 'medical' ? (r.incidentType === 'medical' || r.incidentType === 'other') : r.incidentType === filterType);
+      const okLevel = filterLevel === 'all' || (r.alertLevel || 'high') === filterLevel;
+      return okStatus && okType && okLevel;
+    });
 
     if (list.length === 0) {
-      container.innerHTML = `<div class="empty-state" style="padding:2.2rem;text-align:center;color:var(--text-muted);">No emergency alerts match the selected filter (${escapeHtml(filterVal)}).</div>`;
+      container.innerHTML = `<div class="empty-state" style="padding:2.2rem;text-align:center;color:var(--text-muted);">No emergency alerts match the selected filters (${escapeHtml(filterType)} / ${escapeHtml(filterLevel)} / ${escapeHtml(filterStatus)}).</div>`;
       return;
     }
 
@@ -1596,6 +1604,8 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   document.getElementById('filter-emergencies-status')?.addEventListener('change', renderEmergenciesFeed);
+  document.getElementById('filter-emergencies-type')?.addEventListener('change', renderEmergenciesFeed);
+  document.getElementById('filter-emergencies-level')?.addEventListener('change', renderEmergenciesFeed);
   document.getElementById('btn-refresh-emergencies')?.addEventListener('click', async () => {
     await fetchEmergencies();
     showToast('Emergency dispatch feed refreshed.');

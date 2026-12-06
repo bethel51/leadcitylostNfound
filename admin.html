@@ -216,12 +216,13 @@
             <select class="admin-select" id="filter-item-category">
               <option value="all">All Categories</option>
               <option value="electronics">Electronics &amp; Gadgets</option>
-              <option value="id_cards">Student IDs &amp; Cards</option>
-              <option value="books">Books &amp; Folders</option>
-              <option value="valuable">Valuables &amp; Wallets</option>
-              <option value="clothing">Clothing &amp; Accessories</option>
-              <option value="keys">Keys &amp; Fobs</option>
-              <option value="documents">Documents &amp; Certificates</option>
+              <option value="documents">Documents &amp; IDs</option>
+              <option value="accessories">Accessories &amp; Keys</option>
+              <option value="books">Books &amp; Stationery</option>
+              <option value="clothing">Apparel &amp; Clothing</option>
+              <option value="id_cards">Student IDs &amp; Cards (Legacy)</option>
+              <option value="valuable">Valuables &amp; Wallets (Legacy)</option>
+              <option value="keys">Keys &amp; Fobs (Legacy)</option>
               <option value="other">Other Campus Items</option>
             </select>
 
@@ -486,8 +487,22 @@
             </p>
           </div>
           <div style="display: flex; gap: 0.6rem; align-items: center; flex-wrap: wrap;">
+            <select class="admin-select" id="filter-emergencies-type" style="padding: 0.45rem 0.85rem; font-size: 0.82rem;">
+              <option value="all">All Emergency Types</option>
+              <option value="fight">👊 Fight / Altercation</option>
+              <option value="car_accident">🚗 Car / Vehicle Accident</option>
+              <option value="robbery">🚨 Robbery / Theft</option>
+              <option value="harassment">⚠️ Harassment / Assault</option>
+              <option value="medical">🏥 Medical / Fire / Other</option>
+            </select>
+            <select class="admin-select" id="filter-emergencies-level" style="padding: 0.45rem 0.85rem; font-size: 0.82rem;">
+              <option value="all">All Alert Levels</option>
+              <option value="critical">🔴 Critical SOS</option>
+              <option value="high">🟠 High / Urgent</option>
+              <option value="moderate">🟡 Moderate</option>
+            </select>
             <select class="admin-select" id="filter-emergencies-status" style="padding: 0.45rem 0.85rem; font-size: 0.82rem;">
-              <option value="all">All Alerts</option>
+              <option value="all">All Statuses</option>
               <option value="reported" selected>Active / Reported</option>
               <option value="dispatched">Security Dispatched</option>
               <option value="resolved">Resolved</option>
@@ -530,12 +545,10 @@
               <label class="form-label" for="intake-category">Category *</label>
               <select class="form-control" id="intake-category" required>
                 <option value="electronics">Electronics &amp; Gadgets</option>
-                <option value="id_cards">Student IDs &amp; Cards</option>
-                <option value="books">Books &amp; Folders</option>
-                <option value="valuable">Valuables &amp; Wallets</option>
-                <option value="clothing">Clothing &amp; Accessories</option>
-                <option value="keys">Keys &amp; Fobs</option>
-                <option value="documents">Documents &amp; Certificates</option>
+                <option value="documents">Documents &amp; IDs</option>
+                <option value="accessories">Accessories &amp; Keys</option>
+                <option value="books">Books &amp; Stationery</option>
+                <option value="clothing">Apparel &amp; Clothing</option>
                 <option value="other">Other Property</option>
               </select>
             </div>
@@ -884,6 +897,6 @@
   </style>
 
   <script src="https://unpkg.com/html5-qrcode"></script>
-  <script src="admin.js?v=3.5"></script>
+  <script src="admin.js?v=3.6"></script>
 </body>
 </html>
