@@ -1570,6 +1570,7 @@ document.addEventListener('DOMContentLoaded', () => {
           ${isCar && r.vehicleDescription ? `<div style="font-size:0.84rem; color:#92400e;"><strong>Vehicle Description:</strong> ${escapeHtml(r.vehicleDescription)}</div>` : ''}
           ${r.description ? `<p style="margin:0; font-size:0.88rem; background:var(--bg-secondary); padding:0.65rem 0.85rem; border-radius:8px; line-height:1.5;">${escapeHtml(r.description)}</p>` : ''}
           ${r.image ? `<div><img src="${escapeHtml(r.image)}" alt="Emergency evidence" style="max-width:220px; border-radius:8px; border:1px solid var(--border-color); cursor:pointer;" onclick="window.open(this.src,'_blank')"></div>` : ''}
+          ${!r.image && r.attachment && r.attachment.dataUrl ? `<div><a href="${escapeHtml(r.attachment.dataUrl)}" download="${escapeHtml(r.attachment.fileName || 'emergency-evidence')}" class="btn btn-secondary" style="display:inline-flex; padding:0.35rem 0.75rem; font-size:0.78rem; text-decoration:none;">📎 Download Attached File: ${escapeHtml(r.attachment.fileName || 'Document')}</a></div>` : ''}
           ${r.securityNotes ? `<div style="font-size:0.82rem; color:#065f46; background:#ecfdf5; padding:0.5rem 0.75rem; border-radius:8px;"><strong>Officer Note (${escapeHtml(r.respondedBy || 'Security')}):</strong> ${escapeHtml(r.securityNotes)}</div>` : ''}
 
           <div style="display:flex; gap:0.5rem; flex-wrap:wrap; margin-top:0.25rem;">

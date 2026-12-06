@@ -7,6 +7,23 @@ const { sendEmergencyAlertToAdmin } = require('../config/email');
 const ALLOWED_TYPES = ['fight', 'car_accident', 'robbery', 'harassment', 'medical', 'other'];
 const ALLOWED_LEVELS = ['moderate', 'high', 'critical'];
 const ALLOWED_STATUSES = ['reported', 'dispatched', 'resolved'];
+const SAFE_DATA_URL_PREFIXES = [
+  'data:image/jpeg',
+  'data:image/jpg',
+  'data:image/png',
+  'data:image/webp',
+  'data:image/heic',
+  'data:application/pdf',
+  'data:text/plain',
+  'data:application/msword',
+  'data:application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+];
+
+function isSafeAttachmentDataUrl(url) {
+  if (typeof url !== 'string' || url.length > 8 * 1024 * 1024) return false;
+  const lower = url.slice(0, 120).toLowerCase();
+  return SAFE_DATA_URL_PREFIXES.some((prefix) => lower.startsWith(prefix));
+}
 
 /**
  * Generate a short readable emergency dispatch code (e.g. EMG-7F3A9C).
@@ -33,7 +50,8 @@ router.post('/', protect, async (req, res) => {
       coordinates,
       medicalNeeded,
       description,
-      image
+      image,
+      attachment
     } = req.body || {};
 
     if (!ALLOWED_TYPES.includes(incidentType)) {
@@ -55,6 +73,19 @@ router.post('/', protect, async (req, res) => {
       lng: coordinates && Number.isFinite(Number(coordinates.lng)) ? Number(coordinates.lng) : null
     };
 
+    const safeImage = isSafeAttachmentDataUrl(image) && String(image).toLowerCase().startsWith('data:image/') ? image : '';
+    const safeAttachment = attachment && isSafeAttachmentDataUrl(attachment.dataUrl)
+      ? {
+          dataUrl: attachment.dataUrl,
+          fileName: String(attachment.fileName || 'evidence-file').trim().slice(0, 140),
+          mimeType: String(attachment.mimeType || '').trim().slice(0, 120)
+        }
+      : {
+          dataUrl: safeImage,
+          fileName: safeImage ? 'scene-photo.jpg' : '',
+          mimeType: safeImage ? 'image/jpeg' : ''
+        };
+
     const report = await EmergencyReport.create({
       reporter: req.user._id,
       reporterName: req.user.name || 'LCU Member',
@@ -70,7 +101,8 @@ router.post('/', protect, async (req, res) => {
       coordinates: safeCoords,
       medicalNeeded: Boolean(medicalNeeded),
       description: String(description || '').trim().slice(0, 1500),
-      image: typeof image === 'string' && image.startsWith('data:image/') ? image : '',
+      image: safeImage,
+      attachment: safeAttachment,
       dispatchCode: buildDispatchCode(),
       status: 'reported'
     });

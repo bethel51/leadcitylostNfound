@@ -74,6 +74,11 @@ const EmergencyReportSchema = new mongoose.Schema({
     type: String,
     default: ''
   },
+  attachment: {
+    dataUrl: { type: String, default: '' },
+    fileName: { type: String, default: '', trim: true },
+    mimeType: { type: String, default: '', trim: true }
+  },
   dispatchCode: {
     type: String,
     required: true,

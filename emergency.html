@@ -680,15 +680,21 @@
           </div>
           <div id="emerg-capture-feedback" style="font-size:0.78rem;color:var(--text-muted);margin-bottom:0.85rem;display:none;"></div>
 
-          <div class="emerg-section-label">4. Scene / Plate Photo (Optional)</div>
-          <div class="emerg-upload-box" id="emerg-upload-zone">
-            <div style="font-size:1.5rem;margin-bottom:0.2rem;">📷</div>
-            <div style="font-weight:700;font-size:0.86rem;">Tap to snap or upload photo (plate number or scene)</div>
-            <div style="font-size:0.74rem;color:var(--text-muted);margin-top:2px;">Auto-compressed for fast urgent upload</div>
+          <div class="emerg-section-label">4. Evidence — Take Photo, Upload Photo or File (Optional)</div>
+          <div class="emerg-tools-row" style="margin-bottom:0.65rem;">
+            <button type="button" class="emerg-tool-btn" id="btn-emerg-take-photo">📷 Take Photo</button>
+            <button type="button" class="emerg-tool-btn" id="btn-emerg-upload-file">📁 Upload Photo or File</button>
           </div>
-          <input type="file" id="emerg-photo-input" accept="image/*" capture="environment" style="display:none;">
+          <div class="emerg-upload-box" id="emerg-upload-zone">
+            <div style="font-size:1.45rem;margin-bottom:0.2rem;">📎</div>
+            <div style="font-weight:700;font-size:0.86rem;">Choose from Gallery, Browse Device Files, or Drop Here</div>
+            <div style="font-size:0.74rem;color:var(--text-muted);margin-top:2px;">Supports Photos (JPG/PNG), PDF, Word (.doc/.docx), and Text files (up to 5 MB)</div>
+          </div>
+          <input type="file" id="emerg-camera-input" accept="image/*" capture="environment" style="display:none;">
+          <input type="file" id="emerg-file-input" accept="image/*,.pdf,.doc,.docx,.txt,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain" style="display:none;">
           <div class="emerg-preview-wrap" id="emerg-preview-wrap">
-            <img id="emerg-preview-img" src="" alt="Emergency evidence preview">
+            <img id="emerg-preview-img" src="" alt="Emergency evidence preview" style="display:none;">
+            <div id="emerg-preview-file" style="display:none;padding:1rem 4.5rem 1rem 1rem;background:var(--bg-secondary);font-size:0.86rem;font-weight:700;color:var(--secondary);word-break:break-word;"></div>
             <button type="button" class="emerg-remove-photo" id="btn-emerg-remove-photo">✕ Remove</button>
           </div>
 
@@ -762,6 +768,6 @@
     <div class="toast-content" id="toast-message">Action completed successfully!</div>
   </div>
 
-  <script src="emergency.js?v=2.0"></script>
+  <script src="emergency.js?v=2.1"></script>
 </body>
 </html>

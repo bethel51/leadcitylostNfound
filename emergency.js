@@ -225,6 +225,7 @@
     let medicalNeeded = false;
     let capturedCoords = null;
     let capturedImage = '';
+    let capturedAttachment = null;
 
     function updatePreviewAndVisibility() {
       const isCar = selectedType === 'car_accident';
@@ -298,6 +299,7 @@
               <strong style="font-family:monospace;color:#dc2626;">${esc(r.dispatchCode)}</strong>
               <span>📍 ${esc(r.location)}</span>
               ${r.incidentType === 'car_accident' ? `<span>🚘 ${esc(r.vehiclePlateNumber || 'No plate')}</span>` : ''}
+              ${(r.attachment && r.attachment.fileName) ? `<span>📎 ${esc(r.attachment.fileName)}</span>` : (r.image ? '<span>📷 Photo</span>' : '')}
             </div>
             ${r.securityNotes ? `<div style="font-size:0.75rem;background:rgba(16,185,129,0.1);padding:0.35rem 0.5rem;border-radius:7px;"><strong>Officer Note:</strong> ${esc(r.securityNotes)}</div>` : ''}
             <div style="font-size:0.7rem;color:var(--text-muted);">${new Date(r.createdAt).toLocaleString()}</div>
@@ -341,7 +343,11 @@
       const parts = [];
       if (capturedCoords) parts.push(`📍 GPS pinned (${capturedCoords.lat.toFixed(4)}, ${capturedCoords.lng.toFixed(4)})`);
       if (medicalNeeded) parts.push('🚑 Medical aid flagged');
-      if (capturedImage) parts.push('📷 Photo ready');
+      if (capturedAttachment) {
+        parts.push(capturedImage ? `📷 Photo: ${capturedAttachment.fileName}` : `📄 File: ${capturedAttachment.fileName}`);
+      } else if (capturedImage) {
+        parts.push('📷 Photo ready');
+      }
       if (feedbackEl) {
         feedbackEl.textContent = parts.join('  •  ');
         feedbackEl.style.display = parts.length ? 'block' : 'none';
@@ -379,25 +385,83 @@
     });
 
     const uploadZone = document.getElementById('emerg-upload-zone');
-    const photoInput = document.getElementById('emerg-photo-input');
+    const cameraInput = document.getElementById('emerg-camera-input');
+    const fileInput = document.getElementById('emerg-file-input');
+    const takePhotoBtn = document.getElementById('btn-emerg-take-photo');
+    const uploadFileBtn = document.getElementById('btn-emerg-upload-file');
     const previewWrap = document.getElementById('emerg-preview-wrap');
     const previewImg = document.getElementById('emerg-preview-img');
-    uploadZone?.addEventListener('click', () => photoInput?.click());
-    photoInput?.addEventListener('change', async (e) => {
-      const file = e.target.files && e.target.files[0];
+    const previewFile = document.getElementById('emerg-preview-file');
+
+    function readRawDataUrl(file) {
+      return new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onload = (ev) => resolve(typeof ev.target?.result === 'string' ? ev.target.result : '');
+        reader.onerror = () => resolve('');
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function handleSelectedEvidenceFile(file) {
       if (!file) return;
-      capturedImage = await compressEmergencyPhoto(file);
-      if (capturedImage && previewWrap && previewImg) {
-        previewImg.src = capturedImage;
-        previewWrap.style.display = 'block';
-        uploadZone.style.display = 'none';
+      if (file.size > 5 * 1024 * 1024) {
+        showEmergToast('File is too large. Maximum allowed size is 5 MB.', 'warning');
+        return;
       }
+
+      const isImage = (file.type && file.type.startsWith('image/')) || /\.(jpe?g|png|webp|heic)$/i.test(file.name || '');
+      if (isImage) {
+        const compressed = await compressEmergencyPhoto(file);
+        if (!compressed) {
+          showEmergToast('Could not read selected image.', 'error');
+          return;
+        }
+        capturedImage = compressed;
+        capturedAttachment = { dataUrl: compressed, fileName: file.name || 'photo.jpg', mimeType: 'image/jpeg' };
+        if (previewImg) { previewImg.src = compressed; previewImg.style.display = 'block'; }
+        if (previewFile) { previewFile.style.display = 'none'; }
+      } else {
+        const rawUrl = await readRawDataUrl(file);
+        if (!rawUrl) {
+          showEmergToast('Could not read selected file.', 'error');
+          return;
+        }
+        capturedImage = '';
+        capturedAttachment = { dataUrl: rawUrl, fileName: file.name || 'document', mimeType: file.type || 'application/octet-stream' };
+        if (previewImg) { previewImg.src = ''; previewImg.style.display = 'none'; }
+        if (previewFile) {
+          const kb = Math.max(1, Math.round(file.size / 1024));
+          previewFile.textContent = `📄 ${file.name} (${kb} KB)`;
+          previewFile.style.display = 'block';
+        }
+      }
+
+      if (previewWrap) previewWrap.style.display = 'block';
+      if (uploadZone) uploadZone.style.display = 'none';
       refreshToolsFeedback();
+    }
+
+    takePhotoBtn?.addEventListener('click', () => cameraInput?.click());
+    uploadFileBtn?.addEventListener('click', () => fileInput?.click());
+    uploadZone?.addEventListener('click', () => fileInput?.click());
+    uploadZone?.addEventListener('dragover', (e) => { e.preventDefault(); uploadZone.style.borderColor = '#dc2626'; });
+    uploadZone?.addEventListener('dragleave', () => { uploadZone.style.borderColor = ''; });
+    uploadZone?.addEventListener('drop', (e) => {
+      e.preventDefault();
+      uploadZone.style.borderColor = '';
+      if (e.dataTransfer?.files?.length) handleSelectedEvidenceFile(e.dataTransfer.files[0]);
     });
+
+    cameraInput?.addEventListener('change', (e) => handleSelectedEvidenceFile(e.target.files?.[0]));
+    fileInput?.addEventListener('change', (e) => handleSelectedEvidenceFile(e.target.files?.[0]));
 
     document.getElementById('btn-emerg-remove-photo')?.addEventListener('click', () => {
       capturedImage = '';
-      if (photoInput) photoInput.value = '';
+      capturedAttachment = null;
+      if (cameraInput) cameraInput.value = '';
+      if (fileInput) fileInput.value = '';
+      if (previewImg) { previewImg.src = ''; previewImg.style.display = 'none'; }
+      if (previewFile) { previewFile.textContent = ''; previewFile.style.display = 'none'; }
       if (previewWrap) previewWrap.style.display = 'none';
       if (uploadZone) uploadZone.style.display = 'block';
       refreshToolsFeedback();
@@ -424,7 +488,7 @@
       const plateVal = isCar ? (document.getElementById('emerg-plate-number')?.value.trim().toUpperCase() || '') : '';
       const vehicleDescVal = isCar ? (document.getElementById('emerg-vehicle-desc')?.value.trim() || '') : '';
 
-      if (isCar && !plateVal && !capturedImage) {
+      if (isCar && !plateVal && !capturedImage && !capturedAttachment) {
         const proceed = confirm(
           'Vehicle Plate Number Tip:\n\nYou have not entered a vehicle plate number or photo yet. If safe to observe the plate number, tap Cancel to add it — or tap OK to send the alert immediately.'
         );
@@ -456,7 +520,8 @@
               coordinates: capturedCoords,
               medicalNeeded,
               description: document.getElementById('emerg-description')?.value.trim() || '',
-              image: capturedImage
+              image: capturedImage,
+              attachment: capturedAttachment
             })
           }),
           loaderDone
@@ -472,9 +537,12 @@
         form.reset();
         capturedCoords = null;
         capturedImage = '';
+        capturedAttachment = null;
         medicalNeeded = false;
         if (gpsBtn) { gpsBtn.classList.remove('active'); gpsBtn.textContent = '📍 Pin Live GPS'; }
         if (medBtn) medBtn.classList.remove('active');
+        if (previewImg) { previewImg.src = ''; previewImg.style.display = 'none'; }
+        if (previewFile) { previewFile.textContent = ''; previewFile.style.display = 'none'; }
         if (previewWrap) previewWrap.style.display = 'none';
         if (uploadZone) uploadZone.style.display = 'block';
         refreshToolsFeedback();
