@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Log a lost or found item on Lead City University campus via LCU FindMe.">
+  <title>Report Item | LCU FindMe</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/png" href="logo.png">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <meta name="theme-color" content="#0f2b5c">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300..800;1,300..800&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=4.0">
+  <link rel="stylesheet" href="dashboard.css?v=3.8">
+  <style>
+    html,
+    body.report-page-body {
+      width: 100%;
+      max-width: 100%;
+      overflow-x: hidden;
+    }
+
+    body.report-page-body {
+      min-height: 100vh;
+      background: var(--bg-secondary);
+      color: var(--text-dark);
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      margin: 0;
+      padding-bottom: 4rem;
+    }
+
+    .report-topbar {
+      position: sticky;
+      top: 0;
+      z-index: 200;
+      width: 100%;
+      background: var(--header-bg, rgba(255, 255, 255, 0.92));
+      backdrop-filter: blur(20px) saturate(180%);
+      -webkit-backdrop-filter: blur(20px) saturate(180%);
+      border-bottom: 1px solid var(--border-color);
+      box-shadow: 0 2px 14px rgba(15, 23, 42, 0.04);
+    }
+
+    .report-topbar-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0.72rem 4%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      box-sizing: border-box;
+    }
+
+    .report-topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .report-back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.48rem 0.9rem;
+      border-radius: 999px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-primary);
+      color: var(--secondary);
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: transform 0.18s ease, border-color 0.2s ease, background-color 0.2s ease;
+    }
+
+    .report-back-btn:hover {
+      border-color: var(--primary);
+      background: var(--primary-light);
+      transform: translateX(-2px);
+    }
+
+    .report-brand-meta {
+      min-width: 0;
+    }
+
+    .report-brand-meta h1 {
+      margin: 0;
+      font-size: 1.02rem;
+      font-weight: 800;
+      color: var(--secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .report-brand-meta span {
+      display: block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .report-main {
+      max-width: 1200px;
+      margin: 1.5rem auto 0;
+      padding: 0 4%;
+      box-sizing: border-box;
+    }
+
+    /* Banner */
+    .report-hero {
+      background: linear-gradient(135deg, rgba(26, 86, 219, 0.1) 0%, var(--card-bg) 60%, rgba(212, 175, 55, 0.08) 100%);
+      border: 1px solid var(--border-color);
+      border-radius: 20px;
+      padding: 1.4rem 1.65rem;
+      margin-bottom: 1.4rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .report-portal-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.25rem 0.75rem;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.55px;
+      margin-bottom: 0.45rem;
+      background: var(--primary-light);
+      color: var(--primary);
+      border: 1px solid rgba(26, 86, 219, 0.22);
+    }
+
+    .report-portal-pill.staff {
+      background: rgba(16, 185, 129, 0.12);
+      color: #059669;
+      border-color: rgba(16, 185, 129, 0.28);
+    }
+
+    body.dark-theme .report-portal-pill.staff {
+      color: #34d399;
+    }
+
+    .report-hero-title {
+      margin: 0 0 0.2rem;
+      font-size: clamp(1.3rem, 2.5vw, 1.7rem);
+      font-weight: 800;
+      color: var(--secondary);
+    }
+
+    .report-hero-sub {
+      margin: 0;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
+
+    /* Two Column Workspace */
+    .report-layout-grid {
+      display: grid;
+      grid-template-columns: 1.38fr 0.92fr;
+      gap: 1.35rem;
+      align-items: start;
+    }
+
+    .report-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 20px;
+      padding: 1.55rem;
+      box-shadow: var(--shadow-sm);
+      min-width: 0;
+      box-sizing: border-box;
+    }
+
+    .report-section-label {
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.65px;
+      color: var(--primary);
+      margin-bottom: 0.65rem;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    /* Type Switch Cards */
+    .report-type-cards {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.75rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .report-type-btn {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.9rem 1rem;
+      border-radius: 16px;
+      border: 1.5px solid var(--border-color);
+      background: var(--bg-secondary);
+      color: var(--text-dark);
+      font-family: inherit;
+      text-align: left;
+      cursor: pointer;
+      transition: border-color 0.2s ease, background-color 0.2s ease, transform 0.16s ease, box-shadow 0.2s ease;
+    }
+
+    .report-type-btn:hover {
+      border-color: var(--primary);
+      transform: translateY(-1px);
+    }
+
+    .report-type-btn.active[data-type="found"] {
+      background: rgba(16, 185, 129, 0.1);
+      border-color: #10b981;
+      box-shadow: 0 6px 18px rgba(16, 185, 129, 0.14);
+    }
+
+    .report-type-btn.active[data-type="lost"] {
+      background: rgba(239, 68, 68, 0.08);
+      border-color: #ef4444;
+      box-shadow: 0 6px 18px rgba(239, 68, 68, 0.12);
+    }
+
+    .report-type-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+      flex-shrink: 0;
+    }
+
+    .report-type-btn strong {
+      display: block;
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: var(--secondary);
+      line-height: 1.2;
+    }
+
+    .report-type-btn span {
+      display: block;
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* Form Controls with strict zero-overflow rules */
+    .report-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.95rem;
+    }
+
+    .report-grid-2 > .form-group,
+    .report-card .form-group {
+      min-width: 0;
+      margin-bottom: 1rem;
+    }
+
+    .report-card .form-control {
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+      box-sizing: border-box;
+      border-radius: 12px;
+      font-size: 0.94rem;
+    }
+
+    /* Quick Campus Landmark Pills */
+    .landmark-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin-top: 0.55rem;
+    }
+
+    .landmark-pill {
+      border: 1px solid var(--border-color);
+      background: var(--bg-secondary);
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 0.3rem 0.65rem;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: border-color 0.18s ease, color 0.18s ease, background-color 0.18s ease;
+    }
+
+    .landmark-pill:hover,
+    .landmark-pill.selected {
+      border-color: var(--primary);
+      background: var(--primary-light);
+      color: var(--primary);
+    }
+
+    /* Photo Dropzone Upgrade */
+    .report-upload-box {
+      border: 2px dashed var(--border-color);
+      background: var(--bg-secondary);
+      border-radius: 16px;
+      padding: 1.5rem 1rem;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 0.2s ease, background-color 0.2s ease;
+    }
+
+    .report-upload-box:hover,
+    .report-upload-box.dragover {
+      border-color: var(--primary);
+      background: var(--primary-light);
+    }
+
+    .report-preview-wrap {
+      display: none;
+      position: relative;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid var(--border-color);
+      background: var(--bg-secondary);
+    }
+
+    .report-preview-wrap img {
+      width: 100%;
+      max-height: 260px;
+      object-fit: cover;
+      display: block;
+    }
+
+    .report-remove-photo {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      border: none;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.8);
+      color: #ffffff;
+      padding: 0.35rem 0.75rem;
+      font-size: 0.75rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Sidebar Preview & Custody Box */
+    .report-side-col {
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+      position: sticky;
+      top: 86px;
+    }
+
+    .preview-card-shell {
+      border: 1px solid var(--border-color);
+      border-radius: 18px;
+      overflow: hidden;
+      background: var(--bg-primary);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .preview-card-media {
+      height: 165px;
+      background: var(--bg-secondary);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .preview-card-media img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .preview-card-body {
+      padding: 1.05rem 1.15rem;
+    }
+
+    .report-guidance-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+      font-size: 0.83rem;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+
+    .report-guidance-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.5rem;
+    }
+
+    .report-gate-card {
+      max-width: 520px;
+      margin: 3rem auto;
+      text-align: center;
+      padding: 2.25rem 1.5rem;
+    }
+
+    @media (max-width: 960px) {
+      .report-layout-grid {
+        grid-template-columns: 1fr;
+      }
+      .report-side-col {
+        position: static;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .report-main {
+        padding: 0 12px;
+        margin-top: 1rem;
+      }
+
+      .report-hero {
+        padding: 1.1rem;
+        border-radius: 16px;
+      }
+
+      .report-card {
+        padding: 1.1rem;
+        border-radius: 16px;
+      }
+
+      .report-type-cards {
+        grid-template-columns: 1fr;
+        gap: 0.6rem;
+      }
+
+      .report-grid-2 {
+        grid-template-columns: 1fr;
+        gap: 0;
+      }
+
+      /* Prevent iOS auto-zoom & clipping on date/time inputs */
+      .report-page-body input,
+      .report-page-body select,
+      .report-page-body textarea {
+        font-size: 16px !important;
+      }
+    }
+  </style>
+</head>
+<body class="report-page-body">
+
+  <script>
+    if (!localStorage.getItem('lcu_findme_token') || !localStorage.getItem('lcu_findme_user')) {
+      window.location.href = 'index.html?login=required';
+    }
+  </script>
+
+  <!-- Sticky Topbar -->
+  <header class="report-topbar">
+    <div class="report-topbar-inner">
+      <div class="report-topbar-left">
+        <button type="button" class="report-back-btn" id="btn-report-back">
+          <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+          <span id="report-back-label">Back</span>
+        </button>
+        <div class="report-brand-meta">
+          <h1 id="report-topbar-title">Submit Item Report</h1>
+          <span id="report-portal-subtitle">Lead City University • LCU FindMe</span>
+        </div>
+      </div>
+
+      <button class="theme-toggle-btn" id="report-theme-toggle" title="Toggle Dark/Light Mode" aria-label="Toggle Dark/Light Mode">
+        <svg class="sun-icon" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364-6.364l-.707.707M6.343 17.657l-.707.707m0-12.728l.707.707m12.728 12.728l.707-.707M12 8a4 4 0 100 8 4 4 0 000-8z"></path></svg>
+        <svg class="moon-icon" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="report-main">
+    <!-- Activation Required Fallback for Inactive Student Visiting Directly -->
+    <div id="report-activation-gate" class="report-card report-gate-card" style="display:none;">
+      <div style="font-size:2.8rem;margin-bottom:0.5rem;">🔒</div>
+      <h2 style="margin:0 0 0.5rem;color:var(--secondary);">Student Clearance Required</h2>
+      <p style="color:var(--text-muted);font-size:0.9rem;margin-bottom:1.25rem;">
+        Please complete your one-time student portal clearance (₦3,000) on your Student Dashboard before submitting lost or found item reports.
+      </p>
+      <a href="dashboard.html" class="btn btn-primary" style="display:inline-flex;justify-content:center;">Return to Student Dashboard</a>
+    </div>
+
+    <!-- Main Standalone Form Workspace -->
+    <div id="report-workspace" style="display:none;">
+      <div class="report-hero">
+        <div>
+          <div class="report-portal-pill" id="report-portal-badge">🎓 Student Portal</div>
+          <h2 class="report-hero-title" id="report-hero-heading">Log a Misplaced or Found Item</h2>
+          <p class="report-hero-sub" id="report-hero-desc">Provide clear details so rightful owners or SAT custody officers can identify and verify the item quickly.</p>
+        </div>
+      </div>
+
+      <div class="report-layout-grid">
+        <!-- Left Main Column: Upgraded Multi-Section Form -->
+        <div class="report-card">
+          <form id="standalone-report-form">
+            <div class="report-section-label">1. Select Report Type</div>
+            <div class="report-type-cards" role="radiogroup" aria-label="Report type">
+              <button type="button" class="report-type-btn active" data-type="found" id="st-type-found">
+                <div class="report-type-icon">📦</div>
+                <div>
+                  <strong>I Found Something</strong>
+                  <span>Item turned in or spotted on campus</span>
+                </div>
+              </button>
+              <button type="button" class="report-type-btn" data-type="lost" id="st-type-lost">
+                <div class="report-type-icon">🔍</div>
+                <div>
+                  <strong>I Lost Something</strong>
+                  <span>Missing item you want to recover</span>
+                </div>
+              </button>
+            </div>
+
+            <div class="report-section-label">2. Item &amp; Location Details</div>
+            <div class="form-group">
+              <label class="form-label" for="srp-title">Item Name / Title *</label>
+              <input type="text" class="form-control" id="srp-title" placeholder="e.g. Silver Casio Watch, HP Laptop, LCU Student ID" required>
+            </div>
+
+            <div class="report-grid-2">
+              <div class="form-group">
+                <label class="form-label" for="srp-category">Category *</label>
+                <select class="form-control" id="srp-category" required>
+                  <option value="electronics">Electronics</option>
+                  <option value="documents">Documents / IDs</option>
+                  <option value="accessories">Accessories &amp; Keys</option>
+                  <option value="books">Books &amp; Stationery</option>
+                  <option value="clothing">Apparel</option>
+                  <option value="other">Other</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="srp-location">Location on Campus *</label>
+                <input type="text" class="form-control" id="srp-location" placeholder="e.g. Senate Building, Sports Complex" required>
+              </div>
+            </div>
+
+            <div class="form-group" style="margin-top:-0.35rem;">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem;flex-wrap:wrap;">
+                <span style="font-size:0.76rem;color:var(--text-muted);font-weight:600;">Quick Landmarks:</span>
+                <button type="button" class="btn btn-secondary" id="btn-srp-toggle-map" style="padding:0.32rem 0.7rem;font-size:0.76rem;">
+                  🗺️ Open Interactive Map
+                </button>
+              </div>
+              <div class="landmark-pills" id="srp-landmark-pills">
+                <button type="button" class="landmark-pill" data-loc="Senate Building">Senate Building</button>
+                <button type="button" class="landmark-pill" data-loc="Sports Complex (SAT Office)">Sports Complex</button>
+                <button type="button" class="landmark-pill" data-loc="Main Library">Main Library</button>
+                <button type="button" class="landmark-pill" data-loc="FSS Cafe">FSS Cafe</button>
+                <button type="button" class="landmark-pill" data-loc="Faculty of Engineering">Engineering</button>
+                <button type="button" class="landmark-pill" data-loc="LCU Chapel / Auditorium">LCU Chapel</button>
+              </div>
+
+              <div id="srp-map-container" style="display:none;margin-top:0.75rem;border:1px solid var(--border-color);padding:0.65rem;border-radius:14px;background:var(--bg-secondary);">
+                <div style="font-size:0.74rem;color:var(--text-muted);margin-bottom:0.45rem;font-weight:700;text-align:center;">Tap a Campus Building to Autofill Location</div>
+                <svg id="srp-campus-map" viewBox="0 0 500 280" style="width:100%;height:auto;display:block;">
+                  <rect x="0" y="0" width="500" height="280" rx="10" fill="#f8fafc"/>
+                  <path d="M 50,140 L 450,140 M 250,40 L 250,240" stroke="#e2e8f0" stroke-width="8" stroke-linecap="round"/>
+                  <g class="map-building" data-name="Senate Building" style="cursor:pointer;">
+                    <rect x="200" y="18" width="100" height="54" rx="8" fill="#eff6ff" stroke="#3b82f6" stroke-width="2"/>
+                    <text x="250" y="49" font-family="'Plus Jakarta Sans', sans-serif" font-size="11" font-weight="bold" fill="#1d4ed8" text-anchor="middle">Senate Building</text>
+                  </g>
+                  <g class="map-building" data-name="Main Library" style="cursor:pointer;">
+                    <rect x="55" y="62" width="105" height="54" rx="8" fill="#eff6ff" stroke="#3b82f6" stroke-width="2"/>
+                    <text x="108" y="93" font-family="'Plus Jakarta Sans', sans-serif" font-size="11" font-weight="bold" fill="#1d4ed8" text-anchor="middle">Main Library</text>
+                  </g>
+                  <g class="map-building" data-name="FSS Cafe" style="cursor:pointer;">
+                    <rect x="340" y="62" width="105" height="54" rx="8" fill="#eff6ff" stroke="#3b82f6" stroke-width="2"/>
+                    <text x="392" y="93" font-family="'Plus Jakarta Sans', sans-serif" font-size="11" font-weight="bold" fill="#1d4ed8" text-anchor="middle">FSS Cafe</text>
+                  </g>
+                  <g class="map-building" data-name="Faculty of Engineering" style="cursor:pointer;">
+                    <rect x="55" y="168" width="105" height="54" rx="8" fill="#eff6ff" stroke="#3b82f6" stroke-width="2"/>
+                    <text x="108" y="199" font-family="'Plus Jakarta Sans', sans-serif" font-size="11" font-weight="bold" fill="#1d4ed8" text-anchor="middle">Engineering</text>
+                  </g>
+                  <g class="map-building" data-name="Sports Complex (SAT Office)" style="cursor:pointer;">
+                    <rect x="195" y="198" width="110" height="58" rx="8" fill="#ecfdf5" stroke="#10b981" stroke-width="2"/>
+                    <text x="250" y="224" font-family="'Plus Jakarta Sans', sans-serif" font-size="10.5" font-weight="bold" fill="#047857" text-anchor="middle">Sports Complex</text>
+                    <text x="250" y="239" font-family="'Plus Jakarta Sans', sans-serif" font-size="9" font-weight="bold" fill="#059669" text-anchor="middle">(SAT Office)</text>
+                  </g>
+                  <g class="map-building" data-name="LCU Chapel / Auditorium" style="cursor:pointer;">
+                    <rect x="340" y="168" width="105" height="54" rx="8" fill="#eff6ff" stroke="#3b82f6" stroke-width="2"/>
+                    <text x="392" y="199" font-family="'Plus Jakarta Sans', sans-serif" font-size="11" font-weight="bold" fill="#1d4ed8" text-anchor="middle">LCU Chapel</text>
+                  </g>
+                </svg>
+              </div>
+            </div>
+
+            <div class="report-grid-2">
+              <div class="form-group">
+                <label class="form-label" for="srp-date">Date Lost / Found *</label>
+                <input type="date" class="form-control" id="srp-date" required>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="srp-time">Time Lost / Found *</label>
+                <input type="time" class="form-control" id="srp-time" required>
+              </div>
+            </div>
+
+            <div class="report-grid-2">
+              <div class="form-group">
+                <label class="form-label" for="srp-reporter">Your Name *</label>
+                <input type="text" class="form-control" id="srp-reporter" placeholder="Full Name" required>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="srp-contact" id="srp-contact-label">Contact Phone / Email *</label>
+                <input type="text" class="form-control" id="srp-contact" placeholder="Phone or Email" required>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <label class="form-label" for="srp-description" style="margin-bottom:0;">Description &amp; Identifying Details *</label>
+                <span id="srp-desc-count" style="font-size:0.72rem;color:var(--text-muted);">0 chars</span>
+              </div>
+              <textarea class="form-control" id="srp-description" rows="4" style="margin-top:0.45rem;" placeholder="Include color, brand, unique marks, accessories inside, or which office is holding it." required></textarea>
+            </div>
+
+            <div class="report-section-label">3. Photo Upload (Optional)</div>
+            <div class="form-group">
+              <div class="report-upload-box" id="srp-upload-zone">
+                <div style="font-size:1.75rem;margin-bottom:0.3rem;">📷</div>
+                <div style="font-weight:700;font-size:0.88rem;color:var(--secondary);">Tap to upload or drag &amp; drop a photo</div>
+                <div style="font-size:0.75rem;color:var(--text-muted);margin-top:0.2rem;">JPG, PNG &bull; Automatically compressed for fast upload</div>
+                <input type="file" id="srp-file-input" accept="image/*" style="display:none;">
+              </div>
+              <div class="report-preview-wrap" id="srp-preview-wrap">
+                <img src="" id="srp-preview-img" alt="Selected item photo">
+                <button type="button" class="report-remove-photo" id="btn-srp-remove-photo">✕ Remove Photo</button>
+              </div>
+            </div>
+
+            <div style="display:flex;gap:0.75rem;flex-wrap:wrap;margin-top:1.25rem;">
+              <button type="button" class="btn btn-secondary" id="btn-srp-cancel" style="padding:0.85rem 1.25rem;justify-content:center;">Cancel</button>
+              <button type="submit" class="btn btn-primary" id="btn-srp-submit" style="flex:1;justify-content:center;padding:0.9rem 1.25rem;font-weight:700;">
+                Submit Report
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Right Sidebar: Live Directory Preview + SAT Guidance -->
+        <aside class="report-side-col">
+          <div class="report-card">
+            <div class="report-section-label">Live Listing Preview</div>
+            <div class="preview-card-shell">
+              <div class="preview-card-media" id="prev-media-box">
+                <span class="card-badge badge-found" id="prev-badge" style="position:absolute;top:10px;left:10px;">Found</span>
+                <div style="font-size:2rem;" id="prev-cat-emoji">📱</div>
+                <div style="font-size:0.75rem;font-weight:700;color:var(--text-muted);text-transform:uppercase;margin-top:0.25rem;" id="prev-cat-label">Electronics</div>
+              </div>
+              <div class="preview-card-body">
+                <div class="card-meta" style="margin-bottom:0.35rem;">
+                  <span id="prev-date">Today</span>
+                  <span class="meta-dot"></span>
+                  <span id="prev-cat-meta" style="text-transform:capitalize;">electronics</span>
+                </div>
+                <h3 style="margin:0 0 0.35rem;font-size:1rem;color:var(--secondary);" id="prev-title">Item Title Preview</h3>
+                <p style="margin:0 0 0.75rem;font-size:0.82rem;color:var(--text-muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;" id="prev-desc">Your item description will appear here as you type.</p>
+                <div style="font-size:0.8rem;color:var(--primary);font-weight:700;">📍 <span id="prev-location">Campus Location</span></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="report-card">
+            <div class="report-section-label" id="guide-section-title">SAT Custody &amp; Tips</div>
+            <ul class="report-guidance-list" id="guide-list">
+              <li><span>🏛️</span><span><strong>SAT Office Drop-Off:</strong> Located at the <strong>Sports Complex, close to the Senate Building</strong> (President Uthman &amp; General Secretary).</span></li>
+              <li><span>💬</span><span><strong>WhatsApp Support:</strong> Need help? Message President Uthman on <a href="https://wa.me/2349037273454" target="_blank" rel="noopener noreferrer" style="color:var(--primary);font-weight:700;">09037273454</a>.</span></li>
+              <li><span>✨</span><span><strong>Smart Auto-Match:</strong> LCU FindMe automatically cross-checks existing campus reports upon submission.</span></li>
+            </ul>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </main>
+
+  <!-- Auto-Match Modal (Shown cleanly after submit only if backend finds a match) -->
+  <div class="modal-backdrop" id="modal-srp-match">
+    <div class="modal-container" style="max-width:480px;">
+      <div class="modal-header" style="background:var(--primary-light);">
+        <h3 class="modal-title" style="color:var(--primary);">✨ Potential Match Found!</h3>
+        <button class="modal-close" id="btn-close-srp-match">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p style="font-size:0.88rem;color:var(--text-muted);margin-bottom:1rem;">We found an existing listing matching your item details:</p>
+        <div id="srp-match-card" style="background:var(--bg-secondary);border:1px solid var(--border-color);border-radius:14px;padding:1rem;"></div>
+        <div style="display:flex;gap:0.75rem;margin-top:1.25rem;flex-wrap:wrap;">
+          <button type="button" class="btn btn-secondary" id="btn-srp-match-done" style="flex:1;justify-content:center;">Go to My Reports</button>
+          <button type="button" class="btn btn-primary" id="btn-srp-match-view" style="flex:1;justify-content:center;">View Matching Item</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div class="toast toast-success" id="toast-notification">
+    <div class="toast-icon">✓</div>
+    <div class="toast-content" id="toast-message">Action completed successfully!</div>
+  </div>
+
+  <script src="report.js?v=1.0"></script>
+</body>
+</html>

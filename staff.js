@@ -610,106 +610,14 @@ function renderMyReportsGrid() {
 }
 
 function setupReportModal() {
-  const typeFound = document.getElementById('staff-type-found');
-  const typeLost = document.getElementById('staff-type-lost');
+  const openStandaloneReport = (type = 'found') => {
+    const fromView = staffState.currentView || 'home';
+    window.location.href = `report.html?portal=staff&type=${encodeURIComponent(type)}&from=${encodeURIComponent(fromView)}`;
+  };
 
-  function setType(t) {
-    staffState.reportType = t;
-    typeFound.classList.toggle('active', t === 'found');
-    typeLost.classList.toggle('active', t === 'lost');
-    document.getElementById('staff-report-modal-title').textContent = t === 'found' ? 'Log Found Item (Staff)' : 'Report Lost Item (Staff)';
-  }
-
-  typeFound?.addEventListener('click', () => setType('found'));
-  typeLost?.addEventListener('click', () => setType('lost'));
-
-  function openModal(type) {
-    document.getElementById('form-staff-report').reset();
-    staffState.uploadedImage = null;
-    setType(type);
-    document.getElementById('sr-date').value = new Date().toISOString().split('T')[0];
-    document.getElementById('sr-contact').value = staffState.user?.phoneNumber || staffState.user?.email || '';
-    toggleModal('modal-staff-report', true);
-  }
-
-  document.getElementById('btn-staff-report-found')?.addEventListener('click', () => openModal('found'));
-  document.getElementById('btn-staff-report-lost')?.addEventListener('click', () => openModal('lost'));
-  document.getElementById('btn-staff-new-report')?.addEventListener('click', () => openModal('found'));
-  document.getElementById('btn-close-staff-report')?.addEventListener('click', () => toggleModal('modal-staff-report', false));
-
-  const modalBackdrop = document.getElementById('modal-staff-report');
-  if (modalBackdrop) {
-    modalBackdrop.addEventListener('click', (e) => {
-      if (e.target === modalBackdrop) toggleModal('modal-staff-report', false);
-    });
-  }
-  document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') toggleModal('modal-staff-report', false);
-  });
-
-  document.getElementById('sr-file-input')?.addEventListener('change', (e) => {
-    const file = e.target.files[0];
-    if (!file || !file.type.startsWith('image/')) return;
-    const reader = new FileReader();
-    reader.onload = ev => {
-      const img = new Image();
-      img.onload = () => {
-        const canvas = document.createElement('canvas');
-        const MAX_W = 480;
-        const scale = Math.min(1, MAX_W / img.width);
-        canvas.width = img.width * scale;
-        canvas.height = img.height * scale;
-        canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
-        staffState.uploadedImage = canvas.toDataURL('image/jpeg', 0.75);
-      };
-      img.src = ev.target.result;
-    };
-    reader.readAsDataURL(file);
-  });
-
-  document.getElementById('form-staff-report')?.addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const btn = document.getElementById('btn-submit-staff-report');
-    btn.disabled = true;
-    btn.textContent = 'Submitting...';
-
-    const payload = {
-      title: document.getElementById('sr-title').value.trim(),
-      category: document.getElementById('sr-category').value,
-      location: document.getElementById('sr-location').value.trim(),
-      date: document.getElementById('sr-date').value,
-      reporterName: staffState.user?.name || 'LCU Staff',
-      reporterContact: document.getElementById('sr-contact').value.trim(),
-      description: document.getElementById('sr-description').value.trim(),
-      type: staffState.reportType,
-      image: staffState.uploadedImage,
-      reporterEmail: staffState.user?.email || '',
-      reporterMatric: staffState.user?.matricNumber || ''
-    };
-
-    try {
-      const token = localStorage.getItem('lcu_findme_token');
-      const res = await fetch(`${API_URL}/items`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
-        body: JSON.stringify(payload)
-      });
-      const data = await res.json();
-      if (res.ok) {
-        toggleModal('modal-staff-report', false);
-        showToast('Staff report logged successfully!');
-        await loadStaffData();
-        switchView('my-reports');
-      } else {
-        showToast(data.message || 'Failed to log report.', 'error');
-      }
-    } catch {
-      showToast('Network error submitting report.', 'error');
-    } finally {
-      btn.disabled = false;
-      btn.textContent = 'Submit Staff Report';
-    }
-  });
+  document.getElementById('btn-staff-report-found')?.addEventListener('click', () => openStandaloneReport('found'));
+  document.getElementById('btn-staff-report-lost')?.addEventListener('click', () => openStandaloneReport('lost'));
+  document.getElementById('btn-staff-new-report')?.addEventListener('click', () => openStandaloneReport('found'));
 }
 
 function setupProfileEditor() {

@@ -1892,35 +1892,9 @@ function openReportModal(preferredType = null) {
     openActivationPaymentModal();
     return;
   }
-  const form = document.getElementById('form-report');
-  if (form) form.reset();
-  state.tempUploadedImage = null;
-  const preview = document.getElementById('preview-container');
-  const zone = document.getElementById('upload-zone');
-  if (preview) preview.style.display = 'none';
-  if (zone) zone.style.display = 'block';
-
-  // Apply requested or default report type
   const targetType = (preferredType === 'found' || preferredType === 'lost') ? preferredType : 'lost';
-  setReportType(targetType);
-
-  const today = new Date().toISOString().split('T')[0];
-  const dateEl = document.getElementById('report-date');
-  if (dateEl) dateEl.value = today;
-  const timeEl = document.getElementById('report-time');
-  if (timeEl) {
-    const now = new Date();
-    const hours = String(now.getHours()).padStart(2, '0');
-    const mins = String(now.getMinutes()).padStart(2, '0');
-    timeEl.value = `${hours}:${mins}`;
-  }
-  if (state.currentUser) {
-    const reporterEl = document.getElementById('report-reporter');
-    const contactEl = document.getElementById('report-contact');
-    if (reporterEl) reporterEl.value = state.currentUser.name || '';
-    if (contactEl) contactEl.value = state.currentUser.phoneNumber || state.currentUser.phone || '';
-  }
-  toggleModal('modal-report', true);
+  const fromView = state.currentView || 'home';
+  window.location.href = `report.html?portal=student&type=${encodeURIComponent(targetType)}&from=${encodeURIComponent(fromView)}`;
 }
 
 // =====================================================
