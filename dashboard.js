@@ -97,7 +97,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   setupActivationWelcomeModal();
   setupInfoAndHelpModals();
   setupStudentChat();
-  window.LCUEmergency?.bindButtons(['db-nav-emergency-btn', 'btn-emergency-cta']);
+  window.LCUEmergency?.bindButtons(['btn-student-emergency-bottom']);
 
   // Launch profile verification & campus dataset in parallel (no sequential waterfall)
   await Promise.all([refreshUserProfile(), loadData()]);

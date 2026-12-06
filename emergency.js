@@ -97,6 +97,42 @@
       }
       .btn-emergency-red:active { transform: scale(0.98); }
 
+      .emerg-footer-bar {
+        margin: 1.5rem 0 0.5rem;
+        padding-top: 1rem;
+        border-top: 1px dashed var(--border-color, #e2e8f0);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.65rem;
+        flex-wrap: wrap;
+      }
+      .btn-emergency-pill {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.4rem;
+        padding: 0.46rem 1.05rem;
+        border-radius: 999px;
+        border: 1px solid rgba(255, 255, 255, 0.25);
+        background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+        color: #ffffff !important;
+        font-family: inherit;
+        font-size: 0.78rem;
+        font-weight: 600;
+        letter-spacing: 0.01em;
+        cursor: pointer;
+        box-shadow: 0 4px 12px rgba(220, 38, 38, 0.2);
+        transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease, filter 0.2s ease;
+        white-space: nowrap;
+      }
+      .btn-emergency-pill:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 6px 16px rgba(220, 38, 38, 0.28);
+        filter: brightness(1.05);
+      }
+      .btn-emergency-pill:active { transform: scale(0.97); }
+
       .emerg-backdrop {
         position: fixed;
         inset: 0;
