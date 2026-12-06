@@ -1576,6 +1576,7 @@ document.addEventListener('DOMContentLoaded', () => {
           <div style="display:flex; gap:0.5rem; flex-wrap:wrap; margin-top:0.25rem;">
             ${r.status !== 'dispatched' && r.status !== 'resolved' ? `<button type="button" class="btn btn-primary btn-emerg-action" data-id="${r._id}" data-status="dispatched" style="padding:0.4rem 0.85rem; font-size:0.8rem;">🚓 Mark Security Dispatched</button>` : ''}
             ${r.status !== 'resolved' ? `<button type="button" class="btn btn-secondary btn-emerg-action" data-id="${r._id}" data-status="resolved" style="padding:0.4rem 0.85rem; font-size:0.8rem; border-color:#10b981; color:#059669;">✓ Mark Resolved</button>` : ''}
+            <button type="button" class="btn btn-secondary btn-emerg-delete" data-id="${r._id}" data-code="${escapeHtml(r.dispatchCode)}" style="padding:0.4rem 0.85rem; font-size:0.8rem; border-color:#dc2626; color:#dc2626;">🗑️ Delete</button>
           </div>
         </div>
       `;
@@ -1599,6 +1600,27 @@ document.addEventListener('DOMContentLoaded', () => {
           }
         } catch {
           showToast('Connection error updating emergency.', 'error');
+        }
+      });
+    });
+
+    container.querySelectorAll('.btn-emerg-delete').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        if (!confirm(`Delete emergency alert ${btn.dataset.code || ''}?`)) return;
+        try {
+          const token = localStorage.getItem('lcu_findme_token');
+          const res = await fetch(`${API_URL}/emergencies/${encodeURIComponent(btn.dataset.id)}`, {
+            method: 'DELETE',
+            headers: { 'Authorization': `Bearer ${token}` }
+          });
+          if (res.ok) {
+            showToast('Emergency report deleted.', 'success');
+            await fetchEmergencies();
+          } else {
+            showToast('Failed to delete emergency report.', 'error');
+          }
+        } catch {
+          showToast('Connection error deleting emergency.', 'error');
         }
       });
     });

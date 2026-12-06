@@ -92,8 +92,117 @@
         filter: brightness(1.05);
       }
       .btn-emergency-pill:active { transform: scale(0.97); }
+      .emerg-dash-panel {
+        margin-top: 2rem;
+        padding: 1.2rem 1.25rem;
+        border-radius: 18px;
+        border: 1px solid rgba(220, 38, 38, 0.22);
+        background: var(--card-bg, #ffffff);
+      }
+      .emerg-dash-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+        flex-wrap: wrap;
+        margin-bottom: 0.85rem;
+      }
+      .emerg-dash-card {
+        border: 1px solid var(--border-color, #e2e8f0);
+        border-left: 4px solid #dc2626;
+        border-radius: 12px;
+        padding: 0.82rem 0.9rem;
+        background: var(--bg-secondary, #f8fafc);
+        display: flex;
+        flex-direction: column;
+        gap: 0.35rem;
+      }
+      .btn-del-emerg-alert {
+        padding: 0.28rem 0.65rem;
+        border-radius: 8px;
+        border: 1px solid rgba(220, 38, 38, 0.3);
+        background: rgba(254, 242, 242, 0.9);
+        color: #dc2626;
+        font-size: 0.74rem;
+        font-weight: 700;
+        cursor: pointer;
+      }
+      body.dark-theme .btn-del-emerg-alert {
+        background: rgba(220, 38, 38, 0.16);
+        color: #fca5a5;
+      }
     `;
     document.head.appendChild(style);
+  }
+
+  /**
+   * Fetch and render logged-in user's emergency reports with Delete buttons into any target container.
+   */
+  async function loadAndRenderUserAlerts(listEl, countEl) {
+    const token = localStorage.getItem('lcu_findme_token');
+    if (!token || !listEl) return;
+
+    try {
+      const res = await fetch(`${EMERGENCY_API_BASE}/emergencies/my`, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error('Failed');
+
+      const list = data.reports || [];
+      if (countEl) countEl.textContent = String(list.length);
+
+      if (list.length === 0) {
+        listEl.innerHTML = '<div style="text-align:center;padding:1rem;color:var(--text-muted);font-size:0.84rem;">No emergency alerts submitted yet.</div>';
+        return;
+      }
+
+      listEl.innerHTML = list.map((r) => `
+        <div class="emerg-dash-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:0.45rem;flex-wrap:wrap;">
+            <strong style="font-size:0.88rem;">${esc(INCIDENT_LABELS[r.incidentType] || r.incidentType)}</strong>
+            <div style="display:flex;align-items:center;gap:0.4rem;">
+              <span style="padding:2px 8px;border-radius:999px;font-size:0.68rem;font-weight:800;text-transform:uppercase;background:${r.status === 'resolved' ? '#dcfce7;color:#15803d' : r.status === 'dispatched' ? '#fef3c7;color:#b45309' : '#fee2e2;color:#b91c1c'};">${esc(r.status)}</span>
+              <button type="button" class="btn-del-emerg-alert" data-id="${esc(r._id)}" data-code="${esc(r.dispatchCode)}">🗑️ Delete</button>
+            </div>
+          </div>
+          <div style="font-size:0.76rem;color:var(--text-muted);display:flex;gap:0.55rem;flex-wrap:wrap;">
+            <strong style="font-family:monospace;color:#dc2626;">${esc(r.dispatchCode)}</strong>
+            <span>📍 ${esc(r.location)}</span>
+            ${r.incidentType === 'car_accident' ? `<span>🚘 ${esc(r.vehiclePlateNumber || 'No plate')}</span>` : ''}
+            ${(r.attachment && r.attachment.fileName) ? `<span>📎 ${esc(r.attachment.fileName)}</span>` : (r.image ? '<span>📷 Photo</span>' : '')}
+          </div>
+          ${r.description ? `<p style="margin:2px 0 0;font-size:0.8rem;line-height:1.45;">${esc(r.description)}</p>` : ''}
+          ${r.securityNotes ? `<div style="font-size:0.75rem;background:rgba(16,185,129,0.1);padding:0.35rem 0.5rem;border-radius:7px;"><strong>Officer Note:</strong> ${esc(r.securityNotes)}</div>` : ''}
+          <div style="font-size:0.7rem;color:var(--text-muted);">${new Date(r.createdAt).toLocaleString()}</div>
+        </div>
+      `).join('');
+
+      listEl.querySelectorAll('.btn-del-emerg-alert').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const code = btn.dataset.code || '';
+          if (!confirm(`Delete emergency alert ${code}? This action cannot be undone.`)) return;
+          btn.disabled = true;
+          btn.textContent = 'Deleting...';
+          try {
+            const delRes = await fetch(`${EMERGENCY_API_BASE}/emergencies/${encodeURIComponent(btn.dataset.id)}`, {
+              method: 'DELETE',
+              headers: { Authorization: `Bearer ${token}` }
+            });
+            const delData = await delRes.json().catch(() => ({}));
+            if (!delRes.ok) throw new Error(delData.message || 'Failed to delete alert.');
+            showEmergToast('Emergency report deleted.', 'success');
+            await loadAndRenderUserAlerts(listEl, countEl);
+          } catch (err) {
+            showEmergToast(err.message || 'Could not delete emergency report.', 'error');
+            btn.disabled = false;
+            btn.textContent = '🗑️ Delete';
+          }
+        });
+      });
+    } catch {
+      listEl.innerHTML = '<div style="text-align:center;padding:1rem;color:#dc2626;font-size:0.82rem;">Unable to load alert history.</div>';
+    }
   }
 
   function resolvePortalOrigin() {
@@ -119,6 +228,30 @@
           });
         }
       });
+    },
+    mountMyAlerts: (mountId) => {
+      const host = document.getElementById(mountId);
+      if (!host) return;
+      injectPillStyles();
+      host.innerHTML = `
+        <div class="emerg-dash-panel">
+          <div class="emerg-dash-header">
+            <div>
+              <h3 style="margin:0;font-size:1rem;font-weight:800;color:#b91c1c;">🚨 My Campus Emergency Alerts (<span id="${esc(mountId)}-count">0</span>)</h3>
+              <p style="margin:2px 0 0;font-size:0.78rem;color:var(--text-muted);">Track Security dispatch updates or remove resolved/test alerts you submitted.</p>
+            </div>
+            <button type="button" class="btn-emergency-pill" id="${esc(mountId)}-new-btn">🚨 Report Emergency</button>
+          </div>
+          <div id="${esc(mountId)}-list" style="display:flex;flex-direction:column;gap:0.65rem;">
+            <div style="text-align:center;padding:0.9rem;color:var(--text-muted);font-size:0.84rem;">Loading your alerts...</div>
+          </div>
+        </div>
+      `;
+      document.getElementById(`${mountId}-new-btn`)?.addEventListener('click', () => window.openEmergencyModal());
+      loadAndRenderUserAlerts(
+        document.getElementById(`${mountId}-list`),
+        document.getElementById(`${mountId}-count`)
+      );
     }
   };
 
@@ -274,40 +407,10 @@
     }
 
     async function loadMyAlerts() {
-      const listEl = document.getElementById('emerg-history-list');
-      const countEl = document.getElementById('emerg-history-count');
-      try {
-        const res = await fetch(`${EMERGENCY_API_BASE}/emergencies/my`, {
-          headers: { Authorization: `Bearer ${token}` }
-        });
-        const data = await res.json().catch(() => ({}));
-        if (!res.ok) throw new Error('Failed');
-        const list = data.reports || [];
-        if (countEl) countEl.textContent = String(list.length);
-        if (!listEl) return;
-        if (list.length === 0) {
-          listEl.innerHTML = '<div style="text-align:center;padding:1rem;color:var(--text-muted);font-size:0.84rem;">No emergency alerts submitted yet.</div>';
-          return;
-        }
-        listEl.innerHTML = list.map((r) => `
-          <div class="emerg-history-card">
-            <div style="display:flex;justify-content:space-between;align-items:center;gap:0.4rem;flex-wrap:wrap;">
-              <strong style="font-size:0.86rem;">${esc(INCIDENT_LABELS[r.incidentType] || r.incidentType)}</strong>
-              <span class="emerg-status-pill ${esc(r.status)}">${esc(r.status)}</span>
-            </div>
-            <div style="font-size:0.75rem;color:var(--text-muted);display:flex;gap:0.55rem;flex-wrap:wrap;">
-              <strong style="font-family:monospace;color:#dc2626;">${esc(r.dispatchCode)}</strong>
-              <span>📍 ${esc(r.location)}</span>
-              ${r.incidentType === 'car_accident' ? `<span>🚘 ${esc(r.vehiclePlateNumber || 'No plate')}</span>` : ''}
-              ${(r.attachment && r.attachment.fileName) ? `<span>📎 ${esc(r.attachment.fileName)}</span>` : (r.image ? '<span>📷 Photo</span>' : '')}
-            </div>
-            ${r.securityNotes ? `<div style="font-size:0.75rem;background:rgba(16,185,129,0.1);padding:0.35rem 0.5rem;border-radius:7px;"><strong>Officer Note:</strong> ${esc(r.securityNotes)}</div>` : ''}
-            <div style="font-size:0.7rem;color:var(--text-muted);">${new Date(r.createdAt).toLocaleString()}</div>
-          </div>
-        `).join('');
-      } catch {
-        if (listEl) listEl.innerHTML = '<div style="text-align:center;padding:1rem;color:#dc2626;font-size:0.82rem;">Unable to load alert history.</div>';
-      }
+      await loadAndRenderUserAlerts(
+        document.getElementById('emerg-history-list'),
+        document.getElementById('emerg-history-count')
+      );
     }
 
     document.querySelectorAll('#emerg-type-cards .emerg-type-btn').forEach((btn) => {

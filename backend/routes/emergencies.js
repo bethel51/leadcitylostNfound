@@ -192,4 +192,30 @@ router.put('/admin/:id/status', protect, adminOnly, async (req, res) => {
   }
 });
 
+/**
+ * @route   DELETE /api/emergencies/:id
+ * @desc    Delete an emergency report (reporter owner or Security Admin)
+ * @access  Private
+ */
+router.delete('/:id', protect, async (req, res) => {
+  try {
+    const report = await EmergencyReport.findById(req.params.id);
+    if (!report) {
+      return res.status(404).json({ message: 'Emergency report not found.' });
+    }
+
+    const isOwner = String(report.reporter) === String(req.user._id);
+    const isAdmin = req.user.role === 'admin';
+    if (!isOwner && !isAdmin) {
+      return res.status(403).json({ message: 'Not authorized to delete this emergency report.' });
+    }
+
+    await report.deleteOne();
+    res.json({ success: true, message: 'Emergency report deleted.' });
+  } catch (error) {
+    console.error('Error deleting emergency report:', error);
+    res.status(500).json({ message: 'Server error deleting emergency report.' });
+  }
+});
+
 module.exports = router;

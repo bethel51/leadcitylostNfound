@@ -122,6 +122,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   setupNotifications();
   setupStaffChat();
   window.LCUEmergency?.bindButtons(['btn-staff-emergency-bottom']);
+  window.LCUEmergency?.mountMyAlerts('staff-my-emergencies-wrap');
   handleInitialUrlView();
 
   setInterval(() => {
