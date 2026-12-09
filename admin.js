@@ -188,6 +188,13 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!confirm('Are you sure you want to log out and lock the Security Operations Center?')) return;
     localStorage.removeItem('lcu_findme_token');
     localStorage.removeItem('lcu_findme_user');
+    if (window.LCULogoLoader) {
+      window.LCULogoLoader.show('Locking Security Console', () => {
+        showToast('Security session terminated. Portal locked.', 'info');
+        lockPortal();
+      });
+      return;
+    }
     showToast('Security session terminated. Portal locked.', 'info');
     lockPortal();
   }

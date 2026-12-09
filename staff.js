@@ -156,6 +156,12 @@ function logoutStaff() {
   try { sessionStorage.removeItem(getStaffSnapshotKey()); } catch {}
   localStorage.removeItem('lcu_findme_token');
   localStorage.removeItem('lcu_findme_user');
+  if (window.LCULogoLoader) {
+    window.LCULogoLoader.show('Signing Out Safely', () => {
+      window.location.href = 'index.html';
+    });
+    return;
+  }
   showToast('Signed out cleanly.');
   setTimeout(() => { window.location.href = 'index.html'; }, 350);
 }

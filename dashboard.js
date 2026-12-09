@@ -2571,6 +2571,12 @@ function logoutUser() {
   localStorage.removeItem('lcu_findme_token');
   localStorage.removeItem('lcu_findme_user');
   localStorage.removeItem('lcu_findme_notifs');
+  if (window.LCULogoLoader) {
+    window.LCULogoLoader.show('Signing Out Safely', () => {
+      window.location.href = 'index.html';
+    });
+    return;
+  }
   showToast('You have securely logged out.');
   setTimeout(() => { window.location.href = 'index.html'; }, 600);
 }
