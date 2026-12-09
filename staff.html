@@ -12,8 +12,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300..800;1,300..800&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=4.3">
-  <link rel="stylesheet" href="dashboard.css?v=3.9">
+  <link rel="stylesheet" href="style.css?v=4.4">
+  <link rel="stylesheet" href="dashboard.css?v=4.0">
   <style>
     /* =====================================================
        STAFF WORKSPACE — DISTINCT TOP-NAV EXECUTIVE LAYOUT
@@ -515,7 +515,7 @@
 
     @media (max-width: 768px) {
       body.staff-body {
-        padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px));
+        padding-bottom: calc(2rem + env(safe-area-inset-bottom, 0px));
       }
 
       .staff-topbar-inner {
@@ -594,86 +594,22 @@
         white-space: nowrap;
       }
 
-      /* Upgraded Floating Glass Bottom Navigation Dock on Mobile (Sibling outside header -> never overlays header!) */
+      /* Clean top horizontal scrollable tab strip on Mobile (no bottom floating bar) */
       .staff-tabs-strip {
-        position: fixed;
-        bottom: calc(10px + env(safe-area-inset-bottom, 0px));
-        left: 12px;
-        right: 12px;
-        top: auto;
-        z-index: 850;
-        border: 1px solid rgba(226, 232, 240, 0.92);
-        border-radius: 22px;
-        background: var(--header-bg, rgba(255, 255, 255, 0.94));
-        backdrop-filter: blur(22px) saturate(180%);
-        -webkit-backdrop-filter: blur(22px) saturate(180%);
-        box-shadow: 0 12px 32px -4px rgba(15, 23, 42, 0.16), 0 2px 8px rgba(15, 23, 42, 0.06);
-      }
-
-      body.dark-theme .staff-tabs-strip {
-        background: rgba(15, 23, 42, 0.94);
-        border-color: rgba(255, 255, 255, 0.12);
-        box-shadow: 0 16px 36px -4px rgba(0, 0, 0, 0.65), 0 4px 12px rgba(0, 0, 0, 0.4);
+        position: static;
+        border-bottom: 1px solid var(--border-color);
       }
 
       .staff-tabs-inner {
-        display: grid;
-        grid-template-columns: repeat(6, 1fr);
-        gap: 2px;
-        padding: 0.35rem 0.3rem;
-        overflow-x: visible;
+        padding: 0.45rem 12px;
+        gap: 0.35rem;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
       }
 
       .staff-tab-btn {
-        flex-direction: column;
-        justify-content: center;
-        gap: 3px;
-        padding: 0.45rem 0.1rem;
-        font-size: 0.64rem;
-        min-height: 52px;
-        min-width: 0;
-        border-radius: 14px;
-        border-color: transparent;
-      }
-
-      .staff-tab-btn.active {
-        background: var(--primary-light);
-        border-color: rgba(26, 86, 219, 0.2);
-        box-shadow: none;
-      }
-
-      .staff-tab-btn.active::before {
-        content: '';
-        position: absolute;
-        top: 4px;
-        left: 50%;
-        transform: translateX(-50%);
-        width: 18px;
-        height: 3px;
-        border-radius: 999px;
-        background: linear-gradient(90deg, var(--primary), #d4af37);
-      }
-
-      .staff-tab-icon-wrap svg {
-        width: 19px;
-        height: 19px;
-      }
-
-      .staff-tab-label {
-        line-height: 1.05;
-        letter-spacing: -0.01em;
-      }
-
-      .staff-tab-count {
-        position: absolute;
-        top: 4px;
-        right: calc(50% - 20px);
-        font-size: 0.58rem;
-        padding: 0 5px;
-        min-width: 16px;
-        text-align: center;
-        line-height: 1.45;
-        box-shadow: 0 2px 6px rgba(26, 86, 219, 0.35);
+        padding: 0.48rem 0.78rem;
+        font-size: 0.78rem;
       }
 
       .staff-container {

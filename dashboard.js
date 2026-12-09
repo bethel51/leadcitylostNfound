@@ -85,7 +85,6 @@ document.addEventListener('DOMContentLoaded', async () => {
   populateUserUI();
   setupNavigation();
   setupSidebar();
-  setupMobileBottomNav();
   setupPWAInstallBanner();
   setupReportModal();
   setupDetailModal();
@@ -974,9 +973,6 @@ function switchView(viewName) {
   }
 
   state.currentView = viewName;
-
-  // Sync mobile bottom nav active state
-  syncMobileNavActive(viewName);
 
   // Re-render on switch to ensure fresh data
   if (viewName === 'home') renderOverview();
@@ -3125,70 +3121,7 @@ function launchConfettiAnimation() {
   render();
 }
 
-// =====================================================
-// MOBILE BOTTOM NAVIGATION BAR
-// =====================================================
-function setupMobileBottomNav() {
-  const bottomNav = document.getElementById('db-mobile-bottom-nav');
-  if (!bottomNav) return;
-
-  // Tab buttons (Home, Reports, Browse, Profile)
-  const mobNavItems = bottomNav.querySelectorAll('.db-mob-nav-item[data-view]');
-  mobNavItems.forEach(btn => {
-    btn.addEventListener('click', () => {
-      const view = btn.dataset.view;
-      switchView(view);
-
-      // Sync mobile nav active state
-      syncMobileNavActive(view);
-    });
-  });
-
-  // Center FAB button → open report modal
-  const fab = document.getElementById('mob-fab-report');
-  if (fab) {
-    fab.addEventListener('click', () => {
-      openReportModal();
-    });
-  }
-
-  // Also sync mobile badge with sidebar badge
-  syncMobileReportsBadge();
-}
-
-function syncMobileNavActive(viewName) {
-  const bottomNav = document.getElementById('db-mobile-bottom-nav');
-  if (!bottomNav) return;
-
-  bottomNav.querySelectorAll('.db-mob-nav-item').forEach(btn => {
-    btn.classList.remove('active');
-    if (btn.dataset.view === viewName) {
-      btn.classList.add('active');
-    }
-  });
-}
-
-function syncMobileReportsBadge() {
-  const sidebarBadge = document.getElementById('my-reports-badge');
-  const mobBadge = document.getElementById('mob-reports-badge');
-  if (!sidebarBadge || !mobBadge) return;
-
-  const observer = new MutationObserver(() => {
-    mobBadge.textContent = sidebarBadge.textContent;
-    mobBadge.style.display = sidebarBadge.style.display;
-  });
-
-  observer.observe(sidebarBadge, {
-    attributes: true,
-    childList: true,
-    characterData: true,
-    subtree: true
-  });
-
-  // Initial sync
-  mobBadge.textContent = sidebarBadge.textContent;
-  mobBadge.style.display = sidebarBadge.style.display;
-}
+// Mobile bottom navigation bar removed — mobile users use the slide-out sidebar drawer.
 
 // =====================================================
 // PWA INSTALL PROMPT BANNER
