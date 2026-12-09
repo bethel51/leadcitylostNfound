@@ -1886,8 +1886,8 @@ footer {
   }
 
   .split-logo-img {
-    width: 72px;
-    height: 72px;
+    width: 84px;
+    height: 84px;
   }
 
   .split-panel-top {
@@ -3677,7 +3677,6 @@ html.intro-already-dismissed #intro-split-overlay {
   outline: 4px solid rgba(212, 175, 55, 0.25);
   outline-offset: 4px;
   display: flex;
-  flex-direction: column;
   align-items: center;
   justify-content: center;
   cursor: pointer;
@@ -3708,35 +3707,18 @@ html.intro-already-dismissed #intro-split-overlay {
 }
 
 .split-logo-img {
-  width: 86px;
-  height: 86px;
+  width: 112px;
+  height: 112px;
+  display: block;
+  margin: 0 auto;
   object-fit: contain;
   filter: drop-shadow(0 6px 14px rgba(26, 86, 219, 0.22));
   transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.45s ease;
 }
 
 .split-logo-trigger:hover .split-logo-img {
-  transform: scale(1.09);
+  transform: scale(1.07);
   filter: drop-shadow(0 9px 20px rgba(26, 86, 219, 0.4));
-}
-
-.split-trigger-label {
-  font-size: 0.62rem;
-  font-weight: 800;
-  color: #1a56db;
-  letter-spacing: 1.5px;
-  text-transform: uppercase;
-  margin-top: 3px;
-  padding: 2.5px 9px;
-  background: rgba(26, 86, 219, 0.08);
-  border-radius: 20px;
-  transition: background 0.35s ease, color 0.35s ease, transform 0.35s ease;
-}
-
-.split-logo-trigger:hover .split-trigger-label {
-  background: rgba(26, 86, 219, 0.16);
-  color: #004085;
-  transform: translateY(-1px);
 }
 
 @keyframes pulseLogoBadgeSmooth {
@@ -4065,15 +4047,8 @@ body.dark-theme .native-card-icon.login-bg {
   }
 
   .split-logo-img {
-    width: 68px;
-    height: 68px;
-  }
-
-  .split-trigger-label {
-    font-size: 0.55rem;
-    letter-spacing: 1px;
-    padding: 1.5px 7px;
-    margin-top: 2px;
+    width: 92px;
+    height: 92px;
   }
 
   .mobile-app-shell {
@@ -4132,13 +4107,8 @@ body.dark-theme .native-card-icon.login-bg {
   }
 
   .split-logo-img {
-    width: 60px;
-    height: 60px;
-  }
-
-  .split-trigger-label {
-    font-size: 0.5rem;
-    padding: 1px 6px;
+    width: 84px;
+    height: 84px;
   }
 }
 
