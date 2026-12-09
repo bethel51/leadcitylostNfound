@@ -14,7 +14,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300..800;1,300..800&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css?v=4.5">
-  <link rel="stylesheet" href="dashboard.css?v=4.1">
+  <link rel="stylesheet" href="dashboard.css?v=4.2">
   <style>
     /* =====================================================
        STAFF WORKSPACE — DISTINCT TOP-NAV EXECUTIVE LAYOUT
@@ -1056,8 +1056,8 @@
     <section class="staff-view" id="view-my-reports">
       <div class="db-view-header" style="flex-wrap:wrap;gap:1rem;">
         <div>
-          <h1 class="db-view-title">My Staff Reports</h1>
-          <p class="db-view-sub">Track items you logged on behalf of yourself or your office/faculty.</p>
+          <h1 class="db-view-title">My Staff Case Log</h1>
+          <p class="db-view-sub">Manage items you logged on behalf of yourself or your office/faculty with case IDs, recovery stages, and quick actions.</p>
         </div>
         <div style="display:flex;gap:0.6rem;flex-wrap:wrap;">
           <button class="btn btn-secondary" id="btn-staff-export-pdf" style="padding:0.5rem 0.9rem;font-size:0.84rem;">📄 Download A4 PDF</button>
@@ -1066,14 +1066,29 @@
         </div>
       </div>
 
-      <div class="db-filter-row" style="margin-bottom:1.25rem;">
-        <button class="db-filter-chip active" data-staff-my="all">All</button>
-        <button class="db-filter-chip" data-staff-my="found">Found</button>
-        <button class="db-filter-chip" data-staff-my="lost">Lost</button>
-        <button class="db-filter-chip" data-staff-my="returned">Returned</button>
+      <div class="mr-summary-strip" id="staff-my-summary"></div>
+
+      <div class="mr-controls-bar">
+        <div class="db-filter-row">
+          <button class="db-filter-chip active" data-staff-my="all">All</button>
+          <button class="db-filter-chip" data-staff-my="found">Found</button>
+          <button class="db-filter-chip" data-staff-my="lost">Lost</button>
+          <button class="db-filter-chip" data-staff-my="returned">Returned</button>
+        </div>
+        <div class="mr-search-sort">
+          <div class="mr-search-box">
+            <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+            <input type="text" id="staff-my-search" placeholder="Filter staff cases or #LCU ref...">
+          </div>
+          <select class="mr-sort-select" id="staff-my-sort" aria-label="Sort my staff reports">
+            <option value="newest">Newest First</option>
+            <option value="oldest">Oldest First</option>
+            <option value="active">Active First</option>
+          </select>
+        </div>
       </div>
 
-      <div class="db-reports-grid" id="staff-my-grid"></div>
+      <div class="mr-case-list" id="staff-my-grid"></div>
       <div id="staff-my-emergencies-wrap"></div>
     </section>
 
@@ -1248,8 +1263,9 @@
 
   <script src="facultyCatalog.js?v=1.0"></script>
   <script src="historyExport.js?v=1.0"></script>
+  <script src="myReportsTracker.js?v=1.0"></script>
   <script src="emergency.js?v=2.2"></script>
   <script src="chat.js?v=1.1"></script>
-  <script src="staff.js?v=1.9"></script>
+  <script src="staff.js?v=2.0"></script>
 </body>
 </html>

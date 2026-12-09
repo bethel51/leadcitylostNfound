@@ -28,6 +28,8 @@ let state = {
     search: ''
   },
   myFilter: 'all',       // for My Reports tab
+  mySearch: '',
+  mySort: 'newest',
   currentView: 'home',   // 'home', 'my-reports', 'browse', 'profile'
   currentUser: null,
   tempUploadedImage: null,
@@ -372,7 +374,9 @@ function showSkeletons() {
     browseGrid.innerHTML = skeletonCardHTML.repeat(3);
   }
   if (myReportsGrid) {
-    myReportsGrid.innerHTML = skeletonCardHTML.repeat(3);
+    myReportsGrid.innerHTML = window.LCUMyReports
+      ? window.LCUMyReports.getSkeletonMarkup(2)
+      : skeletonCardHTML.repeat(2);
   }
   if (recentList) {
     recentList.innerHTML = skeletonRowHTML.repeat(3);
@@ -569,11 +573,37 @@ function setBar(barId, pct, countId, count) {
 }
 
 // =====================================================
-// RENDER MY REPORTS GRID
+// RENDER MY REPORTS LEDGER (PERSONAL CASE TRACKER)
 // =====================================================
 function renderMyReportsGrid() {
   const grid = document.getElementById('db-my-reports-grid');
   if (!grid) return;
+
+  if (window.LCUMyReports) {
+    window.LCUMyReports.render({
+      grid,
+      items: state.myItems,
+      filter: state.myFilter,
+      search: state.mySearch,
+      sort: state.mySort,
+      claims: state.myClaims,
+      findMatch: findPotentialMatches,
+      categoryIcons,
+      portal: 'student',
+      summaryStripId: 'student-my-summary',
+      filterButtonsSelector: '[data-my-filter]',
+      onOpenItem: openItemDetailsPage,
+      onCreateReport: () => openReportModal(),
+      onDeleteItem: (item, button) => window.LCUMyReports.deleteReport({
+        apiUrl: API_URL,
+        item,
+        button,
+        onToast: showToast,
+        onSuccess: () => loadData(false)
+      })
+    });
+    return;
+  }
 
   let filtered = [...state.myItems];
   if (state.myFilter !== 'all') {
@@ -583,22 +613,7 @@ function renderMyReportsGrid() {
       filtered = filtered.filter(i => i.type === state.myFilter && i.status !== 'returned');
     }
   }
-
   grid.innerHTML = '';
-
-  if (filtered.length === 0) {
-    grid.innerHTML = `
-      <div class="db-full-empty">
-        <div class="db-full-empty-icon">📋</div>
-        <h3>No reports found</h3>
-        <p>You haven't submitted any ${state.myFilter !== 'all' ? state.myFilter : ''} reports yet.</p>
-        <button class="db-btn-sm" id="btn-empty-report-2">Report an Item</button>
-      </div>`;
-    const btn = document.getElementById('btn-empty-report-2');
-    if (btn) btn.addEventListener('click', openReportModal);
-    return;
-  }
-
   filtered.sort((a, b) => new Date(b.date) - new Date(a.date))
     .forEach(item => grid.appendChild(buildItemCard(item)));
 }
@@ -928,7 +943,7 @@ function setupNavigation() {
     });
   });
 
-  // My Reports: Filter chips
+  // My Reports: Filter chips + personal search & sort
   document.querySelectorAll('[data-my-filter]').forEach(chip => {
     chip.addEventListener('click', () => {
       document.querySelectorAll('[data-my-filter]').forEach(c => c.classList.remove('active'));
@@ -937,6 +952,22 @@ function setupNavigation() {
       renderMyReportsGrid();
     });
   });
+
+  const mySearchInput = document.getElementById('student-my-search');
+  if (mySearchInput) {
+    mySearchInput.addEventListener('input', () => {
+      state.mySearch = mySearchInput.value || '';
+      renderMyReportsGrid();
+    });
+  }
+
+  const mySortSelect = document.getElementById('student-my-sort');
+  if (mySortSelect) {
+    mySortSelect.addEventListener('change', () => {
+      state.mySort = mySortSelect.value || 'newest';
+      renderMyReportsGrid();
+    });
+  }
 }
 
 // ---- Switch view ----

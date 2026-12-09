@@ -17,6 +17,8 @@ let staffState = {
   notifications: [],
   currentView: 'home',
   myFilter: 'all',
+  mySearch: '',
+  mySort: 'newest',
   reportType: 'found',
   uploadedImage: null
 };
@@ -247,6 +249,22 @@ function setupTabs() {
     });
   });
 
+  const staffMySearch = document.getElementById('staff-my-search');
+  if (staffMySearch) {
+    staffMySearch.addEventListener('input', () => {
+      staffState.mySearch = staffMySearch.value || '';
+      renderMyReportsGrid();
+    });
+  }
+
+  const staffMySort = document.getElementById('staff-my-sort');
+  if (staffMySort) {
+    staffMySort.addEventListener('change', () => {
+      staffState.mySort = staffMySort.value || 'newest';
+      renderMyReportsGrid();
+    });
+  }
+
   document.getElementById('btn-staff-export-pdf')?.addEventListener('click', exportStaffPDF);
   document.getElementById('btn-staff-export-csv')?.addEventListener('click', exportStaffCSV);
 }
@@ -377,7 +395,11 @@ function showStaffSkeletons() {
   if (alertsEl) alertsEl.innerHTML = rowSkel.repeat(2);
   if (claimsEl) claimsEl.innerHTML = rowSkel.repeat(2);
   if (browseGrid) browseGrid.innerHTML = cardSkel.repeat(3);
-  if (myGrid) myGrid.innerHTML = cardSkel.repeat(2);
+  if (myGrid) {
+    myGrid.innerHTML = window.LCUMyReports
+      ? window.LCUMyReports.getSkeletonMarkup(2)
+      : cardSkel.repeat(2);
+  }
 }
 
 async function loadStaffData() {
@@ -601,6 +623,35 @@ function renderBrowseGrid() {
 function renderMyReportsGrid() {
   const grid = document.getElementById('staff-my-grid');
   if (!grid) return;
+
+  if (window.LCUMyReports) {
+    window.LCUMyReports.render({
+      grid,
+      items: staffState.myItems,
+      filter: staffState.myFilter,
+      search: staffState.mySearch,
+      sort: staffState.mySort,
+      claims: staffState.myClaims,
+      categoryIcons,
+      portal: 'staff',
+      summaryStripId: 'staff-my-summary',
+      filterButtonsSelector: '[data-staff-my]',
+      onOpenItem: openItemPage,
+      onCreateReport: () => {
+        const fromView = staffState.currentView || 'my-reports';
+        window.location.href = `report.html?portal=staff&type=found&from=${encodeURIComponent(fromView)}`;
+      },
+      onDeleteItem: (item, button) => window.LCUMyReports.deleteReport({
+        apiUrl: API_URL,
+        item,
+        button,
+        onToast: showToast,
+        onSuccess: loadStaffData
+      })
+    });
+    return;
+  }
+
   let filtered = [...staffState.myItems];
   if (staffState.myFilter === 'returned') {
     filtered = filtered.filter(i => i.status === 'returned');

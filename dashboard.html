@@ -18,7 +18,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300..800;1,300..800&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css?v=4.5">
-  <link rel="stylesheet" href="dashboard.css?v=4.1">
+  <link rel="stylesheet" href="dashboard.css?v=4.2">
 </head>
 <body class="db-body">
 
@@ -376,8 +376,8 @@
     <section class="db-view" id="view-my-reports">
       <div class="db-view-header" style="flex-wrap: wrap; gap: 1rem;">
         <div>
-          <h1 class="db-view-title">My Reports</h1>
-          <p class="db-view-sub">Items you've submitted to the LCU FindMe system.</p>
+          <h1 class="db-view-title">My Personal Reports &amp; Case Log</h1>
+          <p class="db-view-sub">Track custody stages, reference IDs, matches, security slips, and report actions for items you submitted.</p>
         </div>
         <div style="display:flex; align-items:center; gap:0.75rem; flex-wrap: wrap;">
           <button class="btn btn-secondary" id="btn-export-history" style="padding: 0.5rem 1rem; font-size: 0.85rem; gap: 0.4rem; display: flex; align-items: center;">
@@ -395,16 +395,32 @@
         </div>
       </div>
 
-      <!-- Filter Tabs -->
-      <div class="db-filter-row">
-        <button class="db-filter-chip active" data-my-filter="all">All</button>
-        <button class="db-filter-chip" data-my-filter="found">Found</button>
-        <button class="db-filter-chip" data-my-filter="lost">Lost</button>
-        <button class="db-filter-chip" data-my-filter="returned">Returned</button>
+      <!-- Personal Submission Summary Strip -->
+      <div class="mr-summary-strip" id="student-my-summary"></div>
+
+      <!-- Filter Tabs + Personal Search & Sort -->
+      <div class="mr-controls-bar">
+        <div class="db-filter-row">
+          <button class="db-filter-chip active" data-my-filter="all">All</button>
+          <button class="db-filter-chip" data-my-filter="found">Found</button>
+          <button class="db-filter-chip" data-my-filter="lost">Lost</button>
+          <button class="db-filter-chip" data-my-filter="returned">Returned</button>
+        </div>
+        <div class="mr-search-sort">
+          <div class="mr-search-box">
+            <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+            <input type="text" id="student-my-search" placeholder="Filter my reports or #LCU ref...">
+          </div>
+          <select class="mr-sort-select" id="student-my-sort" aria-label="Sort my reports">
+            <option value="newest">Newest First</option>
+            <option value="oldest">Oldest First</option>
+            <option value="active">Active First</option>
+          </select>
+        </div>
       </div>
 
-      <div class="db-reports-grid" id="db-my-reports-grid">
-        <!-- Populated by JS -->
+      <div class="mr-case-list" id="db-my-reports-grid">
+        <!-- Populated by LCUMyReports -->
       </div>
 
       <div id="student-my-emergencies-wrap"></div>
@@ -1269,8 +1285,9 @@
   <script src="verificationPass.js?v=1.0"></script>
   <script src="custodyTimeline.js?v=1.0"></script>
   <script src="historyExport.js?v=1.0"></script>
+  <script src="myReportsTracker.js?v=1.0"></script>
   <script src="emergency.js?v=2.2"></script>
   <script src="chat.js?v=1.1"></script>
-  <script src="dashboard.js?v=4.6"></script>
+  <script src="dashboard.js?v=4.7"></script>
 </body>
 </html>
