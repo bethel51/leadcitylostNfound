@@ -618,11 +618,69 @@
       }
     }
 
-    function openDirectoryTab() {
-      if (typeof config.onOpenView === 'function') config.onOpenView();
-      state.sidebarTab = 'directory';
-      syncSidebarTabUI();
-      renderSidebarList();
+    function ensureDirectoryLoader() {
+      let loader = document.getElementById('chat-directory-logo-loader');
+      if (loader) return loader;
+      loader = document.createElement('div');
+      loader.id = 'chat-directory-logo-loader';
+      loader.className = 'login-logo-loader';
+      loader.setAttribute('role', 'status');
+      loader.setAttribute('aria-live', 'polite');
+      loader.setAttribute('aria-label', 'Opening directory');
+      loader.innerHTML = `
+        <div class="login-loader-crest">
+          <div class="login-loader-ring"></div>
+          <div class="login-loader-logo-bg">
+            <img src="logo.png?v=3" alt="LCU FindMe Official Logo">
+          </div>
+        </div>
+        <div class="login-loader-title">LCU FindMe</div>
+        <div class="login-loader-sub" id="chat-dir-loader-sub">Opening Staff Directory</div>
+        <div class="login-loader-track">
+          <div class="login-loader-fill" id="chat-dir-loader-fill"></div>
+        </div>
+      `;
+      document.body.appendChild(loader);
+      return loader;
+    }
+
+    function openDirectoryTab(withLoader = true) {
+      if (!withLoader) {
+        if (typeof config.onOpenView === 'function') config.onOpenView();
+        state.sidebarTab = 'directory';
+        syncSidebarTabUI();
+        renderSidebarList();
+        return;
+      }
+
+      if (state.isOpeningDirectory) return;
+      state.isOpeningDirectory = true;
+
+      const loader = ensureDirectoryLoader();
+      const subEl = document.getElementById('chat-dir-loader-sub');
+      if (subEl) {
+        subEl.textContent = config.mode === 'staff'
+          ? 'Opening Activated Students Directory'
+          : 'Opening Staff Directory';
+      }
+      const fillEl = document.getElementById('chat-dir-loader-fill');
+      if (fillEl) {
+        fillEl.style.animation = 'none';
+        void fillEl.offsetWidth;
+        fillEl.style.animation = '';
+      }
+
+      loader.classList.add('active');
+      refresh(true);
+
+      setTimeout(() => {
+        if (typeof config.onOpenView === 'function') config.onOpenView();
+        state.sidebarTab = 'directory';
+        syncSidebarTabUI();
+        renderSidebarList();
+        loader.classList.remove('active');
+        state.isOpeningDirectory = false;
+      }, 1500);
     }
 
     function startPolling() {
