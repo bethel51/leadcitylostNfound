@@ -3,7 +3,7 @@
    Fast caching, offline support, and app shell resilience.
    ===================================================== */
 
-const CACHE_NAME = 'lcu-findme-cache-v4.6';
+const CACHE_NAME = 'lcu-findme-cache-v4.7';
 const STATIC_ASSETS = [
   './',
   './index.html',
@@ -17,6 +17,7 @@ const STATIC_ASSETS = [
   './style.css',
   './dashboard.css',
   './app.js',
+  './facultyCatalog.js',
   './chat.js',
   './historyExport.js',
   './verificationPass.js',
@@ -33,7 +34,15 @@ const STATIC_ASSETS = [
   './logo-shield.png',
   './icon-192.png',
   './icon-512.png',
-  './senate-bg.jpg'
+  './senate-bg.jpg',
+  './assets/faculties/college-of-medicine.jpg',
+  './assets/faculties/faculty-of-nursing.jpg',
+  './assets/faculties/faculty-of-dentistry.jpg',
+  './assets/faculties/faculty-of-natural-applied-sciences.jpg',
+  './assets/faculties/faculty-of-social-sciences.jpg',
+  './assets/faculties/faculty-of-law.jpg',
+  './assets/faculties/faculty-of-arts-education.jpg',
+  './assets/faculties/faculty-of-environmental-design.jpg'
 ];
 
 // Install: Pre-cache core app shell

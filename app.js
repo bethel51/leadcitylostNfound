@@ -604,6 +604,40 @@ function setupEventListeners() {
     card.addEventListener('click', () => applySignupRoleUI(card.dataset.role));
   });
 
+  if (window.LCUFacultyCatalog) {
+    window.LCUFacultyCatalog.populateSelect(facultySelect, { placeholder: 'Select Faculty' });
+    window.LCUFacultyCatalog.populateSelect(staffFacultySelect, { placeholder: 'Select Faculty / Unit', includeStaffUnits: true });
+  }
+
+  const signupPreviewCard = document.getElementById('signup-faculty-preview-card');
+  const signupNameInput = document.getElementById('signup-name');
+  const updateSignupFacultyPreview = () => {
+    if (!signupPreviewCard || !window.LCUFacultyCatalog) return;
+    const isStudent = !signupRole || signupRole.value !== 'staff';
+    const rawFac = isStudent ? (facultySelect?.value || '') : (staffFacultySelect?.value || '');
+    const rawDept = isStudent ? (deptInput?.value.trim() || '') : (staffDeptInput?.value.trim() || '');
+    const firstName = (signupNameInput?.value.trim().split(/\s+/)[0]) || (isStudent ? 'Student' : 'Staff');
+
+    const prevNameEl = document.getElementById('signup-preview-name');
+    const prevMetaEl = document.getElementById('signup-preview-meta');
+    if (prevNameEl) prevNameEl.textContent = firstName;
+    if (prevMetaEl) {
+      const info = window.LCUFacultyCatalog.getFacultyInfo(rawFac);
+      const parts = [rawDept, info.name].filter(Boolean);
+      prevMetaEl.textContent = parts.length
+        ? parts.join(' • ')
+        : 'Select your faculty to preview your dashboard card';
+    }
+    window.LCUFacultyCatalog.applyHeroBuilding(signupPreviewCard, rawFac, '.hero-faculty-visual');
+  };
+
+  [facultySelect, staffFacultySelect, deptInput, staffDeptInput, signupNameInput].forEach((el) => {
+    el?.addEventListener('input', updateSignupFacultyPreview);
+    el?.addEventListener('change', updateSignupFacultyPreview);
+  });
+  roleCards.forEach(card => card.addEventListener('click', updateSignupFacultyPreview));
+  updateSignupFacultyPreview();
+
   if (signupRole) {
     applySignupRoleUI(signupRole.value || 'student');
   }

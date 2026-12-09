@@ -5483,3 +5483,117 @@ body.dark-theme .role-perk-banner.staff-free {
     grid-template-columns: 1fr;
   }
 }
+
+/* ==========================================================================
+   Signup Live Faculty Card Preview & Feathered Building Backdrop
+   ========================================================================== */
+.signup-faculty-preview {
+  position: relative;
+  overflow: hidden;
+  border-radius: 18px;
+  padding: 1.05rem 1.15rem;
+  margin-bottom: 1rem;
+  background: linear-gradient(125deg, #ffffff 0%, #f1f7ff 45%, #cde4ff 100%);
+  border: 1px solid rgba(37, 99, 235, 0.22);
+  box-shadow: 0 8px 24px rgba(15, 43, 92, 0.08);
+  min-height: 118px;
+  display: flex;
+  align-items: center;
+}
+
+body.dark-theme .signup-faculty-preview {
+  background: linear-gradient(125deg, #0f172a 0%, #152544 50%, #1e3a8a 100%);
+  border-color: rgba(96, 165, 250, 0.28);
+}
+
+.signup-preview-copy {
+  position: relative;
+  z-index: 2;
+  max-width: 68%;
+  min-width: 0;
+}
+
+.signup-preview-greeting {
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: #475569;
+}
+
+body.dark-theme .signup-preview-greeting {
+  color: #cbd5e1;
+}
+
+.signup-preview-name {
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: #0b2254;
+  line-height: 1.15;
+  margin: 2px 0 3px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+body.dark-theme .signup-preview-name {
+  color: #ffffff;
+}
+
+.signup-preview-sub {
+  font-size: 0.74rem;
+  color: #475569;
+  line-height: 1.35;
+  margin-bottom: 0.65rem;
+  overflow-wrap: anywhere;
+}
+
+body.dark-theme .signup-preview-sub {
+  color: #cbd5e1;
+}
+
+.signup-preview-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.36rem 0.85rem;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+  color: #ffffff;
+  font-size: 0.74rem;
+  font-weight: 700;
+  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.28);
+}
+
+.hero-faculty-visual {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 56%;
+  z-index: 1;
+  pointer-events: none;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, rgba(0, 0, 0, 0.55) 28%, rgba(0, 0, 0, 0.96) 62%, #000 100%);
+  mask-image: linear-gradient(90deg, transparent 0%, rgba(0, 0, 0, 0.55) 28%, rgba(0, 0, 0, 0.96) 62%, #000 100%);
+}
+
+.hero-faculty-visual img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  display: block;
+  transition: opacity 0.32s ease, transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.has-faculty-building .hero-faculty-visual img {
+  opacity: 0.92;
+}
+
+@media (max-width: 480px) {
+  .signup-preview-copy {
+    max-width: 72%;
+  }
+  .hero-faculty-visual.signup-preview-visual {
+    width: 52%;
+  }
+}

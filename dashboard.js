@@ -184,11 +184,15 @@ function populateUserUI() {
   const topbarAvatar = document.getElementById('topbar-avatar');
   if (topbarAvatar) topbarAvatar.textContent = initial;
 
-  // Welcome section
+  // Welcome section & dynamic Faculty Building Card
   const greetingEl = document.getElementById('welcome-greeting');
   const nameEl = document.getElementById('welcome-name');
   if (greetingEl) greetingEl.textContent = getGreeting() + ',';
   if (nameEl) nameEl.textContent = name.split(' ')[0];
+  window.LCUFacultyCatalog?.applyHeroBuilding(
+    document.getElementById('db-welcome-banner'),
+    u.faculty || ''
+  );
 
   // Checkout modal student details
   const matricVal = u.matricNumber || u.matric || '—';
@@ -1705,7 +1709,13 @@ function toggleProfileEditMode(show) {
     if (emailEl) emailEl.value = u.email || u.contact || '';
     if (matricEl) matricEl.value = u.matricNumber || u.matric || '';
     if (phoneEl) phoneEl.value = u.phoneNumber || u.phone || '';
-    if (facultyEl) facultyEl.value = u.faculty || '';
+    if (facultyEl) {
+      if (window.LCUFacultyCatalog && facultyEl.tagName === 'SELECT') {
+        window.LCUFacultyCatalog.populateSelect(facultyEl, { currentValue: u.faculty || '' });
+      } else {
+        facultyEl.value = u.faculty || '';
+      }
+    }
     if (deptEl) deptEl.value = u.department || u.dept || '';
     if (levelEl) levelEl.value = u.level || '';
 

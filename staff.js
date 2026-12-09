@@ -170,6 +170,10 @@ function populateStaffUI() {
   document.getElementById('staff-hero-name').textContent = name.split(' ')[0];
   document.getElementById('staff-hero-dept').textContent =
     `${[u.department, u.faculty].filter(v => v && v !== 'N/A' && v !== 'Staff').join(' • ') || 'Lead City University Staff'} • Direct custody & reporting workspace`;
+  window.LCUFacultyCatalog?.applyHeroBuilding(
+    document.getElementById('staff-hero-band'),
+    u.faculty || ''
+  );
 
   document.getElementById('staff-profile-avatar').textContent = initial;
   document.getElementById('staff-profile-name').textContent = name;
@@ -633,7 +637,14 @@ function setupProfileEditor() {
       document.getElementById('se-email').value = staffState.user.email || '';
       document.getElementById('se-phone').value = staffState.user.phoneNumber || '';
       document.getElementById('se-id').value = staffState.user.matricNumber || '';
-      document.getElementById('se-faculty').value = staffState.user.faculty || '';
+      const seFac = document.getElementById('se-faculty');
+      if (seFac) {
+        if (window.LCUFacultyCatalog && seFac.tagName === 'SELECT') {
+          window.LCUFacultyCatalog.populateSelect(seFac, { includeStaffUnits: true, currentValue: staffState.user.faculty || '' });
+        } else {
+          seFac.value = staffState.user.faculty || '';
+        }
+      }
       document.getElementById('se-dept').value = staffState.user.department || '';
     }
     displayEl.style.display = show ? 'none' : 'block';

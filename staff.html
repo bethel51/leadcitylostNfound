@@ -12,8 +12,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300..800;1,300..800&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=4.1">
-  <link rel="stylesheet" href="dashboard.css?v=3.7">
+  <link rel="stylesheet" href="style.css?v=4.3">
+  <link rel="stylesheet" href="dashboard.css?v=3.9">
   <style>
     /* =====================================================
        STAFF WORKSPACE — DISTINCT TOP-NAV EXECUTIVE LAYOUT
@@ -276,12 +276,12 @@
       animation: fadeIn 0.22s ease;
     }
 
-    /* Staff Hero Executive Command Banner */
+    /* Staff Hero Executive Command Banner (Sky-Blue Frosted Faculty Card) */
     .staff-hero-band {
       position: relative;
       overflow: hidden;
-      background: linear-gradient(135deg, rgba(26, 86, 219, 0.1) 0%, var(--card-bg) 58%, rgba(212, 175, 55, 0.08) 100%);
-      border: 1px solid var(--border-color);
+      background: linear-gradient(125deg, #ffffff 0%, #f1f7ff 44%, #cce2ff 100%);
+      border: 1px solid rgba(37, 99, 235, 0.22);
       border-radius: 20px;
       padding: 1.75rem 1.9rem;
       display: flex;
@@ -290,19 +290,26 @@
       gap: 1.25rem;
       flex-wrap: wrap;
       margin-bottom: 1.35rem;
-      box-shadow: var(--shadow-sm);
+      box-shadow: 0 12px 28px -6px rgba(15, 43, 92, 0.1);
     }
 
-    .staff-hero-band::after {
-      content: '';
-      position: absolute;
-      top: -60px;
-      right: -40px;
-      width: 220px;
-      height: 220px;
-      border-radius: 50%;
-      background: radial-gradient(circle, rgba(26, 86, 219, 0.12) 0%, transparent 70%);
-      pointer-events: none;
+    body.dark-theme .staff-hero-band {
+      background: linear-gradient(125deg, #0f172a 0%, #162544 52%, #1d3a73 100%);
+      border-color: rgba(96, 165, 250, 0.28);
+    }
+
+    .staff-hero-band > *:not(.hero-faculty-visual) {
+      position: relative;
+      z-index: 2;
+    }
+
+    .staff-hero-band .staff-hero-copy {
+      max-width: 62%;
+    }
+
+    @media (max-width: 768px) {
+      .staff-hero-band .staff-hero-copy { max-width: 72%; }
+      .staff-hero-band .hero-faculty-visual { width: 56%; height: 160px; bottom: auto; }
     }
 
     .staff-hero-badge {
@@ -943,11 +950,14 @@
 
     <!-- VIEW 1: WORKSPACE OVERVIEW -->
     <section class="staff-view active" id="view-home">
-      <div class="staff-hero-band">
-        <div>
+      <div class="staff-hero-band" id="staff-hero-band">
+        <div class="staff-hero-copy">
           <div class="staff-hero-badge">✓ Verified LCU Staff Access &bull; Fee-Exempt</div>
           <h1 class="staff-hero-title"><span id="staff-greeting">Good morning</span>, <span id="staff-hero-name">Colleague</span></h1>
           <p class="staff-hero-sub" id="staff-hero-dept">Lead City University Staff Portal &bull; Direct lost/found custody reporting</p>
+        </div>
+        <div class="hero-faculty-visual" id="staff-hero-faculty-visual" style="display:none;">
+          <img src="" alt="Faculty Building">
         </div>
         <div class="staff-hero-ctas">
           <button type="button" class="btn btn-primary" id="btn-staff-report-found">➕ Log Found Item</button>
@@ -1199,11 +1209,11 @@
               <div class="form-row form-row-2col">
                 <div class="form-group">
                   <label class="form-label">Faculty / Directorate</label>
-                  <input type="text" class="form-control" id="se-faculty" placeholder="e.g. Faculty of Law">
+                  <select class="form-control" id="se-faculty"></select>
                 </div>
                 <div class="form-group">
                   <label class="form-label">Department / Office</label>
-                  <input type="text" class="form-control" id="se-dept" placeholder="e.g. Bursary / Registry">
+                  <input type="text" class="form-control" id="se-dept" placeholder="Type your department or office">
                 </div>
               </div>
               <div style="display:flex;gap:0.65rem;justify-content:flex-end;">
@@ -1292,9 +1302,10 @@
     <div class="toast-content" id="toast-message">Action completed successfully!</div>
   </div>
 
+  <script src="facultyCatalog.js?v=1.0"></script>
   <script src="historyExport.js?v=1.0"></script>
   <script src="emergency.js?v=2.2"></script>
   <script src="chat.js?v=1.1"></script>
-  <script src="staff.js?v=1.8"></script>
+  <script src="staff.js?v=1.9"></script>
 </body>
 </html>

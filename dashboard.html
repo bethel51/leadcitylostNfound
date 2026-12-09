@@ -16,8 +16,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300..800;1,300..800&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=4.2">
-  <link rel="stylesheet" href="dashboard.css?v=3.7">
+  <link rel="stylesheet" href="style.css?v=4.3">
+  <link rel="stylesheet" href="dashboard.css?v=3.9">
 </head>
 <body class="db-body">
 
@@ -217,12 +217,16 @@
 
     <!-- ===== VIEW: OVERVIEW (HOME) ===== -->
     <section class="db-view active" id="view-home">
-      <!-- Welcome Banner -->
-      <div class="db-welcome-banner">
+      <!-- Welcome Banner (Dynamic Faculty Building Card) -->
+      <div class="db-welcome-banner" id="db-welcome-banner">
         <div class="db-welcome-text">
           <div class="db-welcome-greeting" id="welcome-greeting">Welcome back,</div>
           <h1 class="db-welcome-name" id="welcome-name"><span class="db-skeleton-pill name"></span></h1>
           <p class="db-welcome-sub">Here's what's happening with your LCU FindMe account today.</p>
+          <span class="hero-faculty-chip" id="welcome-faculty-chip" style="display:none;"></span>
+        </div>
+        <div class="hero-faculty-visual" id="db-hero-faculty-visual" style="display:none;">
+          <img src="" alt="Faculty Building">
         </div>
         <button class="btn db-report-cta" id="btn-report-cta">
           <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
@@ -586,11 +590,11 @@
               <div class="form-row form-row-3col">
                 <div class="form-group">
                   <label class="form-label" for="inline-edit-faculty">Faculty</label>
-                  <input type="text" class="form-control" id="inline-edit-faculty" placeholder="e.g. Computing">
+                  <select class="form-control" id="inline-edit-faculty"></select>
                 </div>
                 <div class="form-group">
                   <label class="form-label" for="inline-edit-dept">Department</label>
-                  <input type="text" class="form-control" id="inline-edit-dept" placeholder="e.g. Software Eng.">
+                  <input type="text" class="form-control" id="inline-edit-dept" placeholder="Type your department">
                 </div>
                 <div class="form-group">
                   <label class="form-label" for="inline-edit-level">Level</label>
@@ -1310,12 +1314,13 @@
 
   <!-- Interswitch Webpay Inline Script -->
   <script src="https://newwebpay.interswitchng.com/inline-checkout.js"></script>
+  <script src="facultyCatalog.js?v=1.0"></script>
   <script src="qrGenerator.js"></script>
   <script src="verificationPass.js?v=1.0"></script>
   <script src="custodyTimeline.js?v=1.0"></script>
   <script src="historyExport.js?v=1.0"></script>
   <script src="emergency.js?v=2.2"></script>
   <script src="chat.js?v=1.1"></script>
-  <script src="dashboard.js?v=4.4"></script>
+  <script src="dashboard.js?v=4.5"></script>
 </body>
 </html>
