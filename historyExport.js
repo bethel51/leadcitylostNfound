@@ -86,7 +86,7 @@
         }
       };
       img.onerror = () => resolve(null);
-      img.src = 'logo.png?v=2';
+      img.src = 'logo.png?v=3';
       setTimeout(() => resolve(null), 1500);
     });
   }
