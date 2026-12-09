@@ -474,10 +474,42 @@ function setupEventListeners() {
   // ─────────────────────────────────────────────────────────────────
 
 
-  const loginUser = (user, token) => {
+  const showLoginTransition = (subtitle, destinationUrl) => {
+    const loader = document.getElementById('login-logo-loader');
+    if (!loader) {
+      window.location.href = destinationUrl;
+      return;
+    }
+    const subEl = document.getElementById('login-loader-sub');
+    if (subEl) subEl.textContent = subtitle || 'Opening Your Dashboard';
+    const fillEl = document.getElementById('login-loader-fill');
+    if (fillEl) {
+      fillEl.style.animation = 'none';
+      void fillEl.offsetWidth;
+      fillEl.style.animation = '';
+    }
+    toggleModal('modal-auth', false);
+    loader.classList.add('active');
+    setTimeout(() => {
+      window.location.href = destinationUrl;
+    }, 1500);
+  };
+
+  const loginUser = (user, token, useLogoLoader = false) => {
     state.currentUser = user;
     localStorage.setItem('lcu_findme_token', token);
     localStorage.setItem('lcu_findme_user', JSON.stringify(user));
+
+    if (useLogoLoader) {
+      if (user.role === 'admin') {
+        showLoginTransition('Opening SAT Command Console', 'admin.html');
+      } else if (user.role === 'staff') {
+        showLoginTransition('Opening Staff Workspace', 'staff.html');
+      } else {
+        showLoginTransition('Opening Your Dashboard', 'dashboard.html');
+      }
+      return;
+    }
 
     if (user.role === 'admin') {
       showToast('Welcome, President Uthman. Redirecting to SAT console...');
@@ -525,7 +557,7 @@ function setupEventListeners() {
         }
         
         if (res.ok) {
-          loginUser(data.user, data.token);
+          loginUser(data.user, data.token, true);
         } else if (res.status === 403 && data.requiresVerification) {
           state.pendingVerifEmail = data.email;
           toggleModal('modal-auth', false);

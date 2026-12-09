@@ -59,7 +59,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300..800;1,300..800&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=4.3">
+  <link rel="stylesheet" href="style.css?v=4.4">
   <script>
     (function () {
       if (sessionStorage.getItem('lcu_findme_intro_dismissed') === 'true') {
@@ -831,6 +831,21 @@
     </div>
   </div>
 
+  <!-- Sharp 1.5s Official-Logo Login Transition Overlay -->
+  <div class="login-logo-loader" id="login-logo-loader" role="status" aria-live="polite" aria-label="Opening your dashboard">
+    <div class="login-loader-crest">
+      <div class="login-loader-ring"></div>
+      <div class="login-loader-logo-bg">
+        <img src="logo.png?v=3" alt="LCU FindMe Official Logo">
+      </div>
+    </div>
+    <div class="login-loader-title">LCU FindMe</div>
+    <div class="login-loader-sub" id="login-loader-sub">Opening Your Dashboard</div>
+    <div class="login-loader-track">
+      <div class="login-loader-fill" id="login-loader-fill"></div>
+    </div>
+  </div>
+
   <!-- TOAST NOTIFICATION -->
   <div class="toast toast-success" id="toast-notification">
     <div class="toast-icon">✓</div>
@@ -838,6 +853,6 @@
   </div>
 
   <script src="facultyCatalog.js?v=1.0"></script>
-  <script src="app.js?v=4.1"></script>
+  <script src="app.js?v=4.2"></script>
 </body>
 </html>
