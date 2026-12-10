@@ -575,18 +575,37 @@ function renderFullItemPage(item, allItems, myClaim, currentUser, token, fromVie
         const claimantMatric = document.getElementById('claim-claimant-matric').value.trim();
         const claimDetails = document.getElementById('claim-claimant-details').value.trim();
 
+        const runSubmit = () => fetch(`${API_URL}/items/${encodeURIComponent(itemId)}/claim`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+          body: JSON.stringify({ claimantName, claimantMatric, claimDetails })
+        });
+
         try {
-          const res = await fetch(`${API_URL}/items/${encodeURIComponent(itemId)}/claim`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
-            body: JSON.stringify({ claimantName, claimantMatric, claimDetails })
-          });
-          if (res.ok) {
-            showToast('Verification request submitted to SAT Leadership!', 'success');
-            await loadItemPage(itemId, fromView, token, currentUser);
-            openAmbassadorInstructionModal(item, claimantName, claimantMatric);
+          let res = null;
+          let hideLoader = null;
+          if (window.LCULogoLoader && typeof window.LCULogoLoader.showWithTask === 'function') {
+            const out = await window.LCULogoLoader.showWithTask('Submitting Claim Request', runSubmit, 1500);
+            res = out?.result;
+            hideLoader = out?.hide;
           } else {
-            const d = await res.json().catch(() => ({}));
+            res = await runSubmit();
+          }
+
+          if (res && res.ok) {
+            try {
+              sessionStorage.setItem('lcu_findme_last_claim', JSON.stringify({
+                item,
+                claimantName,
+                claimantMatric,
+                claimDetails,
+                submittedAt: new Date().toISOString()
+              }));
+            } catch {}
+            window.location.href = `claim-next-steps.html?id=${encodeURIComponent(itemId)}&from=${encodeURIComponent(fromView || 'browse')}`;
+          } else {
+            if (hideLoader) hideLoader();
+            const d = res ? await res.json().catch(() => ({})) : {};
             showToast(d.message || 'Failed to submit claim.', 'error');
             submitBtn.disabled = false;
             submitBtn.textContent = 'Submit Claim Request';

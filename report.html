@@ -14,8 +14,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300..800;1,300..800&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=4.1">
-  <link rel="stylesheet" href="dashboard.css?v=3.8">
+  <link rel="stylesheet" href="style.css?v=4.5">
+  <link rel="stylesheet" href="dashboard.css?v=4.2">
   <style>
     html,
     body.report-page-body {
@@ -687,6 +687,231 @@
         font-size: 16px !important;
       }
     }
+
+    /* =====================================================
+       REPORT LOGGED GREEN CHECKMARK SIMULATION & DETAILS
+       ===================================================== */
+    .srp-success-screen {
+      max-width: 780px;
+      margin: 0.75rem auto 0;
+      animation: srpFadeRise 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes srpFadeRise {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .srp-sim-banner {
+      background: linear-gradient(135deg, rgba(22, 163, 74, 0.1) 0%, var(--card-bg) 60%, rgba(26, 86, 219, 0.06) 100%);
+      border: 1.5px solid rgba(22, 163, 74, 0.3);
+      border-radius: 22px;
+      padding: 2rem 1.5rem 1.65rem;
+      text-align: center;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 1.2rem;
+    }
+
+    body.dark-theme .srp-sim-banner {
+      background: linear-gradient(135deg, rgba(22, 163, 74, 0.16) 0%, #0f172a 60%, rgba(26, 86, 219, 0.12) 100%);
+      border-color: rgba(74, 222, 128, 0.32);
+    }
+
+    .srp-check-sim {
+      width: 92px;
+      height: 92px;
+      margin: 0 auto 1rem;
+      border-radius: 50%;
+      background: rgba(22, 163, 74, 0.14);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      animation: srpSimHalo 2s ease-out infinite;
+    }
+
+    .srp-check-sim svg {
+      width: 60px;
+      height: 60px;
+      display: block;
+    }
+
+    .srp-circle-path {
+      stroke: #16a34a;
+      stroke-width: 3.4;
+      fill: rgba(22, 163, 74, 0.08);
+      stroke-dasharray: 160;
+      stroke-dashoffset: 160;
+      animation: srpStrokeDraw 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .srp-check-path {
+      stroke: #16a34a;
+      stroke-width: 4;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      fill: none;
+      stroke-dasharray: 50;
+      stroke-dashoffset: 50;
+      animation: srpStrokeDraw 0.42s 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes srpStrokeDraw {
+      to { stroke-dashoffset: 0; }
+    }
+
+    @keyframes srpSimHalo {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(22, 163, 74, 0.32); }
+      60% { box-shadow: 0 0 0 18px rgba(22, 163, 74, 0); }
+    }
+
+    .srp-success-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.28rem 0.9rem;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      background: rgba(22, 163, 74, 0.14);
+      color: #15803d;
+      margin-bottom: 0.55rem;
+    }
+
+    body.dark-theme .srp-success-pill {
+      color: #4ade80;
+    }
+
+    .srp-sim-title {
+      margin: 0 0 0.35rem;
+      font-size: clamp(1.32rem, 2.7vw, 1.75rem);
+      font-weight: 800;
+      color: var(--secondary);
+    }
+
+    .srp-sim-sub {
+      margin: 0 auto 1.15rem;
+      max-width: 520px;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    .srp-ref-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.6rem;
+      padding: 0.45rem 0.65rem 0.45rem 1rem;
+      border-radius: 999px;
+      background: var(--bg-primary);
+      border: 1.5px solid rgba(22, 163, 74, 0.35);
+      font-size: 0.84rem;
+    }
+
+    .srp-ref-badge code {
+      font-weight: 800;
+      font-size: 0.96rem;
+      color: #15803d;
+      letter-spacing: 0.5px;
+    }
+
+    body.dark-theme .srp-ref-badge code {
+      color: #4ade80;
+    }
+
+    .srp-logged-header {
+      display: flex;
+      gap: 1rem;
+      align-items: center;
+      padding-bottom: 1.05rem;
+      border-bottom: 1px dashed var(--border-color);
+      margin-bottom: 1.05rem;
+    }
+
+    .srp-logged-thumb {
+      width: 82px;
+      height: 82px;
+      border-radius: 16px;
+      overflow: hidden;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2rem;
+      flex-shrink: 0;
+    }
+
+    .srp-logged-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .srp-meta-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.8rem;
+      margin-bottom: 1rem;
+    }
+
+    .srp-meta-cell {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 0.65rem 0.85rem;
+    }
+
+    .srp-meta-cell span {
+      display: block;
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--text-muted);
+      margin-bottom: 2px;
+    }
+
+    .srp-meta-cell strong {
+      font-size: 0.86rem;
+      color: var(--secondary);
+      word-break: break-word;
+    }
+
+    .srp-match-inline {
+      display: none;
+      margin-top: 1rem;
+      padding: 1rem 1.1rem;
+      border-radius: 16px;
+      background: linear-gradient(135deg, rgba(26, 86, 219, 0.08), rgba(16, 185, 129, 0.08));
+      border: 1.5px solid rgba(26, 86, 219, 0.25);
+    }
+
+    .srp-success-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+      margin-top: 1.25rem;
+    }
+
+    .srp-success-actions .btn {
+      flex: 1 1 170px;
+      justify-content: center;
+      min-height: 46px;
+      text-decoration: none;
+      box-sizing: border-box;
+    }
+
+    @media (max-width: 640px) {
+      .srp-meta-grid {
+        grid-template-columns: 1fr;
+      }
+      .srp-logged-header {
+        align-items: flex-start;
+      }
+    }
   </style>
 </head>
 <body class="report-page-body">
@@ -940,6 +1165,79 @@
         </aside>
       </div>
     </div>
+
+    <!-- Post-Submit Green Checkmark Simulation & Logged Report Details -->
+    <section class="srp-success-screen" id="srp-success-screen" style="display:none;" aria-live="polite">
+      <div class="srp-sim-banner">
+        <div class="srp-check-sim" aria-hidden="true">
+          <svg viewBox="0 0 52 52">
+            <circle class="srp-circle-path" cx="26" cy="26" r="23"></circle>
+            <path class="srp-check-path" d="M14.5 26.5l7.5 7.5L38 18"></path>
+          </svg>
+        </div>
+        <div class="srp-success-pill">✓ Report Successfully Logged</div>
+        <h2 class="srp-sim-title" id="srp-success-title">Your Report Has Been Logged!</h2>
+        <p class="srp-sim-sub" id="srp-success-sub">
+          Your report is now active on Lead City University's Campus Recovery Registry. Review your logged record below.
+        </p>
+        <div class="srp-ref-badge">
+          <span style="color:var(--text-muted);font-weight:700;font-size:0.74rem;text-transform:uppercase;">Report Ref</span>
+          <code id="srp-success-ref">#LCU-000000</code>
+          <button type="button" id="btn-srp-copy-ref" style="border:none;background:rgba(22,163,74,0.14);color:#15803d;font-weight:800;font-size:0.74rem;padding:0.28rem 0.7rem;border-radius:999px;cursor:pointer;">Copy</button>
+        </div>
+      </div>
+
+      <div class="report-card">
+        <div class="report-section-label">Logged Report Details</div>
+        <div class="srp-logged-header">
+          <div class="srp-logged-thumb" id="srp-logged-thumb">📦</div>
+          <div style="min-width:0;flex:1;">
+            <div style="display:flex;align-items:center;gap:0.45rem;flex-wrap:wrap;margin-bottom:0.35rem;">
+              <span class="card-badge badge-found" id="srp-logged-type-badge" style="position:static;">Found Item</span>
+              <span style="font-size:0.74rem;font-weight:700;color:#16a34a;">● Active on Registry</span>
+            </div>
+            <h3 style="margin:0;font-size:1.15rem;font-weight:800;color:var(--secondary);overflow-wrap:anywhere;" id="srp-logged-title">Item Title</h3>
+          </div>
+        </div>
+
+        <div class="srp-meta-grid">
+          <div class="srp-meta-cell">
+            <span>Category</span>
+            <strong id="srp-logged-category" style="text-transform:capitalize;">—</strong>
+          </div>
+          <div class="srp-meta-cell">
+            <span>Campus Location</span>
+            <strong id="srp-logged-location">—</strong>
+          </div>
+          <div class="srp-meta-cell">
+            <span>Date &amp; Time</span>
+            <strong id="srp-logged-datetime">—</strong>
+          </div>
+          <div class="srp-meta-cell">
+            <span>Reporter &amp; Contact</span>
+            <strong id="srp-logged-reporter">—</strong>
+          </div>
+        </div>
+
+        <div class="srp-meta-cell" style="margin-bottom:0.5rem;">
+          <span>Description</span>
+          <strong id="srp-logged-desc" style="font-weight:600;line-height:1.5;display:block;margin-top:2px;">—</strong>
+        </div>
+
+        <div class="srp-match-inline" id="srp-inline-match-box">
+          <div style="font-size:0.76rem;font-weight:800;text-transform:uppercase;color:var(--primary);margin-bottom:0.3rem;">✨ Smart Match Detected!</div>
+          <div id="srp-inline-match-text" style="font-size:0.86rem;color:var(--secondary);font-weight:700;margin-bottom:0.65rem;"></div>
+          <a href="#" class="btn btn-primary" id="btn-srp-inline-match-view" style="padding:0.45rem 0.9rem;font-size:0.82rem;text-decoration:none;display:inline-flex;">View Matching Listing &#8594;</a>
+        </div>
+
+        <div class="srp-success-actions">
+          <a href="#" class="btn btn-primary" id="btn-srp-view-record">👁️ View Report Details</a>
+          <a href="#" class="btn btn-secondary" id="btn-srp-view-slip" style="display:none;">🪪 Open Security Slip</a>
+          <a href="dashboard.html?view=my-reports" class="btn btn-secondary" id="btn-srp-go-my-reports">📋 Go to My Reports</a>
+          <button type="button" class="btn btn-secondary" id="btn-srp-log-another">➕ Log Another</button>
+        </div>
+      </div>
+    </section>
   </main>
 
   <!-- Auto-Match Modal (Shown cleanly after submit only if backend finds a match) -->
@@ -966,6 +1264,6 @@
     <div class="toast-content" id="toast-message">Action completed successfully!</div>
   </div>
 
-  <script src="report.js?v=1.2"></script>
+  <script src="report.js?v=1.3"></script>
 </body>
 </html>

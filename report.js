@@ -443,6 +443,117 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
+function showReportSuccessSimulation(savedItem, payload, matchItem) {
+  const workspace = document.getElementById('report-workspace');
+  const screen = document.getElementById('srp-success-screen');
+  if (!screen) {
+    window.location.href = getReturnDestination('my-reports');
+    return;
+  }
+
+  if (workspace) workspace.style.display = 'none';
+  screen.style.display = 'block';
+
+  // Replay SVG stroke simulation cleanly on every submission
+  const checkSim = screen.querySelector('.srp-check-sim');
+  if (checkSim) {
+    const clone = checkSim.cloneNode(true);
+    checkSim.parentNode.replaceChild(clone, checkSim);
+  }
+
+  const savedId = String((savedItem && (savedItem._id || savedItem.id)) || '');
+  const refCode = savedId ? `#LCU-${savedId.slice(-6).toUpperCase()}` : `#LCU-${Date.now().toString().slice(-6)}`;
+  const isFound = (savedItem?.type || payload.type) === 'found';
+
+  document.getElementById('srp-success-title').textContent = isFound
+    ? 'Found Item Report Successfully Logged!'
+    : 'Lost Item Report Successfully Logged!';
+  document.getElementById('srp-success-sub').textContent = isFound
+    ? 'Thank you for logging this found item. It is now searchable across Campus Directory for owner verification.'
+    : 'Your lost item alert is now live across Student & Staff portals and actively matching incoming found reports.';
+  document.getElementById('srp-success-ref').textContent = refCode;
+
+  const badge = document.getElementById('srp-logged-type-badge');
+  if (badge) {
+    badge.className = `card-badge ${isFound ? 'badge-found' : 'badge-lost'}`;
+    badge.style.position = 'static';
+    badge.textContent = isFound ? 'Found Item' : 'Lost Item';
+  }
+
+  document.getElementById('srp-logged-title').textContent = savedItem?.title || payload.title;
+  document.getElementById('srp-logged-category').textContent = savedItem?.category || payload.category;
+  document.getElementById('srp-logged-location').textContent = `📍 ${savedItem?.location || payload.location}`;
+  const dtStr = [savedItem?.date || payload.date, payload.time].filter(Boolean).join(' • ');
+  document.getElementById('srp-logged-datetime').textContent = dtStr || 'Just now';
+  document.getElementById('srp-logged-reporter').textContent = [payload.reporterName, payload.reporterContact].filter(Boolean).join(' • ');
+  document.getElementById('srp-logged-desc').textContent = savedItem?.description || payload.description;
+
+  const thumb = document.getElementById('srp-logged-thumb');
+  const imgData = savedItem?.image || payload.image;
+  if (thumb) {
+    if (imgData && imgData.startsWith('data:image')) {
+      const img = document.createElement('img');
+      img.src = imgData;
+      img.alt = payload.title || 'Logged Item';
+      thumb.innerHTML = '';
+      thumb.appendChild(img);
+    } else {
+      thumb.textContent = CAT_EMOJI[payload.category] || '🎒';
+    }
+  }
+
+  const inlineMatchBox = document.getElementById('srp-inline-match-box');
+  if (matchItem && inlineMatchBox) {
+    inlineMatchBox.style.display = 'block';
+    document.getElementById('srp-inline-match-text').textContent =
+      `${matchItem.title} (${(matchItem.type || 'item').toUpperCase()}) at ${matchItem.location || 'Campus'}`;
+    const matchBtn = document.getElementById('btn-srp-inline-match-view');
+    if (matchBtn && (matchItem._id || matchItem.id)) {
+      matchBtn.href = `item.html?id=${encodeURIComponent(matchItem._id || matchItem.id)}&from=my-reports`;
+    }
+  } else if (inlineMatchBox) {
+    inlineMatchBox.style.display = 'none';
+  }
+
+  const viewRecordBtn = document.getElementById('btn-srp-view-record');
+  if (viewRecordBtn) {
+    if (savedId) {
+      viewRecordBtn.href = `item.html?id=${encodeURIComponent(savedId)}&from=my-reports`;
+      viewRecordBtn.style.display = 'inline-flex';
+    } else {
+      viewRecordBtn.style.display = 'none';
+    }
+  }
+
+  const viewSlipBtn = document.getElementById('btn-srp-view-slip');
+  if (viewSlipBtn) {
+    if (isFound && savedId) {
+      viewSlipBtn.href = `slip.html?item=${encodeURIComponent(savedId)}`;
+      viewSlipBtn.style.display = 'inline-flex';
+    } else {
+      viewSlipBtn.style.display = 'none';
+    }
+  }
+
+  const goMyBtn = document.getElementById('btn-srp-go-my-reports');
+  if (goMyBtn) goMyBtn.href = getReturnDestination('my-reports');
+
+  document.getElementById('btn-srp-copy-ref')?.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(refCode);
+      showToast(`Copied report reference ${refCode}!`);
+    } catch {
+      showToast(`Report Reference: ${refCode}`, 'info');
+    }
+  });
+
+  document.getElementById('btn-srp-log-another')?.addEventListener('click', () => {
+    window.location.reload();
+  });
+
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
   // Submit Handler
   document.getElementById('standalone-report-form')?.addEventListener('submit', async (e) => {
     e.preventDefault();
@@ -482,26 +593,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
       if (res.ok) {
         clearDashboardSnapshots();
-        showToast(`Report submitted successfully (${reportPageState.reportType.toUpperCase()})!`);
-
-        if (data.match) {
-          reportPageState.matchItem = data.match;
-          const cardEl = document.getElementById('srp-match-card');
-          if (cardEl) {
-            cardEl.innerHTML = `
-              <div style="font-size:0.74rem;font-weight:800;text-transform:uppercase;color:${data.match.type === 'found' ? '#059669' : '#dc2626'};margin-bottom:0.25rem;">${esc(data.match.type)} Listing</div>
-              <strong style="display:block;font-size:1rem;color:var(--secondary);margin-bottom:0.25rem;">${esc(data.match.title)}</strong>
-              <p style="margin:0 0 0.4rem;font-size:0.84rem;color:var(--text-muted);">${esc(data.match.description)}</p>
-              <div style="font-size:0.8rem;color:var(--primary);font-weight:700;">📍 ${esc(data.match.location)}</div>
-            `;
-          }
-          document.getElementById('modal-srp-match')?.classList.add('active');
-          document.body.style.overflow = 'hidden';
-        } else {
-          setTimeout(() => {
-            window.location.href = getReturnDestination('my-reports');
-          }, 350);
-        }
+        showToast(`Report logged successfully (${reportPageState.reportType.toUpperCase()})!`);
+        const savedItem = data.item || data;
+        showReportSuccessSimulation(savedItem, payload, data.match || null);
       } else {
         showToast(data.message || 'Failed to submit report.', 'error');
       }

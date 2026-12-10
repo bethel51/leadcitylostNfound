@@ -1407,21 +1407,41 @@ function openDetailModal(itemId) {
         const claimantName = document.getElementById('claim-claimant-name').value.trim();
         const claimantMatric = document.getElementById('claim-claimant-matric').value.trim();
         const claimDetails = document.getElementById('claim-claimant-details').value.trim();
-        try {
+        const targetId = item._id || item.id;
+        const runSubmit = () => {
           const token = localStorage.getItem('lcu_findme_token');
-          const res = await fetch(`${API_URL}/items/${item._id || item.id}/claim`, {
+          return fetch(`${API_URL}/items/${targetId}/claim`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
             body: JSON.stringify({ claimantName, claimantMatric, claimDetails })
           });
-          if (res.ok) {
-            toggleModal('modal-detail', false);
-            await loadData();
-            openAmbassadorInstructionModal(item, claimantName, claimantMatric);
-            addStudentAmbassadorNotification(item);
-            showToast('Verification request logged. Please report to Student Ambassador Unit / Security Post A.');
+        };
+
+        try {
+          let res = null;
+          let hideLoader = null;
+          if (window.LCULogoLoader && typeof window.LCULogoLoader.showWithTask === 'function') {
+            const out = await window.LCULogoLoader.showWithTask('Submitting Claim Request', runSubmit, 1500);
+            res = out?.result;
+            hideLoader = out?.hide;
           } else {
-            const d = await res.json().catch(() => ({}));
+            res = await runSubmit();
+          }
+
+          if (res && res.ok) {
+            try {
+              sessionStorage.setItem('lcu_findme_last_claim', JSON.stringify({
+                item,
+                claimantName,
+                claimantMatric,
+                claimDetails,
+                submittedAt: new Date().toISOString()
+              }));
+            } catch {}
+            window.location.href = `claim-next-steps.html?id=${encodeURIComponent(targetId)}&from=${encodeURIComponent(state.currentView || 'browse')}`;
+          } else {
+            if (hideLoader) hideLoader();
+            const d = res ? await res.json().catch(() => ({})) : {};
             showToast(d.message || 'Failed to submit claim.', 'error');
             if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = 'Submit Claim Request'; }
           }

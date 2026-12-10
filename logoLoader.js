@@ -35,10 +35,7 @@
     return loader;
   }
 
-  function show(subtitle, onComplete, durationMs = 1500) {
-    if (active) return false;
-    active = true;
-
+  function startLoaderUI(subtitle) {
     const loader = ensureLoader();
     const subEl = document.getElementById('lcu-shared-loader-sub');
     if (subEl) subEl.textContent = subtitle || 'Loading';
@@ -51,6 +48,14 @@
     }
 
     loader.classList.add('active');
+    return loader;
+  }
+
+  function show(subtitle, onComplete, durationMs = 1500) {
+    if (active) return false;
+    active = true;
+
+    const loader = startLoaderUI(subtitle);
 
     setTimeout(() => {
       try {
@@ -64,5 +69,23 @@
     return true;
   }
 
-  global.LCULogoLoader = { show };
+  async function showWithTask(subtitle, asyncTask, minDurationMs = 1500) {
+    if (active) return null;
+    active = true;
+    const loader = startLoaderUI(subtitle);
+    const minWait = new Promise(resolve => setTimeout(resolve, minDurationMs));
+
+    try {
+      const taskPromise = typeof asyncTask === 'function' ? asyncTask() : Promise.resolve(asyncTask);
+      const [result] = await Promise.all([taskPromise, minWait]);
+      return { result, hide: () => { loader.classList.remove('active'); active = false; } };
+    } catch (err) {
+      await minWait;
+      loader.classList.remove('active');
+      active = false;
+      throw err;
+    }
+  }
+
+  global.LCULogoLoader = { show, showWithTask };
 })(window);

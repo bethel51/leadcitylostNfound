@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Verification Claim Next Steps, SAT Secretariat Desk Collection Guide, and Verification Pass on LCU FindMe.">
+  <title>Next Steps — Verification &amp; Collection | LCU FindMe</title>
+  <link rel="manifest" href="manifest.json?v=3">
+  <link rel="icon" type="image/png" href="logo.png?v=3">
+  <link rel="shortcut icon" type="image/png" href="logo.png?v=3">
+  <link rel="apple-touch-icon" href="icon-192.png?v=3">
+  <meta name="theme-color" content="#0f2b5c">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300..800;1,300..800&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=4.5">
+  <link rel="stylesheet" href="dashboard.css?v=4.2">
+  <style>
+    html, body.nextsteps-body {
+      width: 100%;
+      max-width: 100%;
+      overflow-x: hidden;
+    }
+
+    body.nextsteps-body {
+      min-height: 100vh;
+      margin: 0;
+      background: var(--bg-secondary);
+      color: var(--text-dark);
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      padding-bottom: 4rem;
+    }
+
+    .ns-topbar {
+      position: sticky;
+      top: 0;
+      z-index: 200;
+      background: var(--header-bg, rgba(255, 255, 255, 0.92));
+      backdrop-filter: blur(20px) saturate(180%);
+      -webkit-backdrop-filter: blur(20px) saturate(180%);
+      border-bottom: 1px solid var(--border-color);
+      box-shadow: 0 2px 14px rgba(15, 23, 42, 0.04);
+    }
+
+    .ns-topbar-inner {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 0.72rem 4%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      box-sizing: border-box;
+    }
+
+    .ns-topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      min-width: 0;
+    }
+
+    .ns-brand-chip {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      min-width: 0;
+    }
+
+    .ns-brand-chip img {
+      width: 34px;
+      height: 34px;
+      object-fit: contain;
+      flex-shrink: 0;
+    }
+
+    .ns-brand-meta h1 {
+      margin: 0;
+      font-size: 0.98rem;
+      font-weight: 800;
+      color: var(--secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .ns-brand-meta span {
+      display: block;
+      font-size: 0.71rem;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .ns-container {
+      max-width: 920px;
+      margin: 1.5rem auto 0;
+      padding: 0 4%;
+      box-sizing: border-box;
+    }
+
+    /* Animated Confirmation Hero */
+    .ns-hero-card {
+      background: linear-gradient(135deg, rgba(22, 163, 74, 0.08) 0%, var(--card-bg, #ffffff) 55%, rgba(212, 175, 55, 0.1) 100%);
+      border: 1.5px solid rgba(22, 163, 74, 0.28);
+      border-radius: 22px;
+      padding: 1.85rem 1.65rem;
+      text-align: center;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 1.25rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    body.dark-theme .ns-hero-card {
+      background: linear-gradient(135deg, rgba(22, 163, 74, 0.14) 0%, #0f172a 55%, rgba(212, 175, 55, 0.09) 100%);
+      border-color: rgba(74, 222, 128, 0.28);
+    }
+
+    .ns-check-sim {
+      width: 78px;
+      height: 78px;
+      margin: 0 auto 0.9rem;
+      border-radius: 50%;
+      background: rgba(22, 163, 74, 0.12);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      animation: nsPulseHalo 2.2s ease-out infinite;
+    }
+
+    .ns-check-sim svg {
+      width: 52px;
+      height: 52px;
+      display: block;
+    }
+
+    .ns-circle-stroke {
+      stroke: #16a34a;
+      stroke-width: 3.2;
+      fill: none;
+      stroke-dasharray: 150;
+      stroke-dashoffset: 150;
+      animation: nsDrawStroke 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .ns-check-stroke {
+      stroke: #16a34a;
+      stroke-width: 3.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      fill: none;
+      stroke-dasharray: 48;
+      stroke-dashoffset: 48;
+      animation: nsDrawCheck 0.4s 0.38s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes nsDrawStroke { to { stroke-dashoffset: 0; } }
+    @keyframes nsDrawCheck { to { stroke-dashoffset: 0; } }
+    @keyframes nsPulseHalo {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(22, 163, 74, 0.25); }
+      50% { box-shadow: 0 0 0 14px rgba(22, 163, 74, 0); }
+    }
+
+    .ns-status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.26rem 0.85rem;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.65px;
+      background: rgba(22, 163, 74, 0.13);
+      color: #15803d;
+      margin-bottom: 0.55rem;
+    }
+
+    body.dark-theme .ns-status-badge {
+      color: #4ade80;
+    }
+
+    .ns-hero-title {
+      margin: 0 0 0.35rem;
+      font-size: clamp(1.32rem, 2.8vw, 1.78rem);
+      font-weight: 800;
+      color: var(--secondary);
+    }
+
+    .ns-hero-sub {
+      margin: 0 auto 1.1rem;
+      max-width: 560px;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      line-height: 1.55;
+    }
+
+    .ns-ref-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.6rem;
+      background: var(--bg-primary, #ffffff);
+      border: 1.5px solid rgba(212, 175, 55, 0.55);
+      border-radius: 999px;
+      padding: 0.45rem 0.65rem 0.45rem 1rem;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+    }
+
+    body.dark-theme .ns-ref-pill {
+      background: #1e293b;
+    }
+
+    .ns-ref-code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.96rem;
+      font-weight: 800;
+      color: var(--primary);
+      letter-spacing: 0.6px;
+    }
+
+    .ns-copy-btn {
+      border: none;
+      background: var(--primary-light);
+      color: var(--primary);
+      font-family: inherit;
+      font-size: 0.74rem;
+      font-weight: 800;
+      padding: 0.3rem 0.72rem;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background-color 0.18s ease, color 0.18s ease;
+    }
+    .ns-copy-btn:hover {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    /* Two-column layout: Roadmap + Claim Snapshot */
+    .ns-grid {
+      display: grid;
+      grid-template-columns: 1.32fr 0.88fr;
+      gap: 1.15rem;
+      align-items: start;
+    }
+
+    .ns-card {
+      background: var(--card-bg, #ffffff);
+      border: 1px solid var(--border-color);
+      border-radius: 20px;
+      padding: 1.4rem;
+      box-shadow: var(--shadow-sm);
+    }
+
+    body.dark-theme .ns-card {
+      background: #0f172a;
+      border-color: rgba(148, 163, 184, 0.22);
+    }
+
+    .ns-section-head {
+      font-size: 0.74rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      color: #b48a1d;
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .ns-step-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.9rem;
+    }
+
+    .ns-step-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.9rem;
+      padding: 1rem;
+      border-radius: 16px;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-color);
+    }
+
+    .ns-step-num {
+      width: 34px;
+      height: 34px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, #1a56db, #0f3490);
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 0.92rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(26, 86, 219, 0.24);
+    }
+
+    .ns-step-title {
+      margin: 0 0 0.25rem;
+      font-size: 0.95rem;
+      font-weight: 800;
+      color: var(--secondary);
+    }
+
+    .ns-step-desc {
+      margin: 0;
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    .ns-checklist {
+      margin: 0.55rem 0 0;
+      padding-left: 1.1rem;
+      font-size: 0.82rem;
+      color: var(--text-dark);
+      line-height: 1.65;
+    }
+
+    .ns-desk-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-top: 0.7rem;
+    }
+
+    .ns-desk-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.4rem 0.82rem;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-decoration: none;
+      border: 1px solid var(--border-color);
+      background: var(--card-bg, #ffffff);
+      color: var(--primary);
+      transition: transform 0.16s ease, border-color 0.18s ease;
+    }
+    .ns-desk-chip:hover {
+      border-color: var(--primary);
+      transform: translateY(-1px);
+    }
+
+    .ns-item-mini {
+      display: flex;
+      gap: 0.85rem;
+      align-items: center;
+      padding: 0.85rem;
+      border-radius: 14px;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-color);
+      margin-bottom: 1rem;
+    }
+
+    .ns-item-thumb {
+      width: 64px;
+      height: 64px;
+      border-radius: 12px;
+      overflow: hidden;
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.6rem;
+      flex-shrink: 0;
+    }
+
+    .ns-item-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .ns-meta-kv {
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+      font-size: 0.83rem;
+      padding: 0.85rem 0;
+      border-top: 1px dashed var(--border-color);
+      border-bottom: 1px dashed var(--border-color);
+      margin-bottom: 1.05rem;
+    }
+
+    .ns-meta-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 0.75rem;
+      align-items: flex-start;
+    }
+
+    .ns-meta-row span:first-child {
+      color: var(--text-muted);
+      font-weight: 600;
+      flex-shrink: 0;
+    }
+
+    .ns-meta-row strong {
+      color: var(--secondary);
+      text-align: right;
+      word-break: break-word;
+    }
+
+    .ns-primary-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+    }
+
+    .ns-primary-actions .btn {
+      width: 100%;
+      justify-content: center;
+      min-height: 46px;
+      font-size: 0.88rem;
+      text-decoration: none;
+      box-sizing: border-box;
+    }
+
+    @media (max-width: 820px) {
+      .ns-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 540px) {
+      .ns-hero-card, .ns-card {
+        padding: 1.15rem;
+        border-radius: 18px;
+      }
+    }
+  </style>
+</head>
+<body class="nextsteps-body">
+  <script>
+    if (localStorage.getItem('lcu_findme_theme') === 'dark') {
+      document.body.classList.add('dark-theme');
+    }
+    if (!localStorage.getItem('lcu_findme_token') || !localStorage.getItem('lcu_findme_user')) {
+      window.location.href = 'index.html?login=required';
+    }
+  </script>
+
+  <header class="ns-topbar">
+    <div class="ns-topbar-inner">
+      <div class="ns-topbar-left">
+        <a href="dashboard.html" class="report-back-btn" id="ns-back-link" style="display:inline-flex;align-items:center;gap:0.4rem;padding:0.45rem 0.85rem;border-radius:999px;border:1px solid var(--border-color);background:var(--bg-primary);color:var(--secondary);font-size:0.82rem;font-weight:700;text-decoration:none;">
+          &#8592; Back
+        </a>
+        <div class="ns-brand-chip">
+          <img src="logo.png?v=3" alt="LCU Logo">
+          <div class="ns-brand-meta">
+            <h1>Verification &amp; Collection</h1>
+            <span>Lead City University • SAT Secretariat</span>
+          </div>
+        </div>
+      </div>
+
+      <button class="theme-toggle-btn" id="ns-theme-toggle" title="Toggle Dark/Light Mode" aria-label="Toggle Dark/Light Mode">
+        <svg class="sun-icon" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364-6.364l-.707.707M6.343 17.657l-.707.707m0-12.728l.707.707m12.728 12.728l.707-.707M12 8a4 4 0 100 8 4 4 0 000-8z"></path></svg>
+        <svg class="moon-icon" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="ns-container">
+    <section class="ns-hero-card">
+      <div class="ns-check-sim" aria-hidden="true">
+        <svg viewBox="0 0 52 52">
+          <circle class="ns-circle-stroke" cx="26" cy="26" r="23"></circle>
+          <path class="ns-check-stroke" d="M15 26.5l7.2 7.2L37.5 18.5"></path>
+        </svg>
+      </div>
+      <div class="ns-status-badge">✓ Ownership Claim Submitted</div>
+      <h2 class="ns-hero-title">Your Verification Request Has Been Logged!</h2>
+      <p class="ns-hero-sub" id="ns-hero-desc">
+        Your claim has been forwarded to <strong>President Uthman (SAT) &amp; General Secretary</strong> for ownership verification. Follow the next steps below to collect your item.
+      </p>
+      <div class="ns-ref-pill">
+        <span style="font-size:0.74rem;font-weight:700;color:var(--text-muted);text-transform:uppercase;">Claim Ref</span>
+        <span class="ns-ref-code" id="ns-ref-code">#LCU-VERIF</span>
+        <button type="button" class="ns-copy-btn" id="btn-ns-copy-ref">Copy Code</button>
+      </div>
+    </section>
+
+    <div class="ns-grid">
+      <section class="ns-card">
+        <div class="ns-section-head">📍 Next Steps For Verification &amp; Collection</div>
+        <div class="ns-step-list">
+          <div class="ns-step-item">
+            <div class="ns-step-num">1</div>
+            <div>
+              <h3 class="ns-step-title">Prepare Your Identification &amp; Proof</h3>
+              <p class="ns-step-desc">Have the following ready before visiting the verification desk:</p>
+              <ul class="ns-checklist">
+                <li><strong>Official LCU Student / Staff ID Card</strong></li>
+                <li>Verification Reference Code <strong id="ns-step-ref" style="font-family:monospace;color:var(--primary);">#LCU-VERIF</strong></li>
+                <li>Ownership proof (device unlock code, serial/IMEI, or purchase receipt)</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="ns-step-item">
+            <div class="ns-step-num">2</div>
+            <div>
+              <h3 class="ns-step-title">Visit the SAT Secretariat Desk</h3>
+              <p class="ns-step-desc">
+                Report to the <strong>Student Ambassador Unit / SAT Secretariat Desk</strong> at the <strong>Sports Complex (close to the Senate Building)</strong> &mdash; led by <strong>President Uthman (SAT) &amp; General Secretary</strong>.
+              </p>
+              <div class="ns-desk-actions">
+                <a href="https://wa.me/2349037273454" target="_blank" rel="noopener noreferrer" class="ns-desk-chip">💬 WhatsApp SAT Desk</a>
+                <a href="tel:09037273454" class="ns-desk-chip">📞 Call 09037273454</a>
+              </div>
+            </div>
+          </div>
+
+          <div class="ns-step-item">
+            <div class="ns-step-num">3</div>
+            <div>
+              <h3 class="ns-step-title">Download Pass &amp; Complete Handover</h3>
+              <p class="ns-step-desc">
+                Download your official Verification Pass on the right and present it to the duty officer. Once verified on-site, your case status updates to <strong>Returned</strong>.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <aside class="ns-card">
+        <div class="ns-section-head">🧾 Claim Summary &amp; Pass</div>
+        <div class="ns-item-mini">
+          <div class="ns-item-thumb" id="ns-item-thumb">📦</div>
+          <div style="min-width:0;flex:1;">
+            <div style="font-size:0.72rem;font-weight:800;text-transform:uppercase;color:var(--primary);" id="ns-item-cat">Campus Item</div>
+            <h3 style="margin:2px 0;font-size:0.98rem;font-weight:800;color:var(--secondary);overflow-wrap:anywhere;" id="ns-item-title">Claimed Item</h3>
+            <div style="font-size:0.78rem;color:var(--text-muted);" id="ns-item-loc">📍 Lead City University</div>
+          </div>
+        </div>
+
+        <div class="ns-meta-kv">
+          <div class="ns-meta-row"><span>Claimant Name</span><strong id="ns-claimant-name">—</strong></div>
+          <div class="ns-meta-row"><span>Matric / Staff ID</span><strong id="ns-claimant-matric" style="font-family:monospace;">—</strong></div>
+          <div class="ns-meta-row"><span>Claim Status</span><strong style="color:#d97706;">⏳ Pending SAT Review</strong></div>
+          <div class="ns-meta-row"><span>Logged At</span><strong id="ns-logged-time">Just now</strong></div>
+        </div>
+
+        <div class="ns-primary-actions">
+          <button type="button" class="btn btn-primary" id="btn-ns-download-pass">
+            📥 Download Verification Pass
+          </button>
+          <a href="dashboard.html" class="btn btn-secondary" id="btn-ns-view-item">
+            👁️ View Item Record
+          </a>
+          <a href="dashboard.html" class="btn btn-secondary" id="btn-ns-dashboard">
+            🏠 Back to Dashboard
+          </a>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <div class="toast toast-success" id="toast-notification">
+    <div class="toast-icon">✓</div>
+    <div class="toast-content" id="toast-message">Action completed!</div>
+  </div>
+
+  <script src="qrGenerator.js"></script>
+  <script src="verificationPass.js?v=1.0"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      const API_URL = window.location.hostname === '127.0.0.1' ||
+        window.location.hostname === 'localhost' ||
+        window.location.protocol === 'file:'
+        ? 'http://127.0.0.1:5000/api'
+        : 'https://leadcitylostnfound.onrender.com/api';
+
+      function showToast(message, type = 'success') {
+        const t = document.getElementById('toast-notification');
+        const m = document.getElementById('toast-message');
+        if (!t || !m) return;
+        m.textContent = message;
+        t.className = `toast toast-${type} active`;
+        clearTimeout(window._nsToastTimer);
+        window._nsToastTimer = setTimeout(() => t.classList.remove('active'), 3500);
+      }
+
+      document.getElementById('ns-theme-toggle')?.addEventListener('click', () => {
+        const isDark = document.body.classList.toggle('dark-theme');
+        localStorage.setItem('lcu_findme_theme', isDark ? 'dark' : 'light');
+      });
+
+      const params = new URLSearchParams(window.location.search);
+      const itemId = params.get('id') || '';
+      const fromView = params.get('from') || 'browse';
+
+      let user = null;
+      try { user = JSON.parse(localStorage.getItem('lcu_findme_user') || 'null'); } catch {}
+      const portalDest = user && user.role === 'staff' ? 'staff.html' : 'dashboard.html';
+      const itemDest = itemId ? `item.html?id=${encodeURIComponent(itemId)}&from=${encodeURIComponent(fromView)}` : portalDest;
+
+      const backLink = document.getElementById('ns-back-link');
+      const viewItemLink = document.getElementById('btn-ns-view-item');
+      const dashLink = document.getElementById('btn-ns-dashboard');
+      if (backLink) backLink.href = itemDest;
+      if (viewItemLink) viewItemLink.href = itemDest;
+      if (dashLink) dashLink.href = `${portalDest}?view=browse`;
+
+      let stored = null;
+      try { stored = JSON.parse(sessionStorage.getItem('lcu_findme_last_claim') || 'null'); } catch {}
+
+      let activeItem = (stored && stored.item && (!itemId || String(stored.item._id || stored.item.id) === String(itemId)))
+        ? stored.item
+        : null;
+      const claimantName = (stored && stored.claimantName) || (user && user.name) || 'LCU Member';
+      const claimantMatric = (stored && stored.claimantMatric) || (user && (user.matricNumber || user.email)) || 'N/A';
+
+      function renderDetails(item) {
+        if (!item) return;
+        activeItem = item;
+        const rawId = String(item._id || item.id || itemId || 'LCUVERIF');
+        const refCode = `#LCU-${rawId.slice(-6).toUpperCase()}`;
+
+        document.getElementById('ns-ref-code').textContent = refCode;
+        document.getElementById('ns-step-ref').textContent = refCode;
+        document.getElementById('ns-hero-desc').innerHTML =
+          `Your ownership claim for <strong>"${String(item.title || 'Item').replace(/</g, '&lt;')}"</strong> has been forwarded to <strong>President Uthman (SAT) &amp; General Secretary</strong>. Follow the steps below for verification &amp; collection.`;
+
+        document.getElementById('ns-item-cat').textContent = item.category || 'Campus Item';
+        document.getElementById('ns-item-title').textContent = item.title || 'Claimed Item';
+        document.getElementById('ns-item-loc').textContent = `📍 ${item.location || 'Lead City University Campus'}`;
+        document.getElementById('ns-claimant-name').textContent = claimantName;
+        document.getElementById('ns-claimant-matric').textContent = claimantMatric;
+
+        const loggedAt = stored && stored.submittedAt ? new Date(stored.submittedAt) : new Date();
+        document.getElementById('ns-logged-time').textContent = loggedAt.toLocaleString([], {
+          month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit'
+        });
+
+        const thumb = document.getElementById('ns-item-thumb');
+        if (thumb && item.image && item.image.startsWith('data:image')) {
+          const img = document.createElement('img');
+          img.src = item.image;
+          img.alt = item.title || 'Item';
+          thumb.innerHTML = '';
+          thumb.appendChild(img);
+        }
+      }
+
+      if (activeItem) {
+        renderDetails(activeItem);
+      } else if (itemId) {
+        fetch(`${API_URL}/items/${encodeURIComponent(itemId)}`)
+          .then(r => (r.ok ? r.json() : null))
+          .then(d => { if (d) renderDetails(d); })
+          .catch(() => {});
+      }
+
+      document.getElementById('btn-ns-copy-ref')?.addEventListener('click', async () => {
+        const code = document.getElementById('ns-ref-code')?.textContent || '';
+        try {
+          await navigator.clipboard.writeText(code);
+          showToast(`Copied reference ${code}!`);
+        } catch {
+          showToast(`Reference: ${code}`, 'info');
+        }
+      });
+
+      document.getElementById('btn-ns-download-pass')?.addEventListener('click', () => {
+        if (typeof window.downloadAmbassadorSlip === 'function') {
+          window.downloadAmbassadorSlip(
+            activeItem || { _id: itemId || 'LCU', title: 'Claimed Item', location: 'SAT Secretariat Desk' },
+            claimantName,
+            claimantMatric
+          );
+        } else {
+          showToast('Verification pass generator is still loading.', 'warning');
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
