@@ -566,8 +566,11 @@ function renderFullItemPage(item, allItems, myClaim, currentUser, token, fromVie
         loadItemPage(itemId, fromView, token, currentUser);
       });
 
+      let isSubmittingClaim = false;
       document.getElementById('claim-details-form').addEventListener('submit', async (e) => {
         e.preventDefault();
+        if (isSubmittingClaim) return;
+        isSubmittingClaim = true;
         const submitBtn = document.getElementById('btn-submit-claim-form');
         submitBtn.disabled = true;
         submitBtn.textContent = 'Submitting...';
@@ -607,11 +610,13 @@ function renderFullItemPage(item, allItems, myClaim, currentUser, token, fromVie
             if (hideLoader) hideLoader();
             const d = res ? await res.json().catch(() => ({})) : {};
             showToast(d.message || 'Failed to submit claim.', 'error');
+            isSubmittingClaim = false;
             submitBtn.disabled = false;
             submitBtn.textContent = 'Submit Claim Request';
           }
         } catch {
           showToast('Connection error. Please try again.', 'error');
+          isSubmittingClaim = false;
           submitBtn.disabled = false;
           submitBtn.textContent = 'Submit Claim Request';
         }

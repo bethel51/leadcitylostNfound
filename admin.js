@@ -61,6 +61,8 @@ document.addEventListener('DOMContentLoaded', () => {
   let adminAlerts = [];
   let adminInquiries = [];
   let adminEmergencies = [];
+  const inFlightClaims = new Set();
+  const inFlightEmergencies = new Set();
   let currentTab = 'dashboard';
   let adminName = localStorage.getItem('lcu_findme_admin_name') || 'President Uthman';
   let adminRank = localStorage.getItem('lcu_findme_admin_rank') || 'Student President (SAT) & Gen. Sec.';
@@ -1025,6 +1027,9 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   async function respondToClaim(itemId, claimId, action, explicitNotes = null) {
+    const claimLockKey = `${itemId}:${claimId}`;
+    if (inFlightClaims.has(claimLockKey)) return false;
+
     let notes = explicitNotes;
     if (notes === null) {
       const promptMsg = action === 'accept'
@@ -1039,6 +1044,9 @@ document.addEventListener('DOMContentLoaded', () => {
     } else {
       if (!confirm(`Are you sure you want to ${action.toUpperCase()} this student ownership claim?`)) return false;
     }
+
+    inFlightClaims.add(claimLockKey);
+    document.querySelectorAll(`[data-claim-id="${claimId}"]`).forEach(btn => { btn.disabled = true; });
 
     try {
       const token = localStorage.getItem('lcu_findme_token');
@@ -1078,6 +1086,9 @@ document.addEventListener('DOMContentLoaded', () => {
     } catch (err) {
       showToast('Network error processing claim response.', 'error');
       return false;
+    } finally {
+      inFlightClaims.delete(claimLockKey);
+      document.querySelectorAll(`[data-claim-id="${claimId}"]`).forEach(btn => { btn.disabled = false; });
     }
   }
 
@@ -1579,10 +1590,13 @@ document.addEventListener('DOMContentLoaded', () => {
           ${r.image ? `<div><img src="${escapeHtml(r.image)}" alt="Emergency evidence" style="max-width:220px; border-radius:8px; border:1px solid var(--border-color); cursor:pointer;" onclick="window.open(this.src,'_blank')"></div>` : ''}
           ${!r.image && r.attachment && r.attachment.dataUrl ? `<div><a href="${escapeHtml(r.attachment.dataUrl)}" download="${escapeHtml(r.attachment.fileName || 'emergency-evidence')}" class="btn btn-secondary" style="display:inline-flex; padding:0.35rem 0.75rem; font-size:0.78rem; text-decoration:none;">📎 Download Attached File: ${escapeHtml(r.attachment.fileName || 'Document')}</a></div>` : ''}
           ${r.securityNotes ? `<div style="font-size:0.82rem; color:#065f46; background:#ecfdf5; padding:0.5rem 0.75rem; border-radius:8px;"><strong>Officer Note (${escapeHtml(r.respondedBy || 'Security')}):</strong> ${escapeHtml(r.securityNotes)}</div>` : ''}
+          ${Array.isArray(r.messages) && r.messages.length ? `<div style="font-size:0.78rem; color:var(--text-muted);">💬 ${r.messages.length} thread message${r.messages.length === 1 ? '' : 's'} — Latest: "${escapeHtml(r.messages[r.messages.length - 1].text)}"</div>` : ''}
 
           <div style="display:flex; gap:0.5rem; flex-wrap:wrap; margin-top:0.25rem;">
             ${r.status !== 'dispatched' && r.status !== 'resolved' ? `<button type="button" class="btn btn-primary btn-emerg-action" data-id="${r._id}" data-status="dispatched" style="padding:0.4rem 0.85rem; font-size:0.8rem;">🚓 Mark Security Dispatched</button>` : ''}
             ${r.status !== 'resolved' ? `<button type="button" class="btn btn-secondary btn-emerg-action" data-id="${r._id}" data-status="resolved" style="padding:0.4rem 0.85rem; font-size:0.8rem; border-color:#10b981; color:#059669;">✓ Mark Resolved</button>` : ''}
+            <button type="button" class="btn btn-secondary btn-emerg-reply" data-id="${r._id}" style="padding:0.4rem 0.85rem; font-size:0.8rem;">💬 Reply to Reporter</button>
+            <a href="emergency-case.html?id=${encodeURIComponent(r._id)}&from=admin" class="btn btn-secondary" style="padding:0.4rem 0.85rem; font-size:0.8rem; text-decoration:none;">🔎 Full Thread</a>
             <button type="button" class="btn btn-secondary btn-emerg-delete" data-id="${r._id}" data-code="${escapeHtml(r.dispatchCode)}" style="padding:0.4rem 0.85rem; font-size:0.8rem; border-color:#dc2626; color:#dc2626;">🗑️ Delete</button>
           </div>
         </div>
@@ -1591,10 +1605,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
     container.querySelectorAll('.btn-emerg-action').forEach(btn => {
       btn.addEventListener('click', async () => {
+        const eid = btn.dataset.id;
+        if (inFlightEmergencies.has(eid)) return;
         const note = prompt(`Optional officer note before marking "${btn.dataset.status}":`) ?? '';
+        inFlightEmergencies.add(eid);
+        btn.disabled = true;
         try {
           const token = localStorage.getItem('lcu_findme_token');
-          const res = await fetch(`${API_URL}/emergencies/admin/${btn.dataset.id}/status`, {
+          const res = await fetch(`${API_URL}/emergencies/admin/${eid}/status`, {
             method: 'PUT',
             headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
             body: JSON.stringify({ status: btn.dataset.status, securityNotes: note })
@@ -1604,19 +1622,58 @@ document.addEventListener('DOMContentLoaded', () => {
             await fetchEmergencies();
           } else {
             showToast('Failed to update emergency status.', 'error');
+            btn.disabled = false;
           }
         } catch {
           showToast('Connection error updating emergency.', 'error');
+          btn.disabled = false;
+        } finally {
+          inFlightEmergencies.delete(eid);
+        }
+      });
+    });
+
+    container.querySelectorAll('.btn-emerg-reply').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        const eid = btn.dataset.id;
+        if (inFlightEmergencies.has(eid)) return;
+        const msgText = prompt('Enter Security / Admin message for the reporter:');
+        if (msgText === null || !msgText.trim()) return;
+        inFlightEmergencies.add(eid);
+        btn.disabled = true;
+        try {
+          const token = localStorage.getItem('lcu_findme_token');
+          const res = await fetch(`${API_URL}/emergencies/${encodeURIComponent(eid)}/messages`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+            body: JSON.stringify({ text: msgText.trim() })
+          });
+          if (res.ok) {
+            showToast('Response sent to emergency reporter.', 'success');
+            await fetchEmergencies();
+          } else {
+            showToast('Failed to send response message.', 'error');
+            btn.disabled = false;
+          }
+        } catch {
+          showToast('Connection error sending response.', 'error');
+          btn.disabled = false;
+        } finally {
+          inFlightEmergencies.delete(eid);
         }
       });
     });
 
     container.querySelectorAll('.btn-emerg-delete').forEach(btn => {
       btn.addEventListener('click', async () => {
+        const eid = btn.dataset.id;
+        if (inFlightEmergencies.has(eid)) return;
         if (!confirm(`Delete emergency alert ${btn.dataset.code || ''}?`)) return;
+        inFlightEmergencies.add(eid);
+        btn.disabled = true;
         try {
           const token = localStorage.getItem('lcu_findme_token');
-          const res = await fetch(`${API_URL}/emergencies/${encodeURIComponent(btn.dataset.id)}`, {
+          const res = await fetch(`${API_URL}/emergencies/${encodeURIComponent(eid)}`, {
             method: 'DELETE',
             headers: { 'Authorization': `Bearer ${token}` }
           });
@@ -1625,9 +1682,13 @@ document.addEventListener('DOMContentLoaded', () => {
             await fetchEmergencies();
           } else {
             showToast('Failed to delete emergency report.', 'error');
+            btn.disabled = false;
           }
         } catch {
           showToast('Connection error deleting emergency.', 'error');
+          btn.disabled = false;
+        } finally {
+          inFlightEmergencies.delete(eid);
         }
       });
     });

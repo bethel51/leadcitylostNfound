@@ -157,12 +157,21 @@
         return;
       }
 
-      listEl.innerHTML = list.map((r) => `
+      listEl.innerHTML = list.map((r) => {
+        const msgs = Array.isArray(r.messages) ? r.messages : [];
+        const latestAdminMsg = [...msgs].reverse().find(m => m.senderRole === 'admin');
+        const responsePreview = latestAdminMsg
+          ? latestAdminMsg.text
+          : (r.securityNotes || '');
+        const fromPortal = resolvePortalOrigin();
+        const caseUrl = `emergency-case.html?id=${encodeURIComponent(r._id)}&from=${encodeURIComponent(fromPortal)}`;
+        return `
         <div class="emerg-dash-card">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:0.45rem;flex-wrap:wrap;">
             <strong style="font-size:0.88rem;">${esc(INCIDENT_LABELS[r.incidentType] || r.incidentType)}</strong>
-            <div style="display:flex;align-items:center;gap:0.4rem;">
+            <div style="display:flex;align-items:center;gap:0.4rem;flex-wrap:wrap;">
               <span style="padding:2px 8px;border-radius:999px;font-size:0.68rem;font-weight:800;text-transform:uppercase;background:${r.status === 'resolved' ? '#dcfce7;color:#15803d' : r.status === 'dispatched' ? '#fef3c7;color:#b45309' : '#fee2e2;color:#b91c1c'};">${esc(r.status)}</span>
+              <a href="${caseUrl}" class="btn-view-emerg-case" style="padding:0.28rem 0.65rem;border-radius:8px;border:1px solid rgba(26,86,219,0.28);background:rgba(26,86,219,0.09);color:#1d4ed8;font-size:0.74rem;font-weight:700;text-decoration:none;white-space:nowrap;">💬 View &amp; Replies (${msgs.length})</a>
               <button type="button" class="btn-del-emerg-alert" data-id="${esc(r._id)}" data-code="${esc(r.dispatchCode)}">🗑️ Delete</button>
             </div>
           </div>
@@ -173,10 +182,11 @@
             ${(r.attachment && r.attachment.fileName) ? `<span>📎 ${esc(r.attachment.fileName)}</span>` : (r.image ? '<span>📷 Photo</span>' : '')}
           </div>
           ${r.description ? `<p style="margin:2px 0 0;font-size:0.8rem;line-height:1.45;">${esc(r.description)}</p>` : ''}
-          ${r.securityNotes ? `<div style="font-size:0.75rem;background:rgba(16,185,129,0.1);padding:0.35rem 0.5rem;border-radius:7px;"><strong>Officer Note:</strong> ${esc(r.securityNotes)}</div>` : ''}
+          ${responsePreview ? `<div style="font-size:0.76rem;background:rgba(16,185,129,0.12);padding:0.42rem 0.6rem;border-radius:8px;border-left:3px solid #16a34a;"><strong>🛡️ Admin Response (${esc(r.respondedBy || 'Security')}):</strong> ${esc(responsePreview)}</div>` : `<div style="font-size:0.73rem;color:var(--text-muted);font-style:italic;">Awaiting Admin / Security reply — tap "View & Replies" to open message thread.</div>`}
           <div style="font-size:0.7rem;color:var(--text-muted);">${new Date(r.createdAt).toLocaleString()}</div>
         </div>
-      `).join('');
+      `;
+      }).join('');
 
       listEl.querySelectorAll('.btn-del-emerg-alert').forEach((btn) => {
         btn.addEventListener('click', async () => {
@@ -579,8 +589,10 @@
       window.location.href = returnUrl;
     });
 
+    let isSubmittingEmergency = false;
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
+      if (isSubmittingEmergency) return;
       const location = document.getElementById('emerg-location')?.value.trim();
       if (!location) {
         showEmergToast('Please enter the campus location of the incident.', 'warning');
@@ -601,6 +613,7 @@
         }
       }
 
+      isSubmittingEmergency = true;
       const submitBtn = document.getElementById('emerg-submit-btn');
       submitBtn.disabled = true;
       submitBtn.textContent = '🚨 Transmitting Alert...';
@@ -631,10 +644,18 @@
         ]);
 
         const data = await res.json().catch(() => ({}));
-        if (!res.ok) throw new Error(data.message || 'Failed to submit emergency alert.');
+        if (!res.ok && !(res.status === 409 && data.report)) {
+          throw new Error(data.message || 'Failed to submit emergency alert.');
+        }
 
+        const reportObj = data.report || {};
         const codeEl = document.getElementById('emerg-confirm-code');
-        if (codeEl) codeEl.textContent = data.report?.dispatchCode || '#EMG-SENT';
+        if (codeEl) codeEl.textContent = reportObj.dispatchCode || '#EMG-SENT';
+        const viewCaseBtn = document.getElementById('btn-emerg-view-case');
+        if (viewCaseBtn && reportObj._id) {
+          viewCaseBtn.href = `emergency-case.html?id=${encodeURIComponent(reportObj._id)}&from=${encodeURIComponent(fromPortal)}`;
+          viewCaseBtn.style.display = 'inline-flex';
+        }
         confirmModal?.classList.add('active');
 
         form.reset();
@@ -650,11 +671,12 @@
         if (uploadZone) uploadZone.style.display = 'block';
         refreshToolsFeedback();
         loadMyAlerts();
-        showEmergToast('Emergency alert transmitted to Campus Security!', 'success');
+        showEmergToast(data.duplicate ? 'Alert already logged cleanly.' : 'Emergency alert transmitted to Campus Security!', 'success');
       } catch (err) {
         await loaderDone;
         showEmergToast(err.message || 'Connection error. Call 09037273454 if urgent.', 'error');
       } finally {
+        isSubmittingEmergency = false;
         submitBtn.disabled = false;
         submitBtn.textContent = '🚨 Send Emergency Alert Now';
       }

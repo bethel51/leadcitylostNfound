@@ -3,14 +3,17 @@
    Fast caching, offline support, and app shell resilience.
    ===================================================== */
 
-const CACHE_NAME = 'lcu-findme-cache-v5.6';
+const CACHE_NAME = 'lcu-findme-cache-v5.8';
 const STATIC_ASSETS = [
   './',
+  './favicon.ico',
+  './favicon-48x48.png',
   './index.html',
   './dashboard.html',
   './staff.html',
   './report.html',
   './emergency.html',
+  './emergency-case.html',
   './item.html',
   './claim-next-steps.html',
   './admin.html',

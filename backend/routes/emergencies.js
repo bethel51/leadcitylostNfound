@@ -1,5 +1,6 @@
 const express = require('express');
 const router = express.Router();
+const mongoose = require('mongoose');
 const EmergencyReport = require('../models/EmergencyReport');
 const { protect, adminOnly } = require('../middleware/auth');
 const { sendEmergencyAlertToAdmin } = require('../config/email');
@@ -67,6 +68,23 @@ router.post('/', protect, async (req, res) => {
     const resolvedLevel = isCar
       ? (ALLOWED_LEVELS.includes(alertLevel) ? alertLevel : (medicalNeeded ? 'critical' : 'high'))
       : (ALLOWED_LEVELS.includes(alertLevel) ? alertLevel : 'high');
+
+    // Duplicate-submission protection: prevent accidental double-tap within 45 seconds
+    const recentCutoff = new Date(Date.now() - 45 * 1000);
+    const recentDup = await EmergencyReport.findOne({
+      reporter: req.user._id,
+      incidentType,
+      location: cleanLocation.slice(0, 160),
+      createdAt: { $gte: recentCutoff }
+    });
+    if (recentDup) {
+      return res.status(409).json({
+        success: false,
+        duplicate: true,
+        message: `Emergency alert ${recentDup.dispatchCode} was already transmitted moments ago.`,
+        report: recentDup
+      });
+    }
 
     const safeCoords = {
       lat: coordinates && Number.isFinite(Number(coordinates.lat)) ? Number(coordinates.lat) : null,
@@ -172,14 +190,34 @@ router.put('/admin/:id/status', protect, adminOnly, async (req, res) => {
       return res.status(400).json({ message: 'Invalid emergency dispatch status.' });
     }
 
+    if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+      return res.status(404).json({ message: 'Emergency report not found.' });
+    }
+
     const report = await EmergencyReport.findById(req.params.id);
     if (!report) {
       return res.status(404).json({ message: 'Emergency report not found.' });
     }
 
     report.status = status;
-    if (typeof securityNotes === 'string') {
-      report.securityNotes = securityNotes.trim().slice(0, 600);
+    const cleanNote = typeof securityNotes === 'string' ? securityNotes.trim().slice(0, 600) : '';
+    if (cleanNote) {
+      report.securityNotes = cleanNote;
+      report.messages.push({
+        senderId: req.user._id,
+        senderName: req.user.name || 'Campus Security Command',
+        senderRole: 'admin',
+        text: `[Status: ${status.toUpperCase()}] ${cleanNote}`,
+        createdAt: new Date()
+      });
+    } else {
+      report.messages.push({
+        senderId: req.user._id,
+        senderName: req.user.name || 'Campus Security Command',
+        senderRole: 'admin',
+        text: `Dispatch status updated to ${status.toUpperCase()}.`,
+        createdAt: new Date()
+      });
     }
     report.respondedBy = req.user.name || 'Security Command';
     report.respondedAt = new Date();
@@ -193,12 +231,93 @@ router.put('/admin/:id/status', protect, adminOnly, async (req, res) => {
 });
 
 /**
+ * @route   GET /api/emergencies/:id
+ * @desc    Fetch single emergency report with Security response thread (owner or Admin)
+ * @access  Private
+ */
+router.get('/:id', protect, async (req, res) => {
+  try {
+    if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+      return res.status(404).json({ message: 'Emergency report not found.' });
+    }
+    const report = await EmergencyReport.findById(req.params.id);
+    if (!report) {
+      return res.status(404).json({ message: 'Emergency report not found.' });
+    }
+    const isOwner = String(report.reporter) === String(req.user._id);
+    const isAdmin = req.user.role === 'admin';
+    if (!isOwner && !isAdmin) {
+      return res.status(403).json({ message: 'Not authorized to view this emergency report.' });
+    }
+    res.json({ success: true, report });
+  } catch (error) {
+    console.error('Error loading single emergency report:', error);
+    res.status(500).json({ message: 'Server error loading emergency report.' });
+  }
+});
+
+/**
+ * @route   POST /api/emergencies/:id/messages
+ * @desc    Post a response or follow-up message in an emergency report thread (owner or Admin)
+ * @access  Private
+ */
+router.post('/:id/messages', protect, async (req, res) => {
+  try {
+    if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+      return res.status(404).json({ message: 'Emergency report not found.' });
+    }
+    const text = String((req.body && req.body.text) || '').trim();
+    if (!text) {
+      return res.status(400).json({ message: 'Please enter a message before sending.' });
+    }
+
+    const report = await EmergencyReport.findById(req.params.id);
+    if (!report) {
+      return res.status(404).json({ message: 'Emergency report not found.' });
+    }
+
+    const isOwner = String(report.reporter) === String(req.user._id);
+    const isAdmin = req.user.role === 'admin';
+    if (!isOwner && !isAdmin) {
+      return res.status(403).json({ message: 'Not authorized to message on this emergency report.' });
+    }
+
+    const senderRole = isAdmin ? 'admin' : (req.user.role === 'staff' ? 'staff' : 'student');
+    const senderName = req.user.name || (isAdmin ? 'Campus Security Command' : 'LCU Member');
+
+    const msg = {
+      senderId: req.user._id,
+      senderName,
+      senderRole,
+      text: text.slice(0, 800),
+      createdAt: new Date()
+    };
+
+    report.messages.push(msg);
+    if (isAdmin) {
+      report.securityNotes = msg.text.slice(0, 600);
+      report.respondedBy = senderName;
+      report.respondedAt = new Date();
+    }
+    await report.save();
+
+    res.status(201).json({ success: true, report, message: report.messages[report.messages.length - 1] });
+  } catch (error) {
+    console.error('Error posting emergency message:', error);
+    res.status(500).json({ message: 'Server error sending message.' });
+  }
+});
+
+/**
  * @route   DELETE /api/emergencies/:id
  * @desc    Delete an emergency report (reporter owner or Security Admin)
  * @access  Private
  */
 router.delete('/:id', protect, async (req, res) => {
   try {
+    if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+      return res.status(404).json({ message: 'Emergency report not found.' });
+    }
     const report = await EmergencyReport.findById(req.params.id);
     if (!report) {
       return res.status(404).json({ message: 'Emergency report not found.' });

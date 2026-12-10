@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="View your LCU FindMe campus emergency alert, dispatch progress steps, and live Campus Security / Admin responses.">
+  <title>Emergency Case &amp; Security Response | LCU FindMe</title>
+  <link rel="manifest" href="manifest.json?v=4">
+  <link rel="icon" href="favicon.ico?v=4" sizes="any">
+  <link rel="icon" type="image/png" sizes="48x48" href="favicon-48x48.png?v=4">
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=4">
+  <link rel="shortcut icon" href="favicon.ico?v=4">
+  <link rel="apple-touch-icon" sizes="192x192" href="icon-192.png?v=4">
+  <meta name="theme-color" content="#991b1b">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300..800;1,300..800&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=4.5">
+  <link rel="stylesheet" href="dashboard.css?v=4.2">
+  <style>
+    html, body.ec-body {
+      width: 100%;
+      max-width: 100%;
+      overflow-x: hidden;
+    }
+
+    body.ec-body {
+      min-height: 100vh;
+      margin: 0;
+      background: var(--bg-secondary);
+      color: var(--text-dark);
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      padding-bottom: 4rem;
+    }
+
+    .ec-topbar {
+      position: sticky;
+      top: 0;
+      z-index: 200;
+      background: var(--header-bg, rgba(255, 255, 255, 0.94));
+      backdrop-filter: blur(20px) saturate(180%);
+      -webkit-backdrop-filter: blur(20px) saturate(180%);
+      border-bottom: 1px solid rgba(220, 38, 38, 0.22);
+      box-shadow: 0 2px 14px rgba(15, 23, 42, 0.05);
+    }
+
+    .ec-topbar-inner {
+      max-width: 1060px;
+      margin: 0 auto;
+      padding: 0.72rem 4%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      box-sizing: border-box;
+    }
+
+    .ec-topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 0.7rem;
+      min-width: 0;
+    }
+
+    .ec-back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.44rem 0.85rem;
+      border-radius: 999px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-primary);
+      color: var(--secondary);
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    .ec-brand-meta h1 {
+      margin: 0;
+      font-size: 0.98rem;
+      font-weight: 800;
+      color: #b91c1c;
+    }
+
+    body.dark-theme .ec-brand-meta h1 { color: #fca5a5; }
+
+    .ec-brand-meta span {
+      display: block;
+      font-size: 0.71rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .ec-main {
+      max-width: 1060px;
+      margin: 1.4rem auto 0;
+      padding: 0 4%;
+      box-sizing: border-box;
+    }
+
+    .ec-card {
+      background: var(--card-bg, #ffffff);
+      border: 1px solid var(--border-color);
+      border-radius: 20px;
+      padding: 1.35rem;
+      box-shadow: var(--shadow-sm);
+      min-width: 0;
+    }
+
+    body.dark-theme .ec-card {
+      background: #0f172a;
+      border-color: rgba(148, 163, 184, 0.22);
+    }
+
+    .ec-hero-status {
+      margin-bottom: 1.2rem;
+      border-color: rgba(220, 38, 38, 0.25);
+    }
+
+    .ec-steps-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.75rem;
+      margin-top: 1rem;
+    }
+
+    .ec-step-box {
+      padding: 0.78rem 0.9rem;
+      border-radius: 14px;
+      background: var(--bg-secondary);
+      border: 1.5px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+    }
+
+    .ec-step-box.done {
+      border-color: rgba(22, 163, 74, 0.45);
+      background: rgba(22, 163, 74, 0.08);
+    }
+
+    .ec-step-box.active {
+      border-color: rgba(245, 158, 11, 0.55);
+      background: rgba(245, 158, 11, 0.1);
+    }
+
+    .ec-step-dot {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: var(--border-color);
+      color: var(--text-dark);
+      font-weight: 800;
+      font-size: 0.82rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .ec-step-box.done .ec-step-dot { background: #16a34a; color: #ffffff; }
+    .ec-step-box.active .ec-step-dot { background: #f59e0b; color: #ffffff; }
+
+    .ec-grid {
+      display: grid;
+      grid-template-columns: 0.95fr 1.25fr;
+      gap: 1.2rem;
+      align-items: start;
+    }
+
+    .ec-section-lbl {
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.65px;
+      color: #dc2626;
+      margin-bottom: 0.75rem;
+    }
+
+    .ec-kv-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+      font-size: 0.85rem;
+      margin-bottom: 0.9rem;
+    }
+
+    .ec-kv-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.45rem 0;
+      border-bottom: 1px dashed var(--border-color);
+    }
+
+    .ec-kv-row span:first-child {
+      color: var(--text-muted);
+      font-weight: 600;
+      flex-shrink: 0;
+    }
+
+    .ec-kv-row strong {
+      color: var(--secondary);
+      text-align: right;
+      word-break: break-word;
+    }
+
+    .ec-chat-box {
+      display: flex;
+      flex-direction: column;
+      height: 520px;
+      max-height: 70vh;
+    }
+
+    .ec-chat-thread {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 0.7rem;
+      padding: 0.9rem;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      margin-bottom: 0.85rem;
+    }
+
+    .ec-msg {
+      max-width: 85%;
+      padding: 0.72rem 0.92rem;
+      border-radius: 14px;
+      font-size: 0.86rem;
+      line-height: 1.45;
+      word-break: break-word;
+    }
+
+    .ec-msg.admin {
+      align-self: flex-start;
+      background: #ecfdf5;
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      color: #064e3b;
+      border-bottom-left-radius: 4px;
+    }
+
+    body.dark-theme .ec-msg.admin {
+      background: rgba(16, 185, 129, 0.14);
+      color: #d1fae5;
+      border-color: rgba(52, 211, 153, 0.32);
+    }
+
+    .ec-msg.reporter {
+      align-self: flex-end;
+      background: #eff6ff;
+      border: 1px solid rgba(37, 99, 235, 0.25);
+      color: #1e3a8a;
+      border-bottom-right-radius: 4px;
+    }
+
+    body.dark-theme .ec-msg.reporter {
+      background: rgba(37, 99, 235, 0.18);
+      color: #dbeafe;
+      border-color: rgba(96, 165, 250, 0.3);
+    }
+
+    .ec-msg-meta {
+      font-size: 0.7rem;
+      font-weight: 700;
+      opacity: 0.82;
+      margin-bottom: 3px;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      flex-wrap: wrap;
+    }
+
+    .ec-composer {
+      display: flex;
+      gap: 0.6rem;
+      align-items: flex-end;
+    }
+
+    .ec-composer textarea {
+      flex: 1;
+      min-height: 46px;
+      max-height: 110px;
+      resize: vertical;
+      border-radius: 12px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-secondary);
+      color: var(--text-dark);
+      padding: 0.65rem 0.85rem;
+      font-family: inherit;
+      font-size: 0.88rem;
+      box-sizing: border-box;
+    }
+
+    .ec-status-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.26rem 0.78rem;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+    }
+    .ec-status-reported   { background: rgba(220, 38, 38, 0.12); color: #dc2626; }
+    .ec-status-dispatched { background: rgba(245, 158, 11, 0.14); color: #b45309; }
+    .ec-status-resolved   { background: rgba(22, 163, 74, 0.14); color: #15803d; }
+
+    @media (max-width: 820px) {
+      .ec-grid { grid-template-columns: 1fr; }
+      .ec-steps-grid { grid-template-columns: 1fr; }
+      .ec-chat-box { height: 460px; }
+    }
+
+    @media (max-width: 640px) {
+      .ec-composer textarea { font-size: 16px !important; }
+      .ec-msg { max-width: 92%; }
+    }
+  </style>
+</head>
+<body class="ec-body">
+  <script>
+    if (localStorage.getItem('lcu_findme_theme') === 'dark') {
+      document.body.classList.add('dark-theme');
+    }
+    if (!localStorage.getItem('lcu_findme_token') || !localStorage.getItem('lcu_findme_user')) {
+      window.location.href = 'index.html?login=required';
+    }
+  </script>
+
+  <header class="ec-topbar">
+    <div class="ec-topbar-inner">
+      <div class="ec-topbar-left">
+        <a href="emergency.html" class="ec-back-btn" id="ec-back-link">&#8592; Back</a>
+        <div class="ec-brand-meta">
+          <h1>Emergency Case &amp; Security Response</h1>
+          <span>Lead City University • Live Dispatch &amp; Admin Channel</span>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:0.5rem;">
+        <button type="button" class="btn btn-secondary" id="btn-ec-refresh" style="padding:0.4rem 0.78rem;font-size:0.78rem;">🔄 Refresh</button>
+        <button class="theme-toggle-btn" id="ec-theme-toggle" title="Toggle Dark/Light Mode" aria-label="Toggle Dark/Light Mode">
+          <svg class="sun-icon" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364-6.364l-.707.707M6.343 17.657l-.707.707m0-12.728l.707.707m12.728 12.728l.707-.707M12 8a4 4 0 100 8 4 4 0 000-8z"></path></svg>
+          <svg class="moon-icon" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="ec-main" id="ec-main-content">
+    <div class="ec-card ec-hero-status">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:0.75rem;flex-wrap:wrap;">
+        <div>
+          <span style="font-family:monospace;font-weight:900;font-size:0.95rem;color:#dc2626;" id="ec-dispatch-code">#EMG-LOADING</span>
+          <h2 style="margin:0.2rem 0 0;font-size:1.25rem;color:var(--secondary);" id="ec-incident-title">Loading Emergency Report...</h2>
+        </div>
+        <span class="ec-status-pill ec-status-reported" id="ec-status-badge">REPORTED</span>
+      </div>
+
+      <div class="ec-steps-grid" id="ec-steps-grid">
+        <div class="ec-step-box done" id="ec-step-1">
+          <div class="ec-step-dot">1</div>
+          <div>
+            <strong style="font-size:0.84rem;display:block;color:var(--secondary);">Alert Logged</strong>
+            <span style="font-size:0.73rem;color:var(--text-muted);">Received by SAT &amp; Security</span>
+          </div>
+        </div>
+        <div class="ec-step-box" id="ec-step-2">
+          <div class="ec-step-dot">2</div>
+          <div>
+            <strong style="font-size:0.84rem;display:block;color:var(--secondary);">Security Dispatched</strong>
+            <span style="font-size:0.73rem;color:var(--text-muted);" id="ec-step2-sub">Awaiting patrol response</span>
+          </div>
+        </div>
+        <div class="ec-step-box" id="ec-step-3">
+          <div class="ec-step-dot">3</div>
+          <div>
+            <strong style="font-size:0.84rem;display:block;color:var(--secondary);">Incident Resolved</strong>
+            <span style="font-size:0.73rem;color:var(--text-muted);">Confirmed &amp; closed</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="ec-grid">
+      <section class="ec-card">
+        <div class="ec-section-lbl">Incident Report Details</div>
+        <div class="ec-kv-list">
+          <div class="ec-kv-row"><span>Campus Location</span><strong id="ec-location">—</strong></div>
+          <div class="ec-kv-row"><span>Severity / Priority</span><strong id="ec-level">—</strong></div>
+          <div class="ec-kv-row" id="ec-plate-row" style="display:none;"><span>Vehicle Plate #</span><strong id="ec-plate" style="font-family:monospace;">—</strong></div>
+          <div class="ec-kv-row"><span>Reporter</span><strong id="ec-reporter">—</strong></div>
+          <div class="ec-kv-row"><span>Logged At</span><strong id="ec-created-at">—</strong></div>
+          <div class="ec-kv-row" id="ec-gps-row" style="display:none;"><span>GPS Coordinates</span><strong id="ec-gps-link"></strong></div>
+        </div>
+
+        <div id="ec-desc-box" style="display:none;background:var(--bg-secondary);border:1px solid var(--border-color);border-radius:12px;padding:0.8rem;font-size:0.85rem;line-height:1.5;margin-bottom:0.9rem;"></div>
+        <div id="ec-evidence-box" style="margin-bottom:0.9rem;"></div>
+
+        <button type="button" class="btn btn-secondary" id="btn-ec-delete" style="width:100%;justify-content:center;color:#dc2626;border-color:rgba(220,38,38,0.3);">
+          🗑️ Delete Emergency Report
+        </button>
+      </section>
+
+      <section class="ec-card ec-chat-box">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;margin-bottom:0.65rem;">
+          <div class="ec-section-lbl" style="margin:0;">💬 Admin &amp; Campus Security Response Thread</div>
+          <span style="font-size:0.72rem;color:var(--text-muted);font-weight:700;" id="ec-msg-count">0 messages</span>
+        </div>
+
+        <div class="ec-chat-thread" id="ec-chat-thread">
+          <div style="text-align:center;color:var(--text-muted);font-size:0.85rem;padding:2rem 1rem;">
+            Loading response messages...
+          </div>
+        </div>
+
+        <form class="ec-composer" id="ec-chat-form">
+          <textarea id="ec-chat-input" placeholder="Send a message or update to Campus Security / Admin..." required></textarea>
+          <button type="submit" class="btn btn-primary" id="btn-ec-send" style="min-height:46px;padding:0 1.15rem;white-space:nowrap;">Send</button>
+        </form>
+      </section>
+    </div>
+  </main>
+
+  <div class="toast toast-success" id="toast-notification">
+    <div class="toast-icon">✓</div>
+    <div class="toast-content" id="toast-message">Updated</div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const API_URL = window.location.hostname === '127.0.0.1' ||
+        window.location.hostname === 'localhost' ||
+        window.location.protocol === 'file:'
+        ? 'http://127.0.0.1:5000/api'
+        : 'https://leadcitylostnfound.onrender.com/api';
+
+      const INCIDENT_LABELS = {
+        fight: '👊 Fight / Altercation',
+        car_accident: '🚗 Car / Vehicle Accident',
+        robbery: '🚨 Robbery / Theft',
+        harassment: '⚠️ Harassment / Assault',
+        medical: '🏥 Medical / Fire / Other'
+      };
+
+      const esc = (s) => String(s == null ? '' : s)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+      function showToast(msg, type = 'success') {
+        const t = document.getElementById('toast-notification');
+        const m = document.getElementById('toast-message');
+        if (!t || !m) return;
+        m.textContent = msg;
+        t.className = `toast toast-${type} active`;
+        clearTimeout(window._ecToastTimer);
+        window._ecToastTimer = setTimeout(() => t.classList.remove('active'), 3500);
+      }
+
+      document.getElementById('ec-theme-toggle')?.addEventListener('click', () => {
+        const isDark = document.body.classList.toggle('dark-theme');
+        localStorage.setItem('lcu_findme_theme', isDark ? 'dark' : 'light');
+      });
+
+      const params = new URLSearchParams(window.location.search);
+      const reportId = params.get('id') || '';
+      const from = params.get('from') || '';
+      const token = localStorage.getItem('lcu_findme_token');
+      let user = null;
+      try { user = JSON.parse(localStorage.getItem('lcu_findme_user') || 'null'); } catch {}
+
+      const backLink = document.getElementById('ec-back-link');
+      if (backLink) {
+        if (from === 'admin') backLink.href = 'admin.html';
+        else if (from === 'staff') backLink.href = 'staff.html?view=my-reports';
+        else if (from === 'student') backLink.href = 'dashboard.html?view=my-reports';
+        else backLink.href = user && user.role === 'admin' ? 'admin.html' : (user && user.role === 'staff' ? 'staff.html?view=my-reports' : 'emergency.html');
+      }
+
+      let activeReport = null;
+      let isSending = false;
+
+      function renderThread(report) {
+        const threadEl = document.getElementById('ec-chat-thread');
+        if (!threadEl) return;
+
+        const msgs = Array.isArray(report.messages) ? [...report.messages] : [];
+        if (!msgs.length && report.securityNotes) {
+          msgs.push({
+            senderName: report.respondedBy || 'Campus Security Command',
+            senderRole: 'admin',
+            text: report.securityNotes,
+            createdAt: report.respondedAt || report.createdAt
+          });
+        }
+
+        document.getElementById('ec-msg-count').textContent = `${msgs.length} message${msgs.length === 1 ? '' : 's'}`;
+
+        if (!msgs.length) {
+          threadEl.innerHTML = `
+            <div style="text-align:center;color:var(--text-muted);font-size:0.85rem;padding:2rem 1rem;">
+              <strong>Awaiting Security Response</strong><br>
+              Campus Security &amp; SAT Command can reply directly here. You can also send an update below.
+            </div>
+          `;
+          return;
+        }
+
+        const wasNearBottom = threadEl.scrollHeight - threadEl.scrollTop - threadEl.clientHeight < 60;
+        threadEl.innerHTML = msgs.map((m) => {
+          const isAdminMsg = m.senderRole === 'admin';
+          const roleTag = isAdminMsg ? '🛡️ Campus Security / Admin' : `👤 ${esc(m.senderName || 'Reporter')}`;
+          return `
+            <div class="ec-msg ${isAdminMsg ? 'admin' : 'reporter'}">
+              <div class="ec-msg-meta">
+                <span>${roleTag}</span>
+                <span>•</span>
+                <span>${new Date(m.createdAt).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}</span>
+              </div>
+              <div>${esc(m.text)}</div>
+            </div>
+          `;
+        }).join('');
+
+        if (wasNearBottom || msgs.length <= 3) {
+          threadEl.scrollTop = threadEl.scrollHeight;
+        }
+      }
+
+      function renderReport(r) {
+        activeReport = r;
+        document.getElementById('ec-dispatch-code').textContent = r.dispatchCode || '#EMG';
+        document.getElementById('ec-incident-title').textContent = INCIDENT_LABELS[r.incidentType] || r.incidentType || 'Emergency Alert';
+
+        const status = r.status || 'reported';
+        const pill = document.getElementById('ec-status-badge');
+        if (pill) {
+          pill.textContent = status.toUpperCase();
+          pill.className = `ec-status-pill ec-status-${status}`;
+        }
+
+        const s2 = document.getElementById('ec-step-2');
+        const s3 = document.getElementById('ec-step-3');
+        const s2Sub = document.getElementById('ec-step2-sub');
+        if (s2) s2.className = `ec-step-box ${status === 'dispatched' ? 'active' : (status === 'resolved' ? 'done' : '')}`;
+        if (s3) s3.className = `ec-step-box ${status === 'resolved' ? 'done' : ''}`;
+        if (s2Sub) {
+          s2Sub.textContent = r.respondedBy ? `Responder: ${r.respondedBy}` : (status === 'reported' ? 'Awaiting patrol response' : 'Officer assigned');
+        }
+
+        document.getElementById('ec-location').textContent = r.location || 'Lead City University';
+        document.getElementById('ec-level').textContent = `${String(r.alertLevel || 'high').toUpperCase()}${r.medicalNeeded ? ' • 🚑 Medical Aid' : ''}`;
+        document.getElementById('ec-reporter').textContent = `${r.reporterName || 'LCU Member'} (${String(r.reporterRole || 'student').toUpperCase()})`;
+        document.getElementById('ec-created-at').textContent = new Date(r.createdAt).toLocaleString();
+
+        const plateRow = document.getElementById('ec-plate-row');
+        if (r.incidentType === 'car_accident' && plateRow) {
+          plateRow.style.display = 'flex';
+          document.getElementById('ec-plate').textContent = `${r.vehiclePlateNumber || 'Not captured'}${r.vehicleDescription ? ` (${r.vehicleDescription})` : ''}`;
+        }
+
+        const gpsRow = document.getElementById('ec-gps-row');
+        if (gpsRow && r.coordinates && r.coordinates.lat != null && r.coordinates.lng != null) {
+          gpsRow.style.display = 'flex';
+          document.getElementById('ec-gps-link').innerHTML =
+            `<a href="https://maps.google.com/?q=${r.coordinates.lat},${r.coordinates.lng}" target="_blank" rel="noopener noreferrer" style="color:#dc2626;">Open GPS Pin ↗</a>`;
+        }
+
+        const descBox = document.getElementById('ec-desc-box');
+        if (descBox && r.description) {
+          descBox.style.display = 'block';
+          descBox.textContent = r.description;
+        }
+
+        const evBox = document.getElementById('ec-evidence-box');
+        if (evBox) {
+          if (r.image) {
+            evBox.innerHTML = `<img src="${esc(r.image)}" alt="Emergency evidence" style="width:100%;max-height:240px;object-fit:cover;border-radius:12px;border:1px solid var(--border-color);cursor:pointer;" onclick="window.open(this.src,'_blank')">`;
+          } else if (r.attachment && r.attachment.dataUrl) {
+            evBox.innerHTML = `<a href="${esc(r.attachment.dataUrl)}" download="${esc(r.attachment.fileName || 'evidence')}" class="btn btn-secondary" style="width:100%;justify-content:center;text-decoration:none;">📎 Download Attachment: ${esc(r.attachment.fileName || 'Document')}</a>`;
+          } else {
+            evBox.innerHTML = '';
+          }
+        }
+
+        renderThread(r);
+      }
+
+      async function loadCase() {
+        if (!reportId) {
+          document.getElementById('ec-incident-title').textContent = 'No Emergency Case ID Selected';
+          document.getElementById('ec-chat-thread').innerHTML = '<div style="text-align:center;padding:2rem;color:var(--text-muted);">Select an alert from My Emergency Alerts to view its dispatch thread.</div>';
+          return;
+        }
+        try {
+          const res = await fetch(`${API_URL}/emergencies/${encodeURIComponent(reportId)}`, {
+            headers: { Authorization: `Bearer ${token}` }
+          });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok || !data.report) {
+            throw new Error(data.message || 'Unable to load emergency report.');
+          }
+          renderReport(data.report);
+        } catch (err) {
+          showToast(err.message || 'Could not load emergency case.', 'error');
+        }
+      }
+
+      document.getElementById('btn-ec-refresh')?.addEventListener('click', loadCase);
+
+      document.getElementById('ec-chat-form')?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (isSending || !activeReport) return;
+        const input = document.getElementById('ec-chat-input');
+        const btn = document.getElementById('btn-ec-send');
+        const text = (input?.value || '').trim();
+        if (!text) return;
+
+        isSending = true;
+        if (btn) { btn.disabled = true; btn.textContent = 'Sending...'; }
+
+        try {
+          const res = await fetch(`${API_URL}/emergencies/${encodeURIComponent(activeReport._id)}/messages`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+            body: JSON.stringify({ text })
+          });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok || !data.report) throw new Error(data.message || 'Failed to send message.');
+          input.value = '';
+          renderReport(data.report);
+          showToast('Message sent cleanly.');
+        } catch (err) {
+          showToast(err.message || 'Network error sending message.', 'error');
+        } finally {
+          isSending = false;
+          if (btn) { btn.disabled = false; btn.textContent = 'Send'; }
+        }
+      });
+
+      document.getElementById('btn-ec-delete')?.addEventListener('click', async () => {
+        if (!activeReport) return;
+        if (!confirm(`Delete emergency alert ${activeReport.dispatchCode}? This cannot be undone.`)) return;
+        try {
+          const res = await fetch(`${API_URL}/emergencies/${encodeURIComponent(activeReport._id)}`, {
+            method: 'DELETE',
+            headers: { Authorization: `Bearer ${token}` }
+          });
+          const d = await res.json().catch(() => ({}));
+          if (!res.ok) throw new Error(d.message || 'Failed to delete emergency report.');
+          showToast('Emergency alert deleted.');
+          window.location.href = backLink ? backLink.href : 'emergency.html';
+        } catch (err) {
+          showToast(err.message || 'Error deleting emergency report.', 'error');
+        }
+      });
+
+      loadCase();
+      setInterval(() => {
+        if (!document.hidden && activeReport) loadCase();
+      }, 6000);
+    })();
+  </script>
+</body>
+</html>

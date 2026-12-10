@@ -554,9 +554,12 @@ function showReportSuccessSimulation(savedItem, payload, matchItem) {
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
-  // Submit Handler
+  // Submit Handler (with strict double-submit guard)
+  let isSubmittingReport = false;
   document.getElementById('standalone-report-form')?.addEventListener('submit', async (e) => {
     e.preventDefault();
+    if (isSubmittingReport) return;
+    isSubmittingReport = true;
     const submitBtn = document.getElementById('btn-srp-submit');
     const origText = submitBtn ? submitBtn.textContent : 'Submit Report';
     if (submitBtn) {
@@ -589,11 +592,15 @@ function showReportSuccessSimulation(savedItem, payload, matchItem) {
         }),
         submitLoaderDone
       ]);
-      const data = await res.json();
+      const data = await res.json().catch(() => ({}));
 
-      if (res.ok) {
+      if (res.ok || (res.status === 409 && data.duplicate && data.item)) {
         clearDashboardSnapshots();
-        showToast(`Report logged successfully (${reportPageState.reportType.toUpperCase()})!`);
+        showToast(
+          data.duplicate
+            ? 'Report was already logged moments ago.'
+            : `Report logged successfully (${reportPageState.reportType.toUpperCase()})!`
+        );
         const savedItem = data.item || data;
         showReportSuccessSimulation(savedItem, payload, data.match || null);
       } else {
@@ -604,6 +611,7 @@ function showReportSuccessSimulation(savedItem, payload, matchItem) {
       console.error('Report submit error:', err);
       showToast('Connection error. Please check your network and try again.', 'error');
     } finally {
+      isSubmittingReport = false;
       if (submitBtn) {
         submitBtn.disabled = false;
         submitBtn.textContent = origText;

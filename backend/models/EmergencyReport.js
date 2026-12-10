@@ -102,6 +102,13 @@ const EmergencyReportSchema = new mongoose.Schema({
     type: Date,
     default: null
   },
+  messages: [{
+    senderId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },
+    senderName: { type: String, required: true, trim: true },
+    senderRole: { type: String, enum: ['student', 'staff', 'admin'], required: true },
+    text: { type: String, required: true, trim: true },
+    createdAt: { type: Date, default: Date.now }
+  }],
   createdAt: {
     type: Date,
     default: Date.now

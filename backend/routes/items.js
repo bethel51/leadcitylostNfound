@@ -324,6 +324,26 @@ router.post('/', protect, async (req, res) => {
 
     const { title, type, category, location, date, description, reporterName, reporterContact, image, reporterEmail, reporterMatric } = req.body;
 
+    // Duplicate-submission protection: prevent double-taps creating duplicate item listings within 90s
+    const cleanTitle = String(title || '').trim();
+    const cleanLoc = String(location || '').trim();
+    const recentCutoff = new Date(Date.now() - 90 * 1000);
+    const existingDuplicate = await Item.findOne({
+      reporterUserId: req.user._id,
+      type,
+      category,
+      title: { $regex: new RegExp('^' + escapeRegex(cleanTitle) + '$', 'i') },
+      location: { $regex: new RegExp('^' + escapeRegex(cleanLoc) + '$', 'i') },
+      createdAt: { $gte: recentCutoff }
+    });
+    if (existingDuplicate) {
+      return res.status(409).json({
+        duplicate: true,
+        message: 'This item report was already submitted moments ago.',
+        item: existingDuplicate
+      });
+    }
+
     const newItem = new Item({
       title,
       type,
@@ -556,6 +576,14 @@ router.put('/:id/claims/:claimId/respond', protect, adminOnly, async (req, res) 
       return res.status(404).json({ message: 'Claim not found' });
     }
 
+    // Prevent double-booking / re-processing an already decided claim or already returned item
+    if (claim.resolved || claim.status === 'accepted' || claim.status === 'declined') {
+      return res.status(409).json({ message: `This claim has already been ${claim.status || 'reviewed'}.` });
+    }
+    if (action === 'accept' && item.status === 'returned') {
+      return res.status(409).json({ message: 'This item has already been approved and returned to its verified owner.' });
+    }
+
     const officerName = req.user ? (req.user.name || 'President Uthman (SAT)') : 'SAT Presidency & Gen. Sec.';
     const officerNotes = (notes || '').trim();
     claim.adminNotes = officerNotes;
@@ -579,20 +607,25 @@ router.put('/:id/claims/:claimId/respond', protect, adminOnly, async (req, res) 
         }
       });
 
-      // Automatically create permanent chain-of-custody ledger record (single authoritative source)
+      // Automatically create permanent chain-of-custody ledger record (single authoritative source, no duplicates)
       try {
-        createdLog = await VerificationLog.create({
-          itemId: String(item._id),
-          itemTitle: item.title,
-          claimantName: claim.claimantName || 'Verified Student',
-          claimantId: claim.claimantMatric || 'N/A',
-          claimantEmail: claim.claimantEmail || '',
-          claimantPhone: claim.claimantPhone || '',
-          officerName,
-          station: (station && station.trim()) || 'Security Post A',
-          notes: `Claim verified & accepted.${officerNotes ? ` Officer Note: ${officerNotes}.` : ''} Proof: ${claim.claimDetails || 'In-person verification.'}`,
-          timestamp: new Date()
-        });
+        const existingLog = await VerificationLog.findOne({ itemId: String(item._id) });
+        if (!existingLog) {
+          createdLog = await VerificationLog.create({
+            itemId: String(item._id),
+            itemTitle: item.title,
+            claimantName: claim.claimantName || 'Verified Student',
+            claimantId: claim.claimantMatric || 'N/A',
+            claimantEmail: claim.claimantEmail || '',
+            claimantPhone: claim.claimantPhone || '',
+            officerName,
+            station: (station && station.trim()) || 'Security Post A',
+            notes: `Claim verified & accepted.${officerNotes ? ` Officer Note: ${officerNotes}.` : ''} Proof: ${claim.claimDetails || 'In-person verification.'}`,
+            timestamp: new Date()
+          });
+        } else {
+          createdLog = existingLog;
+        }
       } catch (logErr) {
         console.error('Auto-ledger creation note:', logErr.message);
       }

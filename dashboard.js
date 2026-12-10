@@ -1400,8 +1400,11 @@ function openDetailModal(itemId) {
           </div>
         </form>`;
       document.getElementById('btn-cancel-claim').addEventListener('click', () => openDetailModal(item._id || item.id));
+      let isSubmittingClaim = false;
       document.getElementById('claim-details-form').addEventListener('submit', async e => {
         e.preventDefault();
+        if (isSubmittingClaim) return;
+        isSubmittingClaim = true;
         const submitBtn = document.getElementById('btn-submit-claim-form');
         if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = 'Submitting...'; }
         const claimantName = document.getElementById('claim-claimant-name').value.trim();
@@ -1443,10 +1446,12 @@ function openDetailModal(itemId) {
             if (hideLoader) hideLoader();
             const d = res ? await res.json().catch(() => ({})) : {};
             showToast(d.message || 'Failed to submit claim.', 'error');
+            isSubmittingClaim = false;
             if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = 'Submit Claim Request'; }
           }
         } catch (err) {
           showToast('Connection error. Please try again.', 'error');
+          isSubmittingClaim = false;
           if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = 'Submit Claim Request'; }
         }
       });
