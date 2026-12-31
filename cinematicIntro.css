@@ -209,6 +209,36 @@ html.cinematic-intro-active #lcu-cinematic-loader {
   max-width: 94vw;
 }
 
+.lcu-emblem-stage {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 1.35rem;
+}
+
+.lcu-emblem-ring {
+  position: absolute;
+  width: 138px;
+  height: 138px;
+  border-radius: 50%;
+  border: 1px solid rgba(96, 165, 250, 0.28);
+  border-top-color: rgba(212, 175, 55, 0.72);
+  border-bottom-color: rgba(212, 175, 55, 0.35);
+  pointer-events: none;
+  opacity: 0;
+  transform: scale(1.22) rotate(-35deg);
+  will-change: transform, opacity;
+  animation: lcuEmblemRingLock 3.2s 1.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes lcuEmblemRingLock {
+  0%   { opacity: 0; transform: scale(1.28) rotate(-42deg); }
+  28%  { opacity: 0.68; transform: scale(1.08) rotate(8deg); }
+  74%  { opacity: 0.85; transform: scale(1) rotate(0deg); }
+  100% { opacity: 0.38; transform: scale(1.02) rotate(0deg); }
+}
+
 .lcu-emblem-shell {
   position: relative;
   width: 112px;
@@ -223,7 +253,6 @@ html.cinematic-intro-active #lcu-cinematic-loader {
   align-items: center;
   justify-content: center;
   padding: 9px;
-  margin-bottom: 1.35rem;
   overflow: hidden;
   opacity: 0;
   transform: scale(0.84) translate3d(0, 0, 0);
@@ -311,8 +340,9 @@ html.cinematic-intro-active #lcu-cinematic-loader {
   display: inline-block;
   color: #f8fafc;
   opacity: 0;
+  filter: blur(0px);
   transform: translate3d(0, 12px, 0) scale(0.95);
-  will-change: transform, opacity;
+  will-change: transform, opacity, filter;
   animation: lcuLetterLifecycle 4.35s 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
@@ -325,32 +355,53 @@ html.cinematic-intro-active #lcu-cinematic-loader {
   /* 0% - 14% (~0.35s - 0.95s): Appear together as crisp wordmark */
   0% {
     opacity: 0;
+    filter: blur(0px);
     transform: translate3d(0, 10px, 0) rotate(0deg) scale(0.94);
   }
   14% {
     opacity: 1;
+    filter: blur(0px);
     transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
   }
-  /* 34% (~1.85s): Phase 2 — Controlled individual disassembly */
+  /* 34% (~1.85s): Phase 2 — Controlled individual disassembly with micro camera depth */
   34% {
     opacity: var(--lop, 0.84);
+    filter: blur(var(--lblur, 0.6px));
     transform: translate3d(var(--lx, 0px), var(--ly, 0px), 0) rotate(var(--lrot, 0deg)) scale(var(--lsc, 0.92));
   }
   /* 58% (~2.85s): Phase 3 — Responsive drift during discovery motion */
   58% {
     opacity: 0.92;
+    filter: blur(0.2px);
     transform: translate3d(calc(var(--lx, 0px) * 0.42), calc(var(--ly, 0px) * 0.42), 0) rotate(calc(var(--lrot, 0deg) * 0.35)) scale(0.97);
   }
   /* 88% - 100% (~4.2s - 4.7s): Phase 4 — Exact baseline reconstruction */
   88%, 100% {
     opacity: 1;
+    filter: blur(0px);
     transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
   }
 }
 
+.lcu-tagline-divider {
+  width: 72px;
+  height: 1px;
+  margin-top: 0.8rem;
+  background: linear-gradient(90deg, transparent, rgba(212, 175, 55, 0.72), transparent);
+  transform: scaleX(0);
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: lcuDividerExpand 0.75s 4.05s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes lcuDividerExpand {
+  0%   { opacity: 0; transform: scaleX(0); }
+  100% { opacity: 1; transform: scaleX(1); }
+}
+
 /* Phase 5 Tagline (Reuses existing project tagline strictly) */
 .lcu-cinematic-tagline {
-  margin-top: 0.85rem;
+  margin-top: 0.58rem;
   font-family: 'Plus Jakarta Sans', sans-serif;
   font-size: clamp(0.7rem, 1.8vw, 0.86rem);
   font-weight: 700;
@@ -428,11 +479,17 @@ html.cinematic-intro-active #lcu-cinematic-loader {
 
 /* Tablet & Mobile Responsive Scaling */
 @media (max-width: 768px) {
+  .lcu-emblem-stage {
+    margin-bottom: 1.05rem;
+  }
+  .lcu-emblem-ring {
+    width: 114px;
+    height: 114px;
+  }
   .lcu-emblem-shell {
     width: 92px;
     height: 92px;
     padding: 8px;
-    margin-bottom: 1.05rem;
   }
   .lcu-cinematic-tagline {
     letter-spacing: 0.18em;
@@ -440,6 +497,10 @@ html.cinematic-intro-active #lcu-cinematic-loader {
 }
 
 @media (max-width: 420px) {
+  .lcu-emblem-ring {
+    width: 100px;
+    height: 100px;
+  }
   .lcu-emblem-shell {
     width: 80px;
     height: 80px;
@@ -457,10 +518,12 @@ html.cinematic-intro-active #lcu-cinematic-loader {
   .lcu-discovery-path,
   .lcu-node-pin,
   .lcu-particle,
+  .lcu-emblem-ring,
   .lcu-emblem-shell,
   .lcu-emblem-shell::after,
   .lcu-wordmark-sheen::after,
   .lcu-letter,
+  .lcu-tagline-divider,
   .lcu-cinematic-tagline,
   .lcu-cinematic-bar-fill {
     animation: none !important;
@@ -468,8 +531,14 @@ html.cinematic-intro-active #lcu-cinematic-loader {
   .lcu-cinematic-ambient,
   .lcu-emblem-shell,
   .lcu-letter,
+  .lcu-tagline-divider,
   .lcu-cinematic-tagline {
     opacity: 1 !important;
+    filter: none !important;
+    transform: none !important;
+  }
+  .lcu-emblem-ring {
+    opacity: 0.35 !important;
     transform: none !important;
   }
   .lcu-horizon-beam,

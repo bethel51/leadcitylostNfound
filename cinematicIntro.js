@@ -14,15 +14,15 @@
 
   // Individual letter vectors (scatter direction, subtle rotation, micro-scale depth, timing offset)
   const LETTER_CONFIG = [
-    { ch: 'L', cls: '',          lx: '-84px',  ly: '-42px', rot: '-16deg', sc: '0.86', op: '0.78', delay: '0.32s' },
-    { ch: 'c', cls: '',          lx: '-46px',  ly: '38px',  rot: '11deg',  sc: '0.94', op: '0.86', delay: '0.36s' },
-    { ch: 'u', cls: '',          lx: '-18px',  ly: '-54px', rot: '-9deg',  sc: '0.88', op: '0.80', delay: '0.40s' },
-    { ch: 'F', cls: 'is-findme', lx: '12px',   ly: '44px',  rot: '13deg',  sc: '1.05', op: '0.90', delay: '0.34s' },
-    { ch: 'i', cls: 'is-findme', lx: '30px',   ly: '-48px', rot: '-12deg', sc: '0.84', op: '0.76', delay: '0.42s' },
-    { ch: 'n', cls: 'is-findme', lx: '48px',   ly: '34px',  rot: '8deg',   sc: '0.95', op: '0.86', delay: '0.38s' },
-    { ch: 'd', cls: 'is-findme', lx: '64px',   ly: '-36px', rot: '-11deg', sc: '0.90', op: '0.82', delay: '0.44s' },
-    { ch: 'm', cls: 'is-findme', lx: '82px',   ly: '40px',  rot: '10deg',  sc: '0.96', op: '0.88', delay: '0.35s' },
-    { ch: 'e', cls: 'is-findme', lx: '102px',  ly: '-28px', rot: '15deg',  sc: '0.87', op: '0.79', delay: '0.41s' }
+    { ch: 'L', cls: '',          lx: '-84px',  ly: '-42px', rot: '-16deg', sc: '0.86', op: '0.78', blur: '1.1px', delay: '0.32s' },
+    { ch: 'c', cls: '',          lx: '-46px',  ly: '38px',  rot: '11deg',  sc: '0.94', op: '0.86', blur: '0.5px', delay: '0.36s' },
+    { ch: 'u', cls: '',          lx: '-18px',  ly: '-54px', rot: '-9deg',  sc: '0.88', op: '0.80', blur: '0.9px', delay: '0.40s' },
+    { ch: 'F', cls: 'is-findme', lx: '12px',   ly: '44px',  rot: '13deg',  sc: '1.05', op: '0.90', blur: '0.2px', delay: '0.34s' },
+    { ch: 'i', cls: 'is-findme', lx: '30px',   ly: '-48px', rot: '-12deg', sc: '0.84', op: '0.76', blur: '1.2px', delay: '0.42s' },
+    { ch: 'n', cls: 'is-findme', lx: '48px',   ly: '34px',  rot: '8deg',   sc: '0.95', op: '0.86', blur: '0.4px', delay: '0.38s' },
+    { ch: 'd', cls: 'is-findme', lx: '64px',   ly: '-36px', rot: '-11deg', sc: '0.90', op: '0.82', blur: '0.8px', delay: '0.44s' },
+    { ch: 'm', cls: 'is-findme', lx: '82px',   ly: '40px',  rot: '10deg',  sc: '0.96', op: '0.88', blur: '0.3px', delay: '0.35s' },
+    { ch: 'e', cls: 'is-findme', lx: '102px',  ly: '-28px', rot: '15deg',  sc: '0.87', op: '0.79', blur: '1.0px', delay: '0.41s' }
   ];
 
   // Lightweight particle trajectories moving around the letters & converging cleanly
@@ -106,6 +106,7 @@
         `--lrot:${l.rot}`,
         `--lsc:${l.sc}`,
         `--lop:${l.op}`,
+        `--lblur:${l.blur}`,
         `animation-delay:${l.delay}`
       ].join(';');
       return `<span class="lcu-letter ${l.cls}" style="${style}">${l.ch}</span>`;
@@ -159,13 +160,17 @@
       <div class="lcu-particles-layer" aria-hidden="true">${particlesHtml}</div>
 
       <div class="lcu-cinematic-stage">
-        <div class="lcu-emblem-shell">
-          <img src="logo.png?v=3" alt="Lead City University Official Crest">
+        <div class="lcu-emblem-stage">
+          <div class="lcu-emblem-ring" aria-hidden="true"></div>
+          <div class="lcu-emblem-shell">
+            <img src="logo.png?v=3" alt="Lead City University Official Crest">
+          </div>
         </div>
         <div class="lcu-wordmark-wrap">
           <div class="lcu-wordmark" aria-label="LcuFindme">${lettersHtml}</div>
           <div class="lcu-wordmark-sheen" aria-hidden="true"></div>
         </div>
+        <div class="lcu-tagline-divider" aria-hidden="true"></div>
         <div class="lcu-cinematic-tagline">Lost Today, Found Together</div>
       </div>
 
