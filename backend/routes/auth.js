@@ -22,30 +22,44 @@ const generateOTP = () => {
 // @access  Public
 router.post('/register', async (req, res) => {
   try {
-    const { name, matricNumber, email, phoneNumber, faculty, department, level, password, role } = req.body;
+    const { name, matricNumber, email, phoneNumber, faculty, department, level, password, role } = req.body || {};
 
+    const cleanName = String(name || '').trim();
     const trimmedMatric = matricNumber ? matricNumber.trim().toLowerCase() : '';
     const trimmedEmail = email ? email.trim().toLowerCase() : '';
     const trimmedDept = department ? department.trim() : '';
     const trimmedFaculty = faculty ? faculty.trim() : '';
-    const isNonStudent = role === 'admin' || role === 'staff';
+    // Public registration only allows 'student' or 'staff' (never self-escalate to 'admin')
+    if (role === 'admin') {
+      return res.status(403).json({ message: 'Admin accounts cannot be created via public registration.' });
+    }
+    const safeRole = role === 'staff' ? 'staff' : 'student';
+    const isStaff = safeRole === 'staff';
     const verificationOTP = generateOTP();
+
+    if (!cleanName) {
+      return res.status(400).json({ message: 'Full name is required.' });
+    }
+    if (!password || typeof password !== 'string' || password.length < 6) {
+      return res.status(400).json({ message: 'Password must be at least 6 characters long.' });
+    }
 
     // Email is required for all account types (used for OTP verification)
     if (!trimmedEmail) {
       return res.status(400).json({ message: 'Email is required for account verification.' });
     }
 
-    if (role === 'staff' && !trimmedDept) {
+    if (safeRole === 'staff' && !trimmedDept) {
       return res.status(400).json({ message: 'Please enter the department or unit you belong to / oversee.' });
     }
+    if (safeRole === 'student' && !trimmedMatric) {
+      return res.status(400).json({ message: 'Matriculation number is required for student accounts.' });
+    }
 
-    // Validate email format if provided
-    if (trimmedEmail) {
-      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-      if (!emailRegex.test(trimmedEmail)) {
-        return res.status(400).json({ message: 'Please provide a valid email address (e.g. name@domain.com).' });
-      }
+    // Validate email format
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(trimmedEmail)) {
+      return res.status(400).json({ message: 'Please provide a valid email address (e.g. name@domain.com).' });
     }
 
     // Check if user exists by email or matric number
@@ -58,21 +72,24 @@ router.post('/register', async (req, res) => {
       if (userExists) {
         // If the existing user is NOT verified, allow overwriting their account details (self-healing for typos/network failures)
         if (!userExists.isVerified) {
-          userExists.name = name ? name.trim() : '';
-          userExists.matricNumber = isNonStudent ? (trimmedMatric || trimmedEmail || `${role}-${Date.now()}`) : trimmedMatric;
+          userExists.name = cleanName;
+          userExists.matricNumber = isStaff ? (trimmedMatric || trimmedEmail || `${safeRole}-${Date.now()}`) : trimmedMatric;
           userExists.email = trimmedEmail || undefined;
           userExists.phoneNumber = phoneNumber ? phoneNumber.trim() : undefined;
-          userExists.faculty = isNonStudent ? (trimmedFaculty || 'Staff & Faculty') : faculty;
-          userExists.department = isNonStudent ? (trimmedDept || 'General Staff') : department;
-          userExists.level = isNonStudent ? 'Staff' : level;
+          userExists.faculty = isStaff ? (trimmedFaculty || 'Staff & Faculty') : faculty;
+          userExists.department = isStaff ? (trimmedDept || 'General Staff') : department;
+          userExists.level = isStaff ? 'Staff' : level;
           userExists.password = password; // Pre-save hook will hash it
-          userExists.role = role || 'student';
-          userExists.isActivated = isNonStudent;
-          userExists.activationPaid = isNonStudent;
-          userExists.activationAmount = isNonStudent ? 0 : 3000;
-          if (isNonStudent) {
+          userExists.role = safeRole;
+          userExists.isActivated = isStaff;
+          userExists.activationPaid = isStaff;
+          userExists.activationAmount = isStaff ? 0 : 3000;
+          if (isStaff) {
             userExists.activationPaymentRef = 'STAFF-FREE-ACCESS';
             userExists.activatedAt = new Date();
+          } else {
+            userExists.activationPaymentRef = undefined;
+            userExists.activatedAt = undefined;
           }
           userExists.emailVerificationOTP = verificationOTP;
           await userExists.save();
@@ -93,21 +110,21 @@ router.post('/register', async (req, res) => {
       }
     }
     const user = await User.create({
-      name: name ? name.trim() : '',
-      matricNumber: isNonStudent ? (trimmedMatric || trimmedEmail || `${role}-${Date.now()}`) : trimmedMatric,
+      name: cleanName,
+      matricNumber: isStaff ? (trimmedMatric || trimmedEmail || `${safeRole}-${Date.now()}`) : trimmedMatric,
       email: trimmedEmail || undefined,
       phoneNumber: phoneNumber ? phoneNumber.trim() : undefined,
-      faculty: isNonStudent ? (trimmedFaculty || 'Staff & Faculty') : faculty,
-      department: isNonStudent ? (trimmedDept || 'General Staff') : department,
-      level: isNonStudent ? 'Staff' : level,
+      faculty: isStaff ? (trimmedFaculty || 'Staff & Faculty') : faculty,
+      department: isStaff ? (trimmedDept || 'General Staff') : department,
+      level: isStaff ? 'Staff' : level,
       password,
-      role: role || 'student',
+      role: safeRole,
       isVerified: false,
-      isActivated: isNonStudent,
-      activationPaid: isNonStudent,
-      activationAmount: isNonStudent ? 0 : 3000,
-      activationPaymentRef: isNonStudent ? 'STAFF-FREE-ACCESS' : undefined,
-      activatedAt: isNonStudent ? new Date() : undefined,
+      isActivated: isStaff,
+      activationPaid: isStaff,
+      activationAmount: isStaff ? 0 : 3000,
+      activationPaymentRef: isStaff ? 'STAFF-FREE-ACCESS' : undefined,
+      activatedAt: isStaff ? new Date() : undefined,
       emailVerificationOTP: verificationOTP
     });
 
@@ -170,14 +187,25 @@ router.post('/resend-otp', async (req, res) => {
 // @access  Public
 router.post('/verify-otp', async (req, res) => {
   try {
-    const { email, otp } = req.body;
-    const user = await User.findOne({ email: email.toLowerCase() });
+    const { email, otp } = req.body || {};
+    const cleanEmail = typeof email === 'string' ? email.trim().toLowerCase() : '';
+    const cleanOtp = typeof otp === 'string' ? otp.trim() : '';
+
+    if (!cleanEmail || !cleanOtp) {
+      return res.status(400).json({ message: 'Email and verification code are required.' });
+    }
+
+    const user = await User.findOne({ email: cleanEmail });
 
     if (!user) {
       return res.status(404).json({ message: 'User not found' });
     }
 
-    if (user.emailVerificationOTP !== otp) {
+    if (user.isVerified) {
+      return res.status(400).json({ message: 'Account is already verified. Please log in.' });
+    }
+
+    if (!user.emailVerificationOTP || user.emailVerificationOTP !== cleanOtp) {
       return res.status(400).json({ message: 'Invalid verification code' });
     }
 
@@ -230,8 +258,12 @@ router.post('/verify-otp', async (req, res) => {
 // @access  Public
 router.post('/login', async (req, res) => {
   try {
-    const { identifier, password } = req.body;
-    const trimmedIdentifier = identifier ? identifier.trim().toLowerCase() : '';
+    const { identifier, password } = req.body || {};
+    const trimmedIdentifier = typeof identifier === 'string' ? identifier.trim().toLowerCase() : '';
+
+    if (!trimmedIdentifier || typeof password !== 'string' || !password) {
+      return res.status(400).json({ message: 'Please enter your matric/email and password.' });
+    }
 
     // Find user by matricNumber or email
     const user = await User.findOne({
@@ -290,8 +322,12 @@ router.post('/login', async (req, res) => {
 // @access  Public
 router.post('/forgot-password', async (req, res) => {
   try {
-    const { email } = req.body;
-    const user = await User.findOne({ email: email.toLowerCase() });
+    const { email } = req.body || {};
+    const cleanEmail = typeof email === 'string' ? email.trim().toLowerCase() : '';
+    if (!cleanEmail) {
+      return res.status(400).json({ message: 'Please provide your registered email address.' });
+    }
+    const user = await User.findOne({ email: cleanEmail });
 
     if (!user) {
       return res.status(404).json({ message: 'No account registered with this email address.' });
@@ -320,10 +356,20 @@ router.post('/forgot-password', async (req, res) => {
 // @access  Public
 router.post('/reset-password', async (req, res) => {
   try {
-    const { email, otp, newPassword } = req.body;
+    const { email, otp, newPassword } = req.body || {};
+    const cleanEmail = typeof email === 'string' ? email.trim().toLowerCase() : '';
+    const cleanOtp = typeof otp === 'string' ? otp.trim() : '';
+
+    if (!cleanEmail || !cleanOtp) {
+      return res.status(400).json({ message: 'Email and reset verification code are required.' });
+    }
+    if (!newPassword || typeof newPassword !== 'string' || newPassword.length < 6) {
+      return res.status(400).json({ message: 'New password must be at least 6 characters long.' });
+    }
+
     const user = await User.findOne({
-      email: email.toLowerCase(),
-      resetPasswordOTP: otp,
+      email: cleanEmail,
+      resetPasswordOTP: cleanOtp,
       resetPasswordOTPExpires: { $gt: Date.now() }
     });
 
@@ -517,11 +563,17 @@ router.post('/confirm-interswitch-activation', protect, async (req, res) => {
       });
     }
 
-    // Interswitch Webpay responseCode: "00" or "90000" indicates Approved / Success
-    const isApproved = !responseCode || responseCode === '00' || responseCode === '90000' || responseCode === '0';
+    // Interswitch Webpay responseCode: explicit approved status + matching initiated txnRef
+    const cleanCode = String(responseCode || '').trim();
+    const isApproved = cleanCode === '00' || cleanCode === '90000' || cleanCode === '0';
     if (!isApproved) {
       return res.status(400).json({
         message: 'Interswitch transaction could not be verified as approved. Please retry payment or contact campus support.'
+      });
+    }
+    if (!user.activationPaymentRef || String(txnRef).trim() !== String(user.activationPaymentRef).trim()) {
+      return res.status(400).json({
+        message: 'Transaction reference does not match your active payment session. Please retry activation checkout.'
       });
     }
 

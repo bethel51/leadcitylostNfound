@@ -1,5 +1,6 @@
 const express = require('express');
 const router = express.Router();
+const mongoose = require('mongoose');
 const Item = require('../models/Item');
 const User = require('../models/User');
 const VerificationLog = require('../models/VerificationLog');
@@ -196,6 +197,9 @@ router.get('/users', protect, adminOnly, async (req, res) => {
 // @access  Protected (Admin only)
 router.put('/users/:id/activation', protect, adminOnly, async (req, res) => {
   try {
+    if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+      return res.status(404).json({ message: 'User not found' });
+    }
     const { isActivated, reason } = req.body;
     const user = await User.findById(req.params.id);
 
@@ -238,6 +242,9 @@ router.put('/users/:id/activation', protect, adminOnly, async (req, res) => {
 // @access  Protected (Admin only)
 router.put('/users/:id/verify', protect, adminOnly, async (req, res) => {
   try {
+    if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+      return res.status(404).json({ message: 'User not found' });
+    }
     const user = await User.findById(req.params.id);
     if (!user) return res.status(404).json({ message: 'User not found' });
 
@@ -259,6 +266,9 @@ router.put('/users/:id/verify', protect, adminOnly, async (req, res) => {
 // @access  Protected (Admin only)
 router.put('/users/:id/role', protect, adminOnly, async (req, res) => {
   try {
+    if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+      return res.status(404).json({ message: 'User not found' });
+    }
     const { role } = req.body;
     if (!['student', 'staff', 'admin'].includes(role)) {
       return res.status(400).json({ message: 'Invalid role specified' });
@@ -266,6 +276,10 @@ router.put('/users/:id/role', protect, adminOnly, async (req, res) => {
 
     const user = await User.findById(req.params.id);
     if (!user) return res.status(404).json({ message: 'User not found' });
+
+    if (user._id.toString() === req.user._id.toString() && role !== 'admin') {
+      return res.status(400).json({ message: 'Cannot remove admin privileges from your own active account.' });
+    }
 
     user.role = role;
     if (['staff', 'admin'].includes(role)) {
@@ -292,6 +306,9 @@ router.put('/users/:id/role', protect, adminOnly, async (req, res) => {
 // @access  Protected (Admin only)
 router.delete('/users/:id', protect, adminOnly, async (req, res) => {
   try {
+    if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+      return res.status(404).json({ message: 'User not found' });
+    }
     const user = await User.findById(req.params.id);
     if (!user) return res.status(404).json({ message: 'User not found' });
 
@@ -397,11 +414,19 @@ router.post('/verifications', protect, adminOnly, async (req, res) => {
       return res.status(400).json({ message: 'Item ID, Title, Claimant Name, and ID are required.' });
     }
 
+    const existingLog = await VerificationLog.findOne({ itemId: String(itemId).trim() });
+    if (existingLog) {
+      return res.status(409).json({
+        message: 'A custody handover verification log already exists for this item.',
+        log: existingLog
+      });
+    }
+
     const logEntry = await VerificationLog.create({
-      itemId,
-      itemTitle,
-      claimantName,
-      claimantId,
+      itemId: String(itemId).trim(),
+      itemTitle: String(itemTitle).trim(),
+      claimantName: String(claimantName).trim(),
+      claimantId: String(claimantId).trim(),
       claimantEmail: claimantEmail || '',
       claimantPhone: claimantPhone || '',
       officerName: officerName || req.user.name || 'President Uthman (SAT)',
@@ -409,6 +434,13 @@ router.post('/verifications', protect, adminOnly, async (req, res) => {
       notes: notes || '',
       timestamp: new Date()
     });
+
+    if (mongoose.Types.ObjectId.isValid(String(itemId).trim())) {
+      await Item.updateOne(
+        { _id: String(itemId).trim(), status: { $ne: 'returned' } },
+        { $set: { status: 'returned' } }
+      );
+    }
 
     res.status(201).json({ success: true, message: 'Handover logged successfully', log: logEntry });
   } catch (error) {
@@ -473,6 +505,9 @@ router.post('/alerts', protect, adminOnly, async (req, res) => {
 // @access  Protected (Admin only)
 router.delete('/alerts/:id', protect, adminOnly, async (req, res) => {
   try {
+    if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+      return res.status(404).json({ message: 'Alert not found' });
+    }
     await Alert.findByIdAndDelete(req.params.id);
     res.json({ success: true, message: 'Alert removed' });
   } catch (error) {

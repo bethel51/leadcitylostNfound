@@ -1,5 +1,6 @@
 const express = require('express');
 const router = express.Router();
+const mongoose = require('mongoose');
 const Inquiry = require('../models/Inquiry');
 const { protect, adminOnly } = require('../middleware/auth');
 const jwt = require('jsonwebtoken');
@@ -80,7 +81,11 @@ router.get('/my', optionalAuth, async (req, res) => {
   try {
     let query = {};
     if (req.user) {
-      query = { $or: [{ userId: req.user._id }, { email: req.user.email.toLowerCase() }] };
+      const orClause = [{ userId: req.user._id }];
+      if (req.user.email) {
+        orClause.push({ email: req.user.email.toLowerCase() });
+      }
+      query = { $or: orClause };
     } else if (req.query.email) {
       query = { email: req.query.email.trim().toLowerCase() };
     } else {
@@ -120,6 +125,10 @@ router.put('/admin/:id/reply', protect, adminOnly, async (req, res) => {
     const { reply } = req.body;
     if (!reply || !reply.trim()) {
       return res.status(400).json({ success: false, message: 'Reply message cannot be empty.' });
+    }
+
+    if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+      return res.status(404).json({ success: false, message: 'Inquiry not found.' });
     }
 
     const inquiry = await Inquiry.findById(req.params.id);

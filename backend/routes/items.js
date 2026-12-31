@@ -1,5 +1,6 @@
 const express = require('express');
 const router = express.Router();
+const mongoose = require('mongoose');
 const jwt = require('jsonwebtoken');
 const Item = require('../models/Item');
 const User = require('../models/User');
@@ -253,6 +254,9 @@ router.get('/notifications', protect, async (req, res) => {
 // @access  Public / Optional Auth
 router.get('/:id', optionalAuth, async (req, res) => {
   try {
+    if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+      return res.status(404).json({ message: 'Item not found' });
+    }
     const item = await Item.findById(req.params.id).lean();
     if (!item) {
       return res.status(404).json({ message: 'Item not found' });
@@ -322,16 +326,22 @@ router.post('/', protect, async (req, res) => {
       });
     }
 
-    const { title, type, category, location, date, description, reporterName, reporterContact, image, reporterEmail, reporterMatric } = req.body;
+    const { title, type, category, location, date, description, reporterName, reporterContact, image, reporterEmail, reporterMatric } = req.body || {};
 
-    // Duplicate-submission protection: prevent double-taps creating duplicate item listings within 90s
     const cleanTitle = String(title || '').trim();
     const cleanLoc = String(location || '').trim();
+    const cleanDesc = String(description || '').trim();
+    const cleanCat = String(category || '').trim();
+    if (!cleanTitle || !['lost', 'found'].includes(type) || !cleanCat || !cleanLoc || !cleanDesc) {
+      return res.status(400).json({ message: 'Title, report type (lost/found), category, location, and description are required.' });
+    }
+
+    // Duplicate-submission protection: prevent double-taps creating duplicate item listings within 90s
     const recentCutoff = new Date(Date.now() - 90 * 1000);
     const existingDuplicate = await Item.findOne({
       reporterUserId: req.user._id,
       type,
-      category,
+      category: cleanCat,
       title: { $regex: new RegExp('^' + escapeRegex(cleanTitle) + '$', 'i') },
       location: { $regex: new RegExp('^' + escapeRegex(cleanLoc) + '$', 'i') },
       createdAt: { $gte: recentCutoff }
@@ -345,15 +355,15 @@ router.post('/', protect, async (req, res) => {
     }
 
     const newItem = new Item({
-      title,
+      title: cleanTitle,
       type,
-      category,
-      location,
-      date,
-      description,
+      category: cleanCat,
+      location: cleanLoc,
+      date: date || new Date(),
+      description: cleanDesc,
       reporterUserId: req.user ? req.user._id : null,
       reporterName: req.user ? (req.user.name || reporterName) : reporterName,
-      reporterContact: (req.user && req.user.phoneNumber) ? req.user.phoneNumber : reporterContact,
+      reporterContact: (req.user && req.user.phoneNumber) ? req.user.phoneNumber : (reporterContact || req.user.email || 'Campus Member'),
       image,
       reporterEmail: (req.user && req.user.email) ? req.user.email : (reporterEmail || ''),
       reporterMatric: (req.user && req.user.matricNumber) ? req.user.matricNumber : (reporterMatric || ''),
@@ -363,7 +373,7 @@ router.post('/', protect, async (req, res) => {
     });
 
     // Fuzzy token match check
-    const newTokens = title.toLowerCase()
+    const newTokens = cleanTitle.toLowerCase()
       .replace(/[^\w\s]/g, '')
       .split(/\s+/)
       .filter(token => token.length >= 3);
@@ -410,11 +420,14 @@ router.post('/:id/claim', protect, async (req, res) => {
       });
     }
 
-    const { claimantName, claimantMatric, claimDetails } = req.body;
+    const { claimantName, claimantMatric, claimDetails } = req.body || {};
     if (!claimDetails || !claimDetails.trim()) {
       return res.status(400).json({ message: 'Please provide proof or details of ownership for this item.' });
     }
 
+    if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+      return res.status(404).json({ message: 'Item not found' });
+    }
     const item = await Item.findById(req.params.id);
 
     if (!item) {
@@ -492,10 +505,17 @@ router.post('/:id/claim', protect, async (req, res) => {
 // @access  Protected (Admin only)
 router.put('/:id/resolve', protect, adminOnly, async (req, res) => {
   try {
+    if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+      return res.status(404).json({ message: 'Item not found' });
+    }
     const item = await Item.findById(req.params.id);
 
     if (!item) {
       return res.status(404).json({ message: 'Item not found' });
+    }
+
+    if (item.status === 'returned') {
+      return res.status(409).json({ message: 'This item has already been marked as resolved and returned.' });
     }
 
     const { claimantName, claimantId, claimantEmail, claimantPhone, station, notes } = req.body || {};
@@ -566,6 +586,9 @@ router.put('/:id/claims/:claimId/respond', protect, adminOnly, async (req, res) 
       return res.status(400).json({ message: 'Invalid action. Must be accept or decline.' });
     }
 
+    if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+      return res.status(404).json({ message: 'Item not found' });
+    }
     const item = await Item.findById(req.params.id);
     if (!item) {
       return res.status(404).json({ message: 'Item not found' });
@@ -662,6 +685,9 @@ router.put('/:id/claims/:claimId/respond', protect, adminOnly, async (req, res) 
 // @access  Protected (Admin OR the original reporter)
 router.delete('/:id', protect, async (req, res) => {
   try {
+    if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+      return res.status(404).json({ message: 'Item not found' });
+    }
     const item = await Item.findById(req.params.id);
 
     if (!item) {

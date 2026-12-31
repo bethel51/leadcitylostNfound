@@ -1,5 +1,6 @@
 const express = require('express');
 const router = express.Router();
+const mongoose = require('mongoose');
 const ChatMessage = require('../models/ChatMessage');
 const User = require('../models/User');
 const Item = require('../models/Item');
@@ -146,6 +147,9 @@ router.get('/conversations', protect, async (req, res) => {
 // @access  Protected
 router.get('/resolve-item-poster/:itemId', protect, async (req, res) => {
   try {
+    if (!mongoose.Types.ObjectId.isValid(req.params.itemId)) {
+      return res.status(404).json({ message: 'Item listing not found.' });
+    }
     const item = await Item.findById(req.params.itemId).lean();
     if (!item) {
       return res.status(404).json({ message: 'Item listing not found.' });
@@ -195,6 +199,9 @@ router.get('/resolve-item-poster/:itemId', protect, async (req, res) => {
 // @access  Protected
 router.get('/thread/:partnerId', protect, async (req, res) => {
   try {
+    if (!mongoose.Types.ObjectId.isValid(req.params.partnerId)) {
+      return res.status(404).json({ message: 'Chat user not found.' });
+    }
     const partner = await User.findById(req.params.partnerId)
       .select('name role department faculty matricNumber email isActivated')
       .lean();
@@ -241,8 +248,8 @@ router.post('/messages', protect, async (req, res) => {
     const { recipientId, text, itemId, itemTitle, itemType } = req.body;
     const cleanText = String(text || '').trim();
 
-    if (!recipientId) {
-      return res.status(400).json({ message: 'Recipient is required.' });
+    if (!recipientId || !mongoose.Types.ObjectId.isValid(recipientId)) {
+      return res.status(400).json({ message: 'A valid recipient user is required.' });
     }
     if (!cleanText) {
       return res.status(400).json({ message: 'Message cannot be empty.' });
@@ -260,10 +267,10 @@ router.post('/messages', protect, async (req, res) => {
       senderId: req.user._id,
       recipientId: recipient._id,
       conversationKey: makeConversationKey(req.user._id, recipient._id),
-      itemId: itemId || null,
+      itemId: (itemId && mongoose.Types.ObjectId.isValid(itemId)) ? itemId : null,
       itemTitle: itemTitle ? String(itemTitle).slice(0, 120) : '',
       itemType: itemType ? String(itemType).slice(0, 20) : '',
-      text: cleanText
+      text: cleanText.slice(0, 2000)
     });
 
     res.status(201).json({

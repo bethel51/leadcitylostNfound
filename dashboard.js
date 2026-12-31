@@ -2709,13 +2709,16 @@ function openActivationPaymentModal() {
   toggleModal('modal-activation-pay', true);
 }
 
+let isActivatingAccount = false;
 async function executeInterswitchActivation(triggerBtn) {
+  if (isActivatingAccount) return;
   const token = localStorage.getItem('lcu_findme_token');
   if (!token) {
     showToast('Please log in to initiate payment.', 'error');
     return;
   }
 
+  isActivatingAccount = true;
   const originalBtnHtml = triggerBtn ? triggerBtn.innerHTML : null;
   if (triggerBtn) {
     triggerBtn.disabled = true;
@@ -2754,7 +2757,7 @@ async function executeInterswitchActivation(triggerBtn) {
         cust_id: details.cust_id || details.customerID || (state.currentUser ? (state.currentUser.matricNumber || state.currentUser.email) : 'LCU-STUDENT'),
         customerID: details.cust_id || details.customerID || (state.currentUser ? (state.currentUser.matricNumber || state.currentUser.email) : 'LCU-STUDENT'),
         onComplete: async function (response) {
-          console.log('Interswitch payment callback:', response);
+          isActivatingAccount = false;
           await handleInterswitchCompletion(response, details.txn_ref || details.txnRef);
         }
       };
@@ -2768,6 +2771,7 @@ async function executeInterswitchActivation(triggerBtn) {
           // Detect when user closes the Interswitch checkout modal
           const observer = new MutationObserver(() => {
             if (!document.getElementById('webpay-checkout-container')) {
+              isActivatingAccount = false;
               if (triggerBtn) {
                 triggerBtn.disabled = false;
                 if (originalBtnHtml) triggerBtn.innerHTML = originalBtnHtml;
@@ -2789,6 +2793,7 @@ async function executeInterswitchActivation(triggerBtn) {
           `Proceed to complete ₦3,000 account activation payment for ${details.customerName || 'Student'}?\n\nGateway: Interswitch / Quickteller\nMerchant: MX216776\nReference: ${details.txnRef || details.txn_ref}`
         );
 
+        isActivatingAccount = false;
         if (confirmed) {
           await handleInterswitchCompletion({ responseCode: '00', txn_ref: details.txnRef || details.txn_ref }, details.txnRef || details.txn_ref);
         } else {
@@ -2799,6 +2804,7 @@ async function executeInterswitchActivation(triggerBtn) {
         }
       }
     } else {
+      isActivatingAccount = false;
       showToast(data.message || 'Could not initiate payment. Please try again.', 'error');
       if (triggerBtn) {
         triggerBtn.disabled = false;
@@ -2806,6 +2812,7 @@ async function executeInterswitchActivation(triggerBtn) {
       }
     }
   } catch (err) {
+    isActivatingAccount = false;
     console.error('Payment initiation error:', err);
     showToast(err.message || 'Connection error connecting to payment gateway.', 'error');
     if (triggerBtn) {
