@@ -36,42 +36,67 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="LCU FindMe">
-  <!-- Instant Auto-Redirect Guard: Registered users are sent directly to their Dashboard -->
+  <!-- Zero-Flash Pre-Paint Guard: Redirect signed-in users & lock initial dark stage before any stylesheet or font loads -->
   <script>
     (function() {
       try {
-        const token = localStorage.getItem('lcu_findme_token');
-        const userStr = localStorage.getItem('lcu_findme_user');
+        var token = localStorage.getItem('lcu_findme_token');
+        var userStr = localStorage.getItem('lcu_findme_user');
         if (token && userStr) {
-          const user = JSON.parse(userStr);
+          var user = JSON.parse(userStr);
           if (user && user.role === 'admin') {
             window.location.replace('admin.html');
+            return;
           } else if (user && user.role === 'staff') {
             window.location.replace('staff.html');
+            return;
           } else if (user) {
             window.location.replace('dashboard.html');
+            return;
           }
+        }
+        var params = new URLSearchParams(window.location.search);
+        var dismissed = sessionStorage.getItem('lcu_findme_intro_dismissed') === 'true';
+        if (dismissed || params.get('login') === 'required') {
+          document.documentElement.classList.add('intro-already-dismissed');
+        } else {
+          document.documentElement.classList.add('cinematic-intro-active');
         }
       } catch (e) {
         console.error('Session check error:', e);
       }
     })();
   </script>
+  <style>
+    html.cinematic-intro-active,
+    html.cinematic-intro-active body {
+      overflow: hidden !important;
+      height: 100%;
+      background: #030712 !important;
+    }
+    html.cinematic-intro-active #lcu-cinematic-loader {
+      position: fixed;
+      inset: 0;
+      z-index: 100050;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at 50% 44%, #0b1836 0%, #060d20 48%, #030712 100%);
+    }
+    html.cinematic-intro-active #intro-split-overlay {
+      display: none !important;
+    }
+  </style>
+  <link rel="stylesheet" href="cinematicIntro.css?v=1.1">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300..800;1,300..800&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css?v=4.5">
-  <script>
-    (function () {
-      if (sessionStorage.getItem('lcu_findme_intro_dismissed') === 'true') {
-        document.documentElement.classList.add('intro-already-dismissed');
-      } else {
-        document.documentElement.classList.add('intro-locked');
-      }
-    })();
-  </script>
 </head>
 <body>
+  <!-- Premium 5-6s Cinematic Opening Experience -->
+  <div id="lcu-cinematic-loader" role="status" aria-live="polite" aria-label="Loading LcuFindme"></div>
+  <script src="cinematicIntro.js?v=1.1"></script>
 
   <!-- Horizontal Split Sliding Intro Overlay (White Theme) -->
   <div id="intro-split-overlay">
@@ -853,6 +878,6 @@
   </div>
 
   <script src="facultyCatalog.js?v=1.0"></script>
-  <script src="app.js?v=4.2"></script>
+  <script src="app.js?v=4.3"></script>
 </body>
 </html>

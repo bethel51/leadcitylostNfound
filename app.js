@@ -204,8 +204,11 @@ function showToast(message, type = 'success') {
   }, 4000);
 }
 
-// Helper to dismiss split intro overlay smoothly without blocking UI or causing reflow jitter
+// Helper to dismiss intro overlay cleanly without blocking UI or causing reflow jitter
 function dismissIntroOverlay(instant = false) {
+  if (window.LCUCinematicIntro && typeof window.LCUCinematicIntro.dismiss === 'function') {
+    window.LCUCinematicIntro.dismiss(instant);
+  }
   const splitOverlay = document.getElementById('intro-split-overlay');
   if (!splitOverlay) return;
   if (!instant && splitOverlay.classList.contains('split-open')) return;
@@ -213,7 +216,7 @@ function dismissIntroOverlay(instant = false) {
   sessionStorage.setItem('lcu_findme_intro_dismissed', 'true');
 
   if (instant) {
-    document.documentElement.classList.remove('intro-locked');
+    document.documentElement.classList.remove('intro-locked', 'cinematic-intro-active');
     document.body.classList.remove('intro-locked');
     splitOverlay.classList.add('split-open', 'hidden');
     window.scrollTo(0, 0);
@@ -225,7 +228,7 @@ function dismissIntroOverlay(instant = false) {
   });
 
   setTimeout(() => {
-    document.documentElement.classList.remove('intro-locked');
+    document.documentElement.classList.remove('intro-locked', 'cinematic-intro-active');
     document.body.classList.remove('intro-locked');
     splitOverlay.classList.add('hidden');
   }, 750);
@@ -233,15 +236,14 @@ function dismissIntroOverlay(instant = false) {
 
 // Event Listeners Binding
 function setupEventListeners() {
-  // Horizontal Split Intro Overlay Click Handler
+  // Legacy Split Intro Overlay fallback handler (only active if cinematic loader is not running)
   const splitOverlay = document.getElementById('intro-split-overlay');
-  const splitLogoTrigger = document.getElementById('split-logo-trigger');
   
   if (sessionStorage.getItem('lcu_findme_intro_dismissed') === 'true' && splitOverlay) {
     splitOverlay.classList.add('split-open', 'hidden');
     document.documentElement.classList.remove('intro-locked');
     document.body.classList.remove('intro-locked');
-  } else if (splitOverlay) {
+  } else if (splitOverlay && !document.documentElement.classList.contains('cinematic-intro-active')) {
     document.documentElement.classList.add('intro-locked');
     document.body.classList.add('intro-locked');
 
